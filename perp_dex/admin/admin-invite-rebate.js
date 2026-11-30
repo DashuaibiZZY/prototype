@@ -258,6 +258,17 @@
         }
     ];
 
+  /** 待结算回收记录 — 按邀请人 UID（日结批次执行成功后写入） */
+    const PENDING_RECLAIM_RECORDS = [
+        { inviterUid: '100234', date: '2026-08-28', amountUsdc: 42.50, reason: '异常套利风控复核，扣减待结算返佣' },
+        { inviterUid: '100234', date: '2026-08-15', amountUsdc: 18.00, reason: '重复结算差错修正' },
+        { inviterUid: '100234', date: '2026-06-02', amountUsdc: 12.30, reason: '下级好友违规交易连带回收' },
+        { inviterUid: '100234', date: '2026-05-10', amountUsdc: 6.80, reason: '运营误发待结算额度冲正' },
+        { inviterUid: '100891', date: '2026-07-18', amountUsdc: 24.15, reason: '刷量行为核实后回收' },
+        { inviterUid: '100891', date: '2026-06-30', amountUsdc: 8.40, reason: '结算批次前用户申诉部分成立' },
+        { inviterUid: '100567', date: '2026-08-01', amountUsdc: 15.20, reason: '邀请链路异常，扣减待结算' }
+    ];
+
     function fmtNum(n) {
         if (n == null || isNaN(n)) return '—';
         return Number(n).toLocaleString('en-US');
@@ -538,6 +549,40 @@
             return;
         }
         tbody.innerHTML = rows.map(buildInviteeDetailRowHtml).join('');
+        renderPendingReclaimRecords();
+    }
+
+    function getReclaimRecordsForInviter(inviterUid) {
+        if (!inviterUid) return [];
+        return PENDING_RECLAIM_RECORDS.filter(function (r) { return r.inviterUid === inviterUid; });
+    }
+
+    function renderPendingReclaimRecords() {
+        var tbody = document.getElementById('invite-detail-reclaim-body');
+        if (!tbody) return;
+        var records = getReclaimRecordsForInviter(detailInviterUid);
+        if (!records.length) {
+            tbody.innerHTML = '<tr><td colspan="3" class="px-5 py-10 text-center text-slate-400 font-bold text-sm">暂无待结算回收记录</td></tr>';
+            return;
+        }
+        var sorted = records.slice().sort(function (a, b) {
+            return String(b.date).localeCompare(String(a.date));
+        });
+        tbody.innerHTML = sorted.map(function (r) {
+            return '<tr class="hover:bg-slate-50/80">' +
+                '<td class="px-5 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">' + r.date + '</td>' +
+                '<td class="px-4 py-3 text-right font-bold text-red-700 tabular-nums whitespace-nowrap">' + fmtUsdc(r.amountUsdc) + '</td>' +
+                '<td class="px-5 py-3 text-slate-600 text-[13px] leading-relaxed">' + escapeHtml(r.reason) + '</td>' +
+                '</tr>';
+        }).join('');
+    }
+
+    function escapeHtml(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
     function openRebateDetail(inviterUid) {
