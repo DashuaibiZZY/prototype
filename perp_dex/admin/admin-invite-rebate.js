@@ -499,6 +499,27 @@
         return INVITEE_DEMO_ROWS.filter(function (r) { return r.inviterUid === inviterUid; });
     }
 
+    const INVITEE_DETAIL_COLS = 7;
+
+    function buildInviteeDetailRowHtml(r) {
+        var pending = r.pendingRebateUsdc != null ? r.pendingRebateUsdc : 0;
+        var cells = [
+            '<td class="px-4 py-3 whitespace-nowrap" data-col="uid">' + chip(r.uid, 'uid') + '</td>',
+            '<td class="px-3 py-3 whitespace-nowrap text-slate-600 font-mono text-[11px]" data-col="registered">' + r.registeredAt + '</td>',
+            '<td class="px-3 py-3 text-right font-bold tabular-nums" data-col="cum-vol">' + fmtUsdc(r.cumVolUsdc) + '</td>',
+            '<td class="px-3 py-3 text-right font-bold tabular-nums" data-col="vol-30d">' + fmtUsdc(r.vol30dUsdc) + '</td>',
+            '<td class="px-3 py-3 text-right font-bold text-green-700 tabular-nums" data-col="rebated">' + fmtUsdc(r.rebatedUsdc) + '</td>',
+            '<td class="px-3 py-3 text-right font-bold text-amber-700 tabular-nums" data-col="pending">' + fmtUsdc(pending) + '</td>',
+            '<td class="px-4 py-3 text-right whitespace-nowrap" data-col="trade-flow">' +
+                '<button type="button" onclick="InviteRebateAdmin.openTradeFlowModal(\'' + r.uid + '\')" class="px-2.5 py-1 rounded border border-slate-200 text-[11px] font-bold text-blue-600 hover:bg-blue-50">详情</button>' +
+            '</td>'
+        ];
+        if (cells.length !== INVITEE_DETAIL_COLS) {
+            console.warn('Invitee detail column count mismatch', cells.length);
+        }
+        return '<tr class="hover:bg-slate-50 border-b">' + cells.join('') + '</tr>';
+    }
+
     function renderRebateDetail() {
         var inviter = getUser(detailInviterUid);
         var inviterLabel = document.querySelector('#invite-detail-inviter span');
@@ -513,21 +534,10 @@
         var tbody = document.getElementById('invite-detail-list-body');
         if (!tbody) return;
         if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-12 text-center text-slate-400 font-bold">暂无直邀好友数据</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="' + INVITEE_DETAIL_COLS + '" class="px-4 py-12 text-center text-slate-400 font-bold">暂无直邀好友数据</td></tr>';
             return;
         }
-        tbody.innerHTML = rows.map(function (r) {
-            return '<tr class="hover:bg-slate-50 border-b">' +
-                '<td class="px-4 py-3 whitespace-nowrap">' + chip(r.uid, 'uid') + '</td>' +
-                '<td class="px-3 py-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">' + r.registeredAt + '</td>' +
-                '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(r.cumVolUsdc) + '</td>' +
-                '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(r.vol30dUsdc) + '</td>' +
-                '<td class="px-3 py-3 text-right font-bold text-green-700 tabular-nums">' + fmtUsdc(r.rebatedUsdc) + '</td>' +
-                '<td class="px-3 py-3 text-right font-bold text-amber-700 tabular-nums">' + fmtUsdc(r.pendingRebateUsdc || 0) + '</td>' +
-                '<td class="px-4 py-3 text-right whitespace-nowrap">' +
-                    '<button type="button" onclick="InviteRebateAdmin.openTradeFlowModal(\'' + r.uid + '\')" class="px-2.5 py-1 rounded border border-slate-200 text-[11px] font-bold text-blue-600 hover:bg-blue-50">详情</button>' +
-                '</td></tr>';
-        }).join('');
+        tbody.innerHTML = rows.map(buildInviteeDetailRowHtml).join('');
     }
 
     function openRebateDetail(inviterUid) {
