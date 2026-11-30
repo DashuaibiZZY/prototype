@@ -565,6 +565,17 @@
 
     const INVITEE_DETAIL_COLS = 7;
 
+    function tradeFlowIconSvg() {
+        return '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>';
+    }
+
+    function tradeFlowOpenButton(inviteeUid) {
+        return '<button type="button" class="trade-flow-icon-btn" onclick="InviteRebateAdmin.openTradeFlowModal(\'' + inviteeUid + '\')" title="查看交易返佣流水" aria-label="查看交易返佣流水">' +
+            tradeFlowIconSvg() +
+            '</button>';
+    }
+
     function buildInviteeDetailRowHtml(r) {
         var pending = r.pendingRebateUsdc != null ? r.pendingRebateUsdc : 0;
         var cells = [
@@ -574,9 +585,7 @@
             '<td class="px-3 py-3 text-right font-bold tabular-nums" data-col="vol-30d">' + fmtUsdc(r.vol30dUsdc) + '</td>',
             '<td class="px-3 py-3 text-right font-bold text-green-700 tabular-nums" data-col="rebated">' + fmtUsdc(r.rebatedUsdc) + '</td>',
             '<td class="px-3 py-3 text-right font-bold text-amber-700 tabular-nums" data-col="pending">' + fmtUsdc(pending) + '</td>',
-            '<td class="px-4 py-3 text-right whitespace-nowrap" data-col="trade-flow">' +
-                '<button type="button" onclick="InviteRebateAdmin.openTradeFlowModal(\'' + r.uid + '\')" class="px-2.5 py-1 rounded border border-slate-200 text-[11px] font-bold text-blue-600 hover:bg-blue-50">详情</button>' +
-            '</td>'
+            '<td class="px-4 py-3 text-right whitespace-nowrap" data-col="trade-flow">' + tradeFlowOpenButton(r.uid) + '</td>'
         ];
         if (cells.length !== INVITEE_DETAIL_COLS) {
             console.warn('Invitee detail column count mismatch', cells.length);
