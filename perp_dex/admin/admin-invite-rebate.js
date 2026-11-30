@@ -193,6 +193,9 @@
     let reclaimState = { uid: null };
     let detailInviterUid = null;
     let detailFilters = { uid: '' };
+    let detailInviteePage = 1;
+    let detailReclaimPage = 1;
+    const DETAIL_TABLE_PAGE_SIZE = 5;
 
     const INVITEE_DEMO_ROWS = [
         {
@@ -233,6 +236,54 @@
             ]
         },
         {
+            uid: '201306',
+            inviterUid: '100234',
+            registeredAt: '2024-05-22 08:41:05',
+            cumVolUsdc: 88420.25,
+            vol30dUsdc: 44210.00,
+            rebatedUsdc: 14.20,
+            pendingRebateUsdc: 1.15,
+            trades: [
+                { time: '2024-05-17 09:00:11', amountUsdc: 2100.00, feeUsdc: 21.00, ratioPct: 10, rebateUsdc: 0.21 }
+            ]
+        },
+        {
+            uid: '201422',
+            inviterUid: '100234',
+            registeredAt: '2024-06-03 16:12:44',
+            cumVolUsdc: 324800.80,
+            vol30dUsdc: 98500.40,
+            rebatedUsdc: 56.90,
+            pendingRebateUsdc: 4.25,
+            trades: [
+                { time: '2024-05-16 14:18:33', amountUsdc: 8500.00, feeUsdc: 85.00, ratioPct: 10, rebateUsdc: 0.85 }
+            ]
+        },
+        {
+            uid: '201501',
+            inviterUid: '100234',
+            registeredAt: '2024-06-18 11:05:27',
+            cumVolUsdc: 61200.00,
+            vol30dUsdc: 61200.00,
+            rebatedUsdc: 9.80,
+            pendingRebateUsdc: 0.55,
+            trades: [
+                { time: '2024-05-15 20:22:01', amountUsdc: 980.00, feeUsdc: 9.80, ratioPct: 10, rebateUsdc: 0.10 }
+            ]
+        },
+        {
+            uid: '201612',
+            inviterUid: '100234',
+            registeredAt: '2024-07-01 19:33:51',
+            cumVolUsdc: 128880.12,
+            vol30dUsdc: 72000.00,
+            rebatedUsdc: 22.40,
+            pendingRebateUsdc: 2.10,
+            trades: [
+                { time: '2024-05-14 07:44:55', amountUsdc: 3600.00, feeUsdc: 36.00, ratioPct: 10, rebateUsdc: 0.36 }
+            ]
+        },
+        {
             uid: '201334',
             inviterUid: '100891',
             registeredAt: '2024-02-11 11:44:02',
@@ -264,6 +315,8 @@
         { inviterUid: '100234', date: '2026-08-15', amountUsdc: 18.00, reason: '重复结算差错修正' },
         { inviterUid: '100234', date: '2026-06-02', amountUsdc: 12.30, reason: '下级好友违规交易连带回收' },
         { inviterUid: '100234', date: '2026-05-10', amountUsdc: 6.80, reason: '运营误发待结算额度冲正' },
+        { inviterUid: '100234', date: '2026-04-22', amountUsdc: 3.50, reason: '关联账户风控联动回收' },
+        { inviterUid: '100234', date: '2026-03-11', amountUsdc: 9.10, reason: '活动奖励重复发放冲正' },
         { inviterUid: '100891', date: '2026-07-18', amountUsdc: 24.15, reason: '刷量行为核实后回收' },
         { inviterUid: '100891', date: '2026-06-30', amountUsdc: 8.40, reason: '结算批次前用户申诉部分成立' },
         { inviterUid: '100567', date: '2026-08-01', amountUsdc: 15.20, reason: '邀请链路异常，扣减待结算' }
@@ -531,24 +584,46 @@
         return '<tr class="hover:bg-slate-50 border-b">' + cells.join('') + '</tr>';
     }
 
-    function renderRebateDetail() {
-        var inviter = getUser(detailInviterUid);
-        var inviterLabel = document.querySelector('#invite-detail-inviter span');
-        if (inviterLabel) {
-            inviterLabel.textContent = detailInviterUid || '—';
+    function mountDetailPagination(containerId, total, page, handlerId) {
+        if (window.AdminPagination) {
+            AdminPagination.mount(containerId, total, page, handlerId, DETAIL_TABLE_PAGE_SIZE);
         }
+    }
+
+    function readDetailPageFromQuery() {
+        var params = new URLSearchParams(location.search);
+        var invitePage = parseInt(params.get('invitePage'), 10);
+        var reclaimPage = parseInt(params.get('reclaimPage'), 10);
+        if (!isNaN(invitePage) && invitePage > 0) detailInviteePage = invitePage;
+        if (!isNaN(reclaimPage) && reclaimPage > 0) detailReclaimPage = reclaimPage;
+    }
+
+    function renderRebateDetailInvitees() {
         var rows = getInviteesForInviter(detailInviterUid);
         var q = (detailFilters.uid || '').trim();
         if (q) {
             rows = rows.filter(function (r) { return String(r.uid).indexOf(q) >= 0; });
         }
+        var sliced = window.AdminPagination
+            ? AdminPagination.slice(rows, detailInviteePage, DETAIL_TABLE_PAGE_SIZE)
+            : { items: rows, page: 1, total: rows.length, pageSize: DETAIL_TABLE_PAGE_SIZE };
+        detailInviteePage = sliced.page;
         var tbody = document.getElementById('invite-detail-list-body');
         if (!tbody) return;
-        if (!rows.length) {
+        if (!sliced.total) {
             tbody.innerHTML = '<tr><td colspan="' + INVITEE_DETAIL_COLS + '" class="px-4 py-12 text-center text-slate-400 font-bold">暂无直邀好友数据</td></tr>';
-            return;
+        } else {
+            tbody.innerHTML = sliced.items.map(buildInviteeDetailRowHtml).join('');
         }
-        tbody.innerHTML = rows.map(buildInviteeDetailRowHtml).join('');
+        mountDetailPagination('invite-detail-invitee-pagination', sliced.total, detailInviteePage, 'invite-detail-invitees');
+    }
+
+    function renderRebateDetail() {
+        var inviterLabel = document.querySelector('#invite-detail-inviter span');
+        if (inviterLabel) {
+            inviterLabel.textContent = detailInviterUid || '—';
+        }
+        renderRebateDetailInvitees();
         renderPendingReclaimRecords();
     }
 
@@ -561,20 +636,25 @@
         var tbody = document.getElementById('invite-detail-reclaim-body');
         if (!tbody) return;
         var records = getReclaimRecordsForInviter(detailInviterUid);
-        if (!records.length) {
-            tbody.innerHTML = '<tr><td colspan="3" class="px-5 py-10 text-center text-slate-400 font-bold text-sm">暂无待结算回收记录</td></tr>';
-            return;
-        }
         var sorted = records.slice().sort(function (a, b) {
             return String(b.date).localeCompare(String(a.date));
         });
-        tbody.innerHTML = sorted.map(function (r) {
-            return '<tr class="hover:bg-slate-50/80">' +
-                '<td class="px-5 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">' + r.date + '</td>' +
-                '<td class="px-4 py-3 text-right font-bold text-red-700 tabular-nums whitespace-nowrap">' + fmtUsdc(r.amountUsdc) + '</td>' +
-                '<td class="px-5 py-3 text-slate-600 text-[13px] leading-relaxed">' + escapeHtml(r.reason) + '</td>' +
-                '</tr>';
-        }).join('');
+        var sliced = window.AdminPagination
+            ? AdminPagination.slice(sorted, detailReclaimPage, DETAIL_TABLE_PAGE_SIZE)
+            : { items: sorted, page: 1, total: sorted.length, pageSize: DETAIL_TABLE_PAGE_SIZE };
+        detailReclaimPage = sliced.page;
+        if (!sliced.total) {
+            tbody.innerHTML = '<tr><td colspan="3" class="px-5 py-10 text-center text-slate-400 font-bold text-sm">暂无待结算回收记录</td></tr>';
+        } else {
+            tbody.innerHTML = sliced.items.map(function (r) {
+                return '<tr class="hover:bg-slate-50/80">' +
+                    '<td class="px-5 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">' + r.date + '</td>' +
+                    '<td class="px-4 py-3 text-right font-bold text-red-700 tabular-nums whitespace-nowrap">' + fmtUsdc(r.amountUsdc) + '</td>' +
+                    '<td class="px-5 py-3 text-slate-600 text-[13px] leading-relaxed">' + escapeHtml(r.reason) + '</td>' +
+                    '</tr>';
+            }).join('');
+        }
+        mountDetailPagination('invite-detail-reclaim-pagination', sliced.total, detailReclaimPage, 'invite-detail-reclaim');
     }
 
     function escapeHtml(s) {
@@ -587,6 +667,8 @@
 
     function openRebateDetail(inviterUid) {
         detailInviterUid = inviterUid;
+        detailInviteePage = 1;
+        detailReclaimPage = 1;
         detailFilters.uid = '';
         var filterEl = document.getElementById('invite-detail-filter-uid');
         if (filterEl) filterEl.value = '';
@@ -596,7 +678,12 @@
     }
 
     function showRebateDetail(inviterUid) {
+        if (detailInviterUid !== inviterUid) {
+            detailInviteePage = 1;
+            detailReclaimPage = 1;
+        }
         detailInviterUid = inviterUid;
+        readDetailPageFromQuery();
         setMainView('detail');
         renderRebateDetail();
     }
@@ -614,6 +701,7 @@
 
     function applyDetailFilters() {
         detailFilters.uid = (document.getElementById('invite-detail-filter-uid') || {}).value || '';
+        detailInviteePage = 1;
         renderRebateDetail();
     }
 
@@ -696,6 +784,14 @@
             AdminPagination.register('invite-rebate-list', function (p) {
                 listPage = p;
                 renderUserList();
+            });
+            AdminPagination.register('invite-detail-invitees', function (p) {
+                detailInviteePage = p;
+                renderRebateDetailInvitees();
+            });
+            AdminPagination.register('invite-detail-reclaim', function (p) {
+                detailReclaimPage = p;
+                renderPendingReclaimRecords();
             });
         }
         renderUserList();
