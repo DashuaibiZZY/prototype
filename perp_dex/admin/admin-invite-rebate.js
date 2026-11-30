@@ -191,6 +191,67 @@
     let listStatsPeriod = 'ALL';
     let listFilters = { q: '', level: '', status: '' };
     let reclaimState = { uid: null };
+    let detailInviterUid = null;
+    let detailFilters = { uid: '' };
+
+    const INVITEE_DEMO_ROWS = [
+        {
+            uid: '201001',
+            inviterUid: '100234',
+            registeredAt: '2024-03-18 14:22:08',
+            cumVolUsdc: 2458232.32,
+            vol30dUsdc: 823232.00,
+            rebatedUsdc: 412.50,
+            trades: [
+                { time: '2024-05-22 23:58:12', amountUsdc: 8232.32, feeUsdc: 82.00, ratioPct: 10, rebateUsdc: 0.82 },
+                { time: '2024-05-20 18:04:51', amountUsdc: 12500.00, feeUsdc: 125.00, ratioPct: 10, rebateUsdc: 1.25 }
+            ]
+        },
+        {
+            uid: '201118',
+            inviterUid: '100234',
+            registeredAt: '2024-04-02 09:15:33',
+            cumVolUsdc: 980120.50,
+            vol30dUsdc: 210045.80,
+            rebatedUsdc: 186.20,
+            trades: [
+                { time: '2024-05-19 12:30:00', amountUsdc: 4500.00, feeUsdc: 45.00, ratioPct: 10, rebateUsdc: 0.45 }
+            ]
+        },
+        {
+            uid: '201205',
+            inviterUid: '100234',
+            registeredAt: '2024-05-08 21:06:17',
+            cumVolUsdc: 156430.00,
+            vol30dUsdc: 156430.00,
+            rebatedUsdc: 28.40,
+            trades: [
+                { time: '2024-05-22 23:58:12', amountUsdc: 8232.32, feeUsdc: 82.00, ratioPct: 10, rebateUsdc: 0.82 }
+            ]
+        },
+        {
+            uid: '201334',
+            inviterUid: '100891',
+            registeredAt: '2024-02-11 11:44:02',
+            cumVolUsdc: 512800.00,
+            vol30dUsdc: 88400.00,
+            rebatedUsdc: 92.15,
+            trades: [
+                { time: '2024-05-18 08:12:44', amountUsdc: 3200.00, feeUsdc: 32.00, ratioPct: 20, rebateUsdc: 0.64 }
+            ]
+        },
+        {
+            uid: '201447',
+            inviterUid: '100891',
+            registeredAt: '2024-06-01 16:28:55',
+            cumVolUsdc: 68420.00,
+            vol30dUsdc: 68420.00,
+            rebatedUsdc: 12.80,
+            trades: [
+                { time: '2024-05-21 15:22:10', amountUsdc: 1200.00, feeUsdc: 12.00, ratioPct: 20, rebateUsdc: 0.24 }
+            ]
+        }
+    ];
 
     function fmtNum(n) {
         if (n == null || isNaN(n)) return '—';
@@ -200,6 +261,11 @@
     function fmtMoney(n) {
         if (n == null || isNaN(n)) return '—';
         return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtUsdc(n) {
+        if (n == null || isNaN(n)) return '—';
+        return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function fmtCompactMoney(n) {
@@ -326,9 +392,13 @@
             tbody.innerHTML = pageItems.map(function (u) {
                 const ps = getUserPeriodStats(u, period);
                 const canReclaim = (u.pendingRebate || 0) > 0;
-                const actionHtml = canReclaim
+                const reclaimHtml = canReclaim
                     ? '<button type="button" onclick="InviteRebateAdmin.openReclaimModal(\'' + u.uid + '\')" class="text-red-600 font-bold hover:underline">回收待结算</button>'
                     : '<span class="text-slate-300">—</span>';
+                const actionHtml = '<div class="flex flex-col items-end gap-1">' +
+                    '<button type="button" onclick="InviteRebateAdmin.openRebateDetail(\'' + u.uid + '\')" class="text-blue-600 font-bold hover:underline">返佣明细</button>' +
+                    reclaimHtml +
+                    '</div>';
                 return '<tr class="hover:bg-slate-50 border-b">' +
                     '<td class="px-4 py-3 whitespace-nowrap">' + chip(u.uid, 'uid') + '</td>' +
                     '<td class="px-3 py-3 whitespace-nowrap">' + formatWalletEmail(u) + '</td>' +
@@ -402,6 +472,120 @@
         if (modal) modal.classList.add('hidden');
     }
 
+    function setMainView(mode) {
+        var listEl = document.getElementById('page-invite-rebate');
+        var detailEl = document.getElementById('page-invite-rebate-detail');
+        var backBtn = document.getElementById('invite-detail-back');
+        var titleEl = document.getElementById('page-title');
+        if (mode === 'detail') {
+            if (listEl) listEl.classList.add('hidden');
+            if (detailEl) detailEl.classList.remove('hidden');
+            if (backBtn) backBtn.classList.remove('hidden');
+            if (titleEl) titleEl.textContent = '返佣明细';
+        } else {
+            if (listEl) listEl.classList.remove('hidden');
+            if (detailEl) detailEl.classList.add('hidden');
+            if (backBtn) backBtn.classList.add('hidden');
+            if (titleEl) titleEl.textContent = '邀请返佣管理';
+        }
+    }
+
+    function getInviteesForInviter(inviterUid) {
+        return INVITEE_DEMO_ROWS.filter(function (r) { return r.inviterUid === inviterUid; });
+    }
+
+    function renderRebateDetail() {
+        var inviter = getUser(detailInviterUid);
+        var inviterLabel = document.querySelector('#invite-detail-inviter span');
+        if (inviterLabel) {
+            inviterLabel.textContent = detailInviterUid || '—';
+        }
+        var rows = getInviteesForInviter(detailInviterUid);
+        var q = (detailFilters.uid || '').trim();
+        if (q) {
+            rows = rows.filter(function (r) { return String(r.uid).indexOf(q) >= 0; });
+        }
+        var tbody = document.getElementById('invite-detail-list-body');
+        if (!tbody) return;
+        if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-12 text-center text-slate-400 font-bold">暂无直邀好友数据</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map(function (r) {
+            return '<tr class="hover:bg-slate-50 border-b">' +
+                '<td class="px-4 py-3 whitespace-nowrap">' + chip(r.uid, 'uid') + '</td>' +
+                '<td class="px-3 py-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">' + r.registeredAt + '</td>' +
+                '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(r.cumVolUsdc) + '</td>' +
+                '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(r.vol30dUsdc) + '</td>' +
+                '<td class="px-3 py-3 text-right font-bold text-green-700 tabular-nums">' + fmtUsdc(r.rebatedUsdc) + '</td>' +
+                '<td class="px-4 py-3 text-right whitespace-nowrap">' +
+                    '<button type="button" onclick="InviteRebateAdmin.openTradeFlowModal(\'' + r.uid + '\')" class="px-2.5 py-1 rounded border border-slate-200 text-[11px] font-bold text-blue-600 hover:bg-blue-50">详情</button>' +
+                '</td></tr>';
+        }).join('');
+    }
+
+    function openRebateDetail(inviterUid) {
+        detailInviterUid = inviterUid;
+        detailFilters.uid = '';
+        var filterEl = document.getElementById('invite-detail-filter-uid');
+        if (filterEl) filterEl.value = '';
+        location.hash = 'rebate-detail=' + inviterUid;
+        setMainView('detail');
+        renderRebateDetail();
+    }
+
+    function showRebateDetail(inviterUid) {
+        detailInviterUid = inviterUid;
+        setMainView('detail');
+        renderRebateDetail();
+    }
+
+    function showListView() {
+        detailInviterUid = null;
+        closeTradeFlowModal();
+        setMainView('list');
+    }
+
+    function backToList() {
+        location.hash = '';
+        showListView();
+    }
+
+    function applyDetailFilters() {
+        detailFilters.uid = (document.getElementById('invite-detail-filter-uid') || {}).value || '';
+        renderRebateDetail();
+    }
+
+    function getInvitee(uid) {
+        return INVITEE_DEMO_ROWS.find(function (r) { return r.uid === uid; });
+    }
+
+    function openTradeFlowModal(inviteeUid) {
+        var invitee = getInvitee(inviteeUid);
+        if (!invitee) return;
+        var sub = document.getElementById('invite-trade-flow-subtitle');
+        if (sub) sub.textContent = '好友 UID ' + invitee.uid;
+        var tbody = document.getElementById('invite-trade-flow-tbody');
+        if (tbody) {
+            tbody.innerHTML = (invitee.trades || []).map(function (t) {
+                return '<tr class="hover:bg-slate-50">' +
+                    '<td class="px-3 py-2.5 font-mono text-[11px] text-slate-600">' + t.time + '</td>' +
+                    '<td class="px-3 py-2.5 text-right font-bold tabular-nums">' + fmtUsdc(t.amountUsdc) + '</td>' +
+                    '<td class="px-3 py-2.5 text-right font-bold tabular-nums">' + fmtUsdc(t.feeUsdc) + '</td>' +
+                    '<td class="px-3 py-2.5 text-right font-bold text-blue-600">' + t.ratioPct + '%</td>' +
+                    '<td class="px-3 py-2.5 text-right font-bold text-green-700 tabular-nums">' + fmtUsdc(t.rebateUsdc) + '</td>' +
+                    '</tr>';
+            }).join('');
+        }
+        var modal = document.getElementById('invite-trade-flow-modal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeTradeFlowModal() {
+        var modal = document.getElementById('invite-trade-flow-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+
     function submitReclaim() {
         const user = getUser(reclaimState.uid);
         if (!user) return;
@@ -436,7 +620,14 @@
         openReclaimModal: openReclaimModal,
         closeReclaimModal: closeReclaimModal,
         submitReclaim: submitReclaim,
-        getUser: getUser
+        getUser: getUser,
+        openRebateDetail: openRebateDetail,
+        showRebateDetail: showRebateDetail,
+        showListView: showListView,
+        backToList: backToList,
+        applyDetailFilters: applyDetailFilters,
+        openTradeFlowModal: openTradeFlowModal,
+        closeTradeFlowModal: closeTradeFlowModal
     };
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -447,5 +638,14 @@
             });
         }
         renderUserList();
+        var tradeModal = document.getElementById('invite-trade-flow-modal');
+        if (tradeModal) {
+            tradeModal.addEventListener('click', function (e) {
+                if (e.target.id === 'invite-trade-flow-modal') closeTradeFlowModal();
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeTradeFlowModal();
+        });
     });
 })();
