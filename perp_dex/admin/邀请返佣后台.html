@@ -18,7 +18,10 @@
 
 <main class="flex-1 flex flex-col overflow-hidden">
   <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
-    <h1 id="page-title" class="text-lg font-bold text-slate-800">邀请返佣管理</h1>
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" id="invite-detail-back" class="hidden text-sm font-bold text-blue-600 hover:underline shrink-0" onclick="InviteRebateAdmin.backToList()">← 返回列表</button>
+      <h1 id="page-title" class="text-lg font-bold text-slate-800 truncate">邀请返佣管理</h1>
+    </div>
     <div class="flex items-center gap-4">
       <span class="text-sm text-slate-500">Referral_Ops</span>
       <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-xs font-bold text-slate-600">RO</div>
@@ -132,6 +135,39 @@
         </div>
       </section>
     </div>
+
+    <div id="page-invite-rebate-detail" class="hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">直邀好友明细</p>
+          <p id="invite-detail-inviter" class="text-sm text-slate-600 mt-1">邀请人 UID：<span class="font-mono font-bold text-slate-800">—</span></p>
+        </div>
+        <div class="w-full sm:w-72">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="invite-detail-filter-uid">UID</label>
+          <input id="invite-detail-filter-uid" type="text" placeholder="筛选直邀好友 UID" class="border p-2 rounded w-full outline-none focus:ring-1 focus:ring-blue-600" oninput="InviteRebateAdmin.applyDetailFilters()">
+        </div>
+      </div>
+
+      <section class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left min-w-[1100px]">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase">UID</th>
+                <th class="px-3 py-3 text-[10px] font-bold text-slate-500 uppercase">注册时间</th>
+                <th class="px-3 py-3 text-[10px] font-bold text-slate-500 uppercase text-right">累计贡献交易量 (USDC)</th>
+                <th class="px-3 py-3 text-[10px] font-bold text-slate-500 uppercase text-right">过去 30 日交易量 (USDC)</th>
+                <th class="px-3 py-3 text-[10px] font-bold text-slate-500 uppercase text-right">已产生返佣 (USDC)</th>
+                <th class="px-4 py-3 text-[10px] font-bold text-slate-500 uppercase text-right">
+                  <div>交易返佣流水</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="invite-detail-list-body" class="divide-y divide-slate-50"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -169,14 +205,62 @@
   </div>
 </div>
 
+<!-- 交易返佣流水详情 -->
+<div id="invite-trade-flow-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[720px] max-h-[90vh] overflow-hidden flex flex-col">
+    <div class="px-6 py-4 border-b border-slate-100 shrink-0">
+      <h3 class="text-base font-black text-slate-800">交易返佣流水详情</h3>
+      <p id="invite-trade-flow-subtitle" class="text-xs text-slate-400 mt-1">好友 UID —</p>
+    </div>
+    <div class="p-6 overflow-y-auto flex-1">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="px-3 py-2.5 text-[10px] font-bold text-slate-500 uppercase">交易时间</th>
+            <th class="px-3 py-2.5 text-[10px] font-bold text-slate-500 uppercase text-right">交易金额 (USDC)</th>
+            <th class="px-3 py-2.5 text-[10px] font-bold text-slate-500 uppercase text-right">手续费 (USDC)</th>
+            <th class="px-3 py-2.5 text-[10px] font-bold text-slate-500 uppercase text-right">返佣比例</th>
+            <th class="px-3 py-2.5 text-[10px] font-bold text-slate-500 uppercase text-right">返佣金额 (USDC)</th>
+          </tr>
+        </thead>
+        <tbody id="invite-trade-flow-tbody" class="divide-y divide-slate-50"></tbody>
+      </table>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2 text-sm font-bold text-slate-500" id="invite-trade-flow-pager">
+        <button type="button" class="px-2 py-1 rounded border border-slate-200 text-slate-300 cursor-not-allowed" disabled>&lt;</button>
+        <button type="button" class="px-2.5 py-1 rounded bg-slate-900 text-white">1</button>
+        <button type="button" class="px-2 py-1 rounded border border-slate-200 text-slate-300 cursor-not-allowed" disabled>&gt;</button>
+      </div>
+      <button type="button" onclick="InviteRebateAdmin.closeTradeFlowModal()" class="px-4 py-2 border border-slate-200 rounded-lg font-bold text-slate-600 hover:bg-white">关闭</button>
+    </div>
+  </div>
+</div>
+
 <script src="admin-sidebar.js"></script>
 <script src="admin-pagination.js"></script>
 <script src="admin-copy-chip.js"></script>
-<script src="admin-invite-rebate.js?v=invite-rebate-2"></script>
+<script src="admin-invite-rebate.js?v=invite-rebate-detail-1"></script>
 <script>
   if (window.initAdminSidebar) {
     initAdminSidebar('invite-rebate', '登录身份: 邀请返佣运营');
   }
+  function applyInviteRebateHash() {
+    var hash = (location.hash || '').replace('#', '');
+    if (hash.indexOf('rebate-detail') === 0) {
+      var inviterUid = hash.split('=')[1] || '';
+      InviteRebateAdmin.showRebateDetail(inviterUid || '100234');
+    } else {
+      InviteRebateAdmin.showListView();
+    }
+    if (new URLSearchParams(location.search).get('tradeModal') === '1' && hash.indexOf('rebate-detail') === 0) {
+      setTimeout(function () {
+        InviteRebateAdmin.openTradeFlowModal('201001');
+      }, 400);
+    }
+  }
+  window.addEventListener('hashchange', applyInviteRebateHash);
+  applyInviteRebateHash();
 </script>
 </body>
 </html>
