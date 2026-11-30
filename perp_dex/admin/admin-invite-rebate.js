@@ -202,6 +202,7 @@
             cumVolUsdc: 2458232.32,
             vol30dUsdc: 823232.00,
             rebatedUsdc: 412.50,
+            pendingRebateUsdc: 18.65,
             trades: [
                 { time: '2024-05-22 23:58:12', amountUsdc: 8232.32, feeUsdc: 82.00, ratioPct: 10, rebateUsdc: 0.82 },
                 { time: '2024-05-20 18:04:51', amountUsdc: 12500.00, feeUsdc: 125.00, ratioPct: 10, rebateUsdc: 1.25 }
@@ -214,6 +215,7 @@
             cumVolUsdc: 980120.50,
             vol30dUsdc: 210045.80,
             rebatedUsdc: 186.20,
+            pendingRebateUsdc: 6.40,
             trades: [
                 { time: '2024-05-19 12:30:00', amountUsdc: 4500.00, feeUsdc: 45.00, ratioPct: 10, rebateUsdc: 0.45 }
             ]
@@ -225,6 +227,7 @@
             cumVolUsdc: 156430.00,
             vol30dUsdc: 156430.00,
             rebatedUsdc: 28.40,
+            pendingRebateUsdc: 0.82,
             trades: [
                 { time: '2024-05-22 23:58:12', amountUsdc: 8232.32, feeUsdc: 82.00, ratioPct: 10, rebateUsdc: 0.82 }
             ]
@@ -236,6 +239,7 @@
             cumVolUsdc: 512800.00,
             vol30dUsdc: 88400.00,
             rebatedUsdc: 92.15,
+            pendingRebateUsdc: 12.30,
             trades: [
                 { time: '2024-05-18 08:12:44', amountUsdc: 3200.00, feeUsdc: 32.00, ratioPct: 20, rebateUsdc: 0.64 }
             ]
@@ -247,6 +251,7 @@
             cumVolUsdc: 68420.00,
             vol30dUsdc: 68420.00,
             rebatedUsdc: 12.80,
+            pendingRebateUsdc: 0,
             trades: [
                 { time: '2024-05-21 15:22:10', amountUsdc: 1200.00, feeUsdc: 12.00, ratioPct: 20, rebateUsdc: 0.24 }
             ]
@@ -508,7 +513,7 @@
         var tbody = document.getElementById('invite-detail-list-body');
         if (!tbody) return;
         if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-12 text-center text-slate-400 font-bold">暂无直邀好友数据</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-12 text-center text-slate-400 font-bold">暂无直邀好友数据</td></tr>';
             return;
         }
         tbody.innerHTML = rows.map(function (r) {
@@ -518,6 +523,7 @@
                 '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(r.cumVolUsdc) + '</td>' +
                 '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(r.vol30dUsdc) + '</td>' +
                 '<td class="px-3 py-3 text-right font-bold text-green-700 tabular-nums">' + fmtUsdc(r.rebatedUsdc) + '</td>' +
+                '<td class="px-3 py-3 text-right font-bold text-amber-700 tabular-nums">' + fmtUsdc(r.pendingRebateUsdc || 0) + '</td>' +
                 '<td class="px-4 py-3 text-right whitespace-nowrap">' +
                     '<button type="button" onclick="InviteRebateAdmin.openTradeFlowModal(\'' + r.uid + '\')" class="px-2.5 py-1 rounded border border-slate-200 text-[11px] font-bold text-blue-600 hover:bg-blue-50">详情</button>' +
                 '</td></tr>';
