@@ -159,10 +159,14 @@
 
 
     const directClientsData = [
-        { joinDate: '2024-05-20', wallet: '0x99...F4d2', walletFull: '0x99F4d2a1b0c9d8e7f6059483726180a9b8c7d6e5', totalVol: 42500, totalFee: 42.50, rebate: 29.75, netDeposit: 5200 },
-        { joinDate: '2024-05-18', wallet: '0xAb...12cd', walletFull: '0xAb12cd9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b12cd', totalVol: 128000, totalFee: 128.00, rebate: 89.60, netDeposit: 15000 },
-        { joinDate: '2024-05-15', email: 'demo.trader@forx.io', totalVol: 8900, totalFee: 8.90, rebate: 6.23, netDeposit: -1200 },
-        { joinDate: '2024-05-12', wallet: '0xEf...33aa', walletFull: '0xEf33aa5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f33aa', totalVol: 256000, totalFee: 256.00, rebate: 179.20, netDeposit: 32000 }
+        { joinDate: '2024-05-20', wallet: '0x99...F4d2', walletFull: '0x99F4d2a1b0c9d8e7f6059483726180a9b8c7d6e5', totalVol: 42500, totalFee: 42.50, rebate: 29.75, netDeposit: 5200, headcount: 1, activeUsers: 1 },
+        { joinDate: '2024-05-18', wallet: '0xAb...12cd', walletFull: '0xAb12cd9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b12cd', totalVol: 128000, totalFee: 128.00, rebate: 89.60, netDeposit: 15000, headcount: 1, activeUsers: 1 },
+        { joinDate: '2024-05-15', email: 'demo.trader@forx.io', totalVol: 8900, totalFee: 8.90, rebate: 6.23, netDeposit: -1200, headcount: 1, activeUsers: 0 },
+        { joinDate: '2024-05-12', wallet: '0xEf...33aa', walletFull: '0xEf33aa5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f33aa', totalVol: 256000, totalFee: 256.00, rebate: 179.20, netDeposit: 32000, headcount: 1, activeUsers: 1 },
+        { joinDate: '2024-05-11', wallet: '0xCc...88ff', walletFull: '0xCc88ffa1b2c3d4e5f60718293a4b5c6d7e8f901122', totalVol: 67200, totalFee: 67.20, rebate: 47.04, netDeposit: 8800, headcount: 1, activeUsers: 1 },
+        { joinDate: '2024-05-09', wallet: '0xDd...77ee', walletFull: '0xDd77eea1b2c3d4e5f60718293a4b5c6d7e8f901133', totalVol: 198500, totalFee: 198.50, rebate: 138.95, netDeposit: 24000, headcount: 1, activeUsers: 1 },
+        { joinDate: '2024-05-07', wallet: '0xFe...66dd', walletFull: '0xFe66dda1b2c3d4e5f60718293a4b5c6d7e8f901144', totalVol: 31500, totalFee: 31.50, rebate: 22.05, netDeposit: 4100, headcount: 1, activeUsers: 1 },
+        { joinDate: '2024-05-06', wallet: '0x12...55cc', walletFull: '0x1255cca1b2c3d4e5f60718293a4b5c6d7e8f901155', totalVol: 14200, totalFee: 14.20, rebate: 9.94, netDeposit: 1800, headcount: 1, activeUsers: 0 }
     ];
 
     const drillTeams = {
@@ -971,7 +975,10 @@
     }
 
     function analyticsClientRankCell(row) {
-        return '<div class="copy-chip"><span class="font-mono font-black text-gray-900">' + esc(row.uid || '—') + '</span>' + copyChipBtn(row.uid || '', 'UID') + '</div>';
+        return '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-[9px] font-black uppercase text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">直客</span>' +
+            '<div class="copy-chip"><span class="font-mono font-black text-gray-900">' + esc(row.uid || '—') + '</span>' +
+            copyChipBtn(row.uid || '', 'UID') + '</div></div>';
     }
 
     function renderRankingBlock(containerId, metric, scaled) {
@@ -995,6 +1002,8 @@
         const rankedClients = directClientsData.slice().sort(function (a, b) {
             if (metric === 'rebate') return b.rebate - a.rebate;
             if (metric === 'net') return b.netDeposit - a.netDeposit;
+            if (metric === 'users') return (b.headcount || 1) - (a.headcount || 1);
+            if (metric === 'traders') return (b.activeUsers || 0) - (a.activeUsers || 0);
             return b.totalVol - a.totalVol;
         }).slice(0, 10);
 
@@ -1008,6 +1017,8 @@
         function clientMetric(row) {
             if (metric === 'rebate') return fmtMoney(row.rebate * scaleDirectRebate);
             if (metric === 'net') return fmtCompactMoney(row.netDeposit * scaleDirectNet, { signed: true });
+            if (metric === 'users') return fmtNum(row.headcount != null ? row.headcount : 1);
+            if (metric === 'traders') return fmtNum(row.activeUsers || 0);
             return fmtCompactMoney(row.totalVol * scaleDirectVol);
         }
 
@@ -1039,7 +1050,7 @@
         el.innerHTML =
             '<p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">贡献排行 · Top 10</p>' +
             '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
-            '<div><p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3">直属直客 · Top 10</p>' +
+            '<div><p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3">直客 · Top 10</p>' +
             '<table class="w-full text-left text-[11px]"><thead class="text-[10px] text-gray-400 font-black uppercase"><tr>' +
             '<th class="pb-2 pr-2">#</th><th class="pb-2">UID</th><th class="pb-2 text-right">' + metricHeader + '</th></tr></thead><tbody class="divide-y divide-gray-50">' + clientRows + '</tbody></table></div>' +
             '<div><p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3">合伙人 · Top 10</p>' +
