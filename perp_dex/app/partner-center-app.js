@@ -154,7 +154,12 @@
         { id: 'sp2', uid: '10086003', joinDate: '2024-05-10', wallet: '0x8e...55c', walletFull: '0x8e55c4d3b2a1908f7e6d5c4b3a291807f6e5d55c', remark: '推特KOL-J', ratio: 50, minSubRatio: 40, gap: 20, gapIncome: 560, totalVol: 16200000, netDeposit: 820000, totalUsers: 850, activeUsers: 120, settlementStatus: 'normal', name: 'KOL-J', hasTeam: true },
         { id: 'sp3', uid: '10086005', joinDate: '2024-05-08', wallet: '0x5c...882', walletFull: '0x5c8821a0b9c8d7e6f504938271605948372618882', remark: '', ratio: 55, minSubRatio: 40, gap: 15, gapIncome: 320, totalVol: 2100000, netDeposit: -120000, totalUsers: 12, activeUsers: 0, settlementStatus: 'frozen', name: '合伙人-C', hasTeam: true },
         { id: 'sp4', uid: '10086004', joinDate: '2024-05-05', wallet: '0x2a...9f1', walletFull: '0x2a9f1e8d7c6b5a4938271605948372616059489f1', remark: '東南亞渠道', ratio: 55, minSubRatio: 40, gap: 15, gapIncome: 890, totalVol: 8900000, netDeposit: 320000, totalUsers: 620, activeUsers: 180, settlementStatus: 'normal', name: '东南亚渠道', hasTeam: true },
-        { id: 'sp5', uid: '10086006', joinDate: '2024-04-28', wallet: '0x7b...4c2', walletFull: '0x7b4c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4c2', remark: '韓國KOL', ratio: 45, minSubRatio: 30, gap: 25, gapIncome: 2100, totalVol: 22400000, netDeposit: 980000, totalUsers: 1580, activeUsers: 510, settlementStatus: 'normal', name: '韩国KOL', hasTeam: true }
+        { id: 'sp5', uid: '10086006', joinDate: '2024-04-28', wallet: '0x7b...4c2', walletFull: '0x7b4c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4c2', remark: '韓國KOL', ratio: 45, minSubRatio: 30, gap: 25, gapIncome: 2100, totalVol: 22400000, netDeposit: 980000, totalUsers: 1580, activeUsers: 510, settlementStatus: 'normal', name: '韩国KOL', hasTeam: true },
+        { id: 'sp6', uid: '10086012', joinDate: '2024-04-22', wallet: '0x6a...3b1', walletFull: '0x6a3b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3', remark: '北美社群', ratio: 50, minSubRatio: 35, gap: 20, gapIncome: 980, totalVol: 11800000, netDeposit: 410000, totalUsers: 720, activeUsers: 290, settlementStatus: 'normal', name: '北美社群', hasTeam: true },
+        { id: 'sp7', uid: '10086013', joinDate: '2024-04-18', wallet: '0x5b...2c0', walletFull: '0x5b2c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b', remark: 'TG 频道', ratio: 48, minSubRatio: 38, gap: 18, gapIncome: 640, totalVol: 9200000, netDeposit: 280000, totalUsers: 540, activeUsers: 165, settlementStatus: 'normal', name: 'TG渠道', hasTeam: true },
+        { id: 'sp8', uid: '10086014', joinDate: '2024-04-12', wallet: '0x4c...1d9', walletFull: '0x4c1d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8', remark: '线下沙龙', ratio: 52, minSubRatio: 40, gap: 12, gapIncome: 420, totalVol: 6800000, netDeposit: 195000, totalUsers: 380, activeUsers: 142, settlementStatus: 'normal', name: '线下沙龙', hasTeam: true },
+        { id: 'sp9', uid: '10086015', joinDate: '2024-04-05', wallet: '0x3d...0e8', walletFull: '0x3d0e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0', remark: '二级孵化', ratio: 42, minSubRatio: 32, gap: 10, gapIncome: 310, totalVol: 5200000, netDeposit: 128000, totalUsers: 260, activeUsers: 88, settlementStatus: 'normal', name: '二级孵化', hasTeam: true },
+        { id: 'sp10', uid: '10086016', joinDate: '2024-03-28', wallet: '0x2e...9f7', walletFull: '0x2e9f7a0b1c2d3e4f5061728394a5b6c7d8e9f0a1', remark: '老牌代理', ratio: 58, minSubRatio: 42, gap: 16, gapIncome: 1150, totalVol: 14600000, netDeposit: 560000, totalUsers: 1120, activeUsers: 398, settlementStatus: 'normal', name: '老牌代理', hasTeam: true }
     ];
 
 
@@ -474,7 +479,7 @@
 
     function commissionKpiStrip(pending, settled, yesterdayVal, yesterdayStatus) {
         return '<div class="commission-kpi-strip">' +
-            '<div><p class="ck-label">待返佣</p><p class="ck-value text-blue-600">' + fmtMoney(pending) + '</p></div>' +
+            '<div><p class="ck-label">待结算返佣</p><p class="ck-value text-blue-600">' + fmtMoney(pending) + '</p></div>' +
             '<div><p class="ck-label">累计已发放</p><p class="ck-value">' + fmtMoney(settled) + '</p></div>' +
             '<div><p class="ck-label">昨日返佣</p><p class="ck-value">' + fmtMoney(yesterdayVal) + '</p><p class="ck-sub">' + esc(yesterdayStatus) + '</p></div>' +
             '</div>';
@@ -1263,7 +1268,8 @@ function renderAnalyticsSections(scaled) {
         if (metric === 'net') return b.netDeposit - a.netDeposit;
         return b.totalVol - a.totalVol;
     }).slice(0, 10);
-    const rankedClients = directClientsData.slice().sort(function (a, b) {
+    const excludeClientRank = metric === 'users' || metric === 'traders';
+    const rankedClients = excludeClientRank ? [] : directClientsData.slice().sort(function (a, b) {
         if (metric === 'rebate') return b.rebate - a.rebate;
         if (metric === 'net') return b.netDeposit - a.netDeposit;
         return b.totalVol - a.totalVol;
@@ -1280,19 +1286,24 @@ function renderAnalyticsSections(scaled) {
         if (metric === 'net') return fmtCompactMoney(row.netDeposit * scaleDirectNet, { signed: true });
         return fmtCompactMoney(row.totalVol * scaleDirectVol);
     }
-    let topHtml = '<div class="section-card"><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Top 10 排行</p>';
-    topHtml += '<p class="text-[10px] font-black text-gray-500 mb-2">合伙人</p>';
+    let topHtml = '<div class="section-card"><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">贡献排行 · Top 10</p>';
+    if (excludeClientRank) {
+        topHtml += '<p class="text-[10px] text-gray-400 font-bold mb-2">本维度仅统计下级合伙人伞下人数与交易用户，不展示直客排行。</p>';
+    }
+    topHtml += '<p class="text-[10px] font-black text-gray-500 mb-2">合伙人 · Top 10</p>';
     topHtml += rankedSubs.map(function (row, idx) {
         return '<div class="flex items-center justify-between py-2 border-b border-gray-50 text-[11px]"><span class="font-black text-gray-400 w-6">' + (idx + 1) + '</span>' +
             '<span class="flex-1 truncate">' + uidCopyHtml(row.uid, 'UID') + (row.remark ? ' <span class="text-gray-500 font-bold">· ' + esc(row.remark) + '</span>' : '') + '</span>' +
             '<span class="font-black shrink-0 ml-2">' + partnerMetric(row) + '</span></div>';
     }).join('') || '<p class="text-gray-400 text-[10px] py-2">暂无数据</p>';
-    topHtml += '<p class="text-[10px] font-black text-gray-500 mb-2 mt-4">直属直客</p>';
-    topHtml += rankedClients.map(function (row, idx) {
-        return '<div class="flex items-center justify-between py-2 border-b border-gray-50 text-[11px]"><span class="font-black text-gray-400 w-6">' + (idx + 1) + '</span>' +
-            '<span class="flex-1 truncate">' + uidCopyHtml(row.uid, 'UID') + '</span>' +
-            '<span class="font-black shrink-0 ml-2">' + clientMetric(row) + '</span></div>';
-    }).join('') || '<p class="text-gray-400 text-[10px] py-2">暂无数据</p>';
+    if (!excludeClientRank) {
+        topHtml += '<p class="text-[10px] font-black text-gray-500 mb-2 mt-4">直属直客 · Top 10</p>';
+        topHtml += rankedClients.map(function (row, idx) {
+            return '<div class="flex items-center justify-between py-2 border-b border-gray-50 text-[11px]"><span class="font-black text-gray-400 w-6">' + (idx + 1) + '</span>' +
+                '<span class="flex-1 truncate">' + uidCopyHtml(row.uid, 'UID') + '</span>' +
+                '<span class="font-black shrink-0 ml-2">' + clientMetric(row) + '</span></div>';
+        }).join('') || '<p class="text-gray-400 text-[10px] py-2">暂无数据</p>';
+    }
     topHtml += '</div>';
     const metricLabel = { vol: '交易额', rebate: '返佣', users: '人数', traders: '交易人数', net: '净入金' }[metric] || '趋势';
     const seedMap = { '1D': 71, '1W': 83, '1M': 97, '3M': 113 };
@@ -1364,7 +1375,7 @@ function renderCommissionDetail() {
         }
         kpi.innerHTML = compactKpiPanel([
             { label: '团队交易额', value: fmtCompactMoney(row.vol) },
-            { label: '应发返佣', value: fmtMoney(gross) },
+            { label: '合计待返佣', value: fmtMoney(gross) },
             { label: '实发返佣', value: fmtMoney(row.rebate) },
             { label: '违规扣除', value: row.violationDeduction ? '-' + fmtMoney(row.violationDeduction) : '—', valueClass: 'text-amber-600', extra: violationExtra }
         ]);
