@@ -503,7 +503,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     <div class="stats-card bg-gray-900 text-white border-none !py-4">
-                        <p class="text-gray-400 font-bold mb-1 uppercase text-[10px]">待返佣（今日预估）</p>
+                        <p class="text-gray-400 font-bold mb-1 uppercase text-[10px]">待结算返佣</p>
                         <h3 id="commission-kpi-pending-today" class="text-2xl font-black">—</h3>
                     </div>
                     <div class="stats-card !py-4">
@@ -557,7 +557,7 @@
                         <h3 id="commission-detail-kpi-vol" class="partner-kpi-value text-gray-900">—</h3>
                     </div>
                     <div class="stats-card partner-kpi-card border-l-4 border-l-blue-600">
-                        <p class="partner-kpi-label text-blue-600">下级合计返佣</p>
+                        <p class="partner-kpi-label text-blue-600">合计待返佣</p>
                         <h3 id="commission-detail-kpi-gross-rebate" class="partner-kpi-value text-gray-900">—</h3>
                         <p class="partner-kpi-sub text-gray-400">调减前应返合计</p>
                     </div>
@@ -973,7 +973,7 @@
     </div>
 </div>
 
-<script src="partner-center-user.js?v=partner-user-52"></script>
+<script src="partner-center-user.js?v=partner-user-53"></script>
 <script>
     // 切换数据表格 (下级代理 vs 直客)
     function switchTable(tableId) {
@@ -1165,7 +1165,21 @@
     if (window.PartnerCenter && PartnerCenter.init) {
         PartnerCenter.init();
     }
-    showMainPage('page-links');
+    var bootParams = new URLSearchParams(location.search);
+    var bootPage = bootParams.get('page');
+    if (bootPage && document.getElementById(bootPage)) {
+        showMainPage(bootPage);
+    } else {
+        showMainPage('page-links');
+    }
+    var bootDim = bootParams.get('analyticsDim');
+    if (bootDim && window.PartnerCenter && PartnerCenter.setAnalyticsDimTab) {
+        PartnerCenter.setAnalyticsDimTab(bootDim);
+    }
+    var bootCommissionDate = bootParams.get('commissionDate');
+    if (bootCommissionDate && window.PartnerCenter && PartnerCenter.openCommissionDetail) {
+        PartnerCenter.openCommissionDetail(bootCommissionDate);
+    }
 </script>
 
 </body>
