@@ -17,6 +17,8 @@
             directClientFee: 18420,
             totalRebated: 4286.50,
             pendingRebate: 312.80,
+            reclaimedRebate: 92.20,
+            pendingReclaimRebate: 24.50,
             settlementStatus: 'normal'
         },
         {
@@ -31,6 +33,8 @@
             directClientFee: 8920,
             totalRebated: 1684.00,
             pendingRebate: 156.40,
+            reclaimedRebate: 32.55,
+            pendingReclaimRebate: 12.00,
             settlementStatus: 'normal'
         },
         {
@@ -45,6 +49,8 @@
             directClientFee: 4210,
             totalRebated: 612.35,
             pendingRebate: 48.20,
+            reclaimedRebate: 15.20,
+            pendingReclaimRebate: 8.00,
             settlementStatus: 'normal'
         },
         {
@@ -59,6 +65,8 @@
             directClientFee: 580,
             totalRebated: 58.00,
             pendingRebate: 12.60,
+            reclaimedRebate: 0,
+            pendingReclaimRebate: 5.50,
             settlementStatus: 'frozen'
         },
         {
@@ -73,6 +81,8 @@
             directClientFee: 7680,
             totalRebated: 1420.80,
             pendingRebate: 0,
+            reclaimedRebate: 0,
+            pendingReclaimRebate: 0,
             settlementStatus: 'normal'
         },
         {
@@ -87,6 +97,8 @@
             directClientFee: 3520,
             totalRebated: 498.20,
             pendingRebate: 36.75,
+            reclaimedRebate: 18.40,
+            pendingReclaimRebate: 6.25,
             settlementStatus: 'frozen'
         },
         {
@@ -101,6 +113,8 @@
             directClientFee: 120,
             totalRebated: 12.00,
             pendingRebate: 4.80,
+            reclaimedRebate: 0,
+            pendingReclaimRebate: 0,
             settlementStatus: 'normal'
         },
         {
@@ -115,6 +129,8 @@
             directClientFee: 22100,
             totalRebated: 5120.00,
             pendingRebate: 428.50,
+            reclaimedRebate: 45.80,
+            pendingReclaimRebate: 20.00,
             settlementStatus: 'normal'
         },
         {
@@ -129,6 +145,8 @@
             directClientFee: 7120,
             totalRebated: 1288.40,
             pendingRebate: 92.30,
+            reclaimedRebate: 22.10,
+            pendingReclaimRebate: 0,
             settlementStatus: 'normal'
         },
         {
@@ -143,6 +161,8 @@
             directClientFee: 3680,
             totalRebated: 520.60,
             pendingRebate: 0,
+            reclaimedRebate: 0,
+            pendingReclaimRebate: 0,
             settlementStatus: 'normal'
         },
         {
@@ -157,6 +177,8 @@
             directClientFee: 0,
             totalRebated: 0,
             pendingRebate: 0,
+            reclaimedRebate: 0,
+            pendingReclaimRebate: 0,
             settlementStatus: 'normal'
         },
         {
@@ -171,6 +193,8 @@
             directClientFee: 6540,
             totalRebated: 1186.00,
             pendingRebate: 74.15,
+            reclaimedRebate: 8.75,
+            pendingReclaimRebate: 4.20,
             settlementStatus: 'normal'
         }
     ];
@@ -345,6 +369,14 @@
         return fmtMoney(num);
     }
 
+    function fmtCompactUsdc(n) {
+        if (n == null || isNaN(n)) return '—';
+        const num = Number(n);
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return fmtUsdc(num);
+    }
+
     function chip(v, type) {
         if (!v || v === '—') return '<span class="text-slate-400">—</span>';
         if (window.AdminCopyChip) return AdminCopyChip.render(v, { type: type || (String(v).indexOf('0x') >= 0 ? 'wallet' : 'uid') });
@@ -456,7 +488,7 @@
         if (!tbody) return;
 
         if (!pageItems.length) {
-            tbody.innerHTML = '<tr><td colspan="12" class="px-4 py-12 text-center text-slate-400 font-bold">暂无符合条件的用户</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="14" class="px-4 py-12 text-center text-slate-400 font-bold">暂无符合条件的用户</td></tr>';
         } else {
             tbody.innerHTML = pageItems.map(function (u) {
                 const ps = getUserPeriodStats(u, period);
@@ -475,10 +507,12 @@
                     '<td class="px-3 py-3 font-bold text-blue-600">' + u.rebateRatio + '%</td>' +
                     '<td class="px-3 py-3 text-right font-bold">' + fmtNum(u.inviteCount) + '</td>' +
                     '<td class="px-3 py-3 text-right font-bold">' + fmtNum(u.activeFriends) + '</td>' +
-                    '<td class="px-3 py-3 text-right font-bold">' + fmtCompactMoney(ps.directVol) + '</td>' +
-                    '<td class="px-3 py-3 text-right font-bold">' + fmtMoney(ps.directFee) + '</td>' +
-                    '<td class="px-3 py-3 text-right font-bold text-green-700">' + fmtMoney(ps.rebated) + '</td>' +
-                    '<td class="px-3 py-3 text-right font-bold text-amber-700">' + fmtMoney(u.pendingRebate) + '</td>' +
+                    '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtCompactUsdc(ps.directVol) + '</td>' +
+                    '<td class="px-3 py-3 text-right font-bold tabular-nums">' + fmtUsdc(ps.directFee) + '</td>' +
+                    '<td class="px-3 py-3 text-right font-bold text-green-700 tabular-nums">' + fmtUsdc(ps.rebated) + '</td>' +
+                    '<td class="px-3 py-3 text-right font-bold text-amber-700 tabular-nums">' + fmtUsdc(u.pendingRebate) + '</td>' +
+                    '<td class="px-3 py-3 text-right font-bold text-red-700 tabular-nums">' + fmtUsdc(u.reclaimedRebate) + '</td>' +
+                    '<td class="px-3 py-3 text-right font-bold text-orange-700 tabular-nums">' + fmtUsdc(u.pendingReclaimRebate) + '</td>' +
                     '<td class="px-3 py-3 whitespace-nowrap">' + settlementStatusBadge(u.settlementStatus) + '</td>' +
                     '<td class="px-4 py-3 whitespace-nowrap text-right">' + actionHtml + '</td></tr>';
             }).join('');
