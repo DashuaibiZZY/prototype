@@ -161,6 +161,7 @@
     const DEMO_USERS = {
         '10028471': {
             uid: '10028471', email: 'trader@example.com', wallet: '',
+            privyWalletId: 'z1hvhnxoqav1pnpsliepg59x',
             userType: 'retail', inviteRole: 'L2 代理', inviterUid: '10010001',
             lastLogin: '2026-10-26 18:22:10', loginIp: '103.21.44.88',
             totalAsset: '125,430.50 USDC', fundingBal: '42,100.00 USDC', tradingBal: '83,330.50 USDC',
@@ -254,6 +255,14 @@
         return window.AdminCopyChip ? AdminCopyChip.uid(uid) : uid;
     }
 
+    function privyWalletIdDisplay(p) {
+        const id = p && p.privyWalletId ? String(p.privyWalletId).trim() : '';
+        if (!id) return '—';
+        return window.AdminCopyChip
+            ? AdminCopyChip.render(id, { type: 'uid', display: id })
+            : '<span class="font-mono text-[11px]">' + id + '</span>';
+    }
+
     function inviteRoleDisplay(p) {
         if (p.inviteRole) return p.inviteRole;
         const lvl = Number(p.inviteLevel);
@@ -304,11 +313,12 @@
 
     function renderProfile() {
         const uid = qsUid();
-        profile = DEMO_USERS[uid] || Object.assign({}, DEMO_USERS['10028471'], { uid, email: '', wallet: '', devices: [] });
+        profile = DEMO_USERS[uid] || Object.assign({}, DEMO_USERS['10028471'], { uid, email: '', wallet: '', privyWalletId: '', devices: [] });
 
         renderDetailGrid('basicInfoGrid', [
             { label: 'UID', value: uidDisplayValue(profile.uid) },
             { label: '钱包地址 / 邮箱', value: contactDisplayValue(profile) },
+            { label: 'Privy Wallet id', value: privyWalletIdDisplay(profile) },
             { label: '用户类型', value: userTypeDisplay(profile) },
             { label: '邀请关系身份', value: inviteRoleDisplay(profile) },
             { label: '邀请上级', value: inviterUidDisplay(profile) },
