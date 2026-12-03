@@ -656,6 +656,18 @@
         if (l1LabelEl) {
             l1LabelEl.textContent = scope === 'global' ? '平台一级伞' : '管理一级伞';
         }
+        const volLabelEl = document.getElementById('agent-overview-vol-label');
+        const feeLabelEl = document.getElementById('agent-overview-fee-label');
+        const rebateLabelEl = document.getElementById('agent-overview-rebate-label');
+        if (volLabelEl) {
+            volLabelEl.textContent = scope === 'global' ? '团队总交易额' : '管理代理总交易额';
+        }
+        if (feeLabelEl) {
+            feeLabelEl.textContent = scope === 'global' ? '手续费 (USDC)' : '代理总手续费(USDC)';
+        }
+        if (rebateLabelEl) {
+            rebateLabelEl.textContent = scope === 'global' ? '返佣支出' : '代理总返佣支出';
+        }
         const setText = function (id, text) {
             const el = document.getElementById(id);
             if (el) el.textContent = text;
