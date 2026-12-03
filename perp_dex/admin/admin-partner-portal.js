@@ -796,44 +796,37 @@
 
     function renderPartnerMirrorMetrics(u, prefix, period) {
         const scaled = computeMirrorScaled(u, period);
-        const isDetailOverview = prefix === 'detail';
+        const isFullOverview = prefix === 'detail' || prefix === 'drill';
 
         const volEl = mirrorEl(prefix, 'vol');
         if (volEl) volEl.textContent = fmtCompactMoney(scaled.vol);
 
-        if (isDetailOverview) {
-            const set = function (id, val) {
-                const el = document.getElementById(id);
+        if (isFullOverview) {
+            const setMoney = function (name, val) {
+                const el = mirrorEl(prefix, name);
                 if (el) el.textContent = fmtCompactMoney(val);
             };
-            set('detail-self-vol', scaled.selfVol);
-            set('detail-direct-vol', scaled.directVol);
-            set('detail-partner-vol', scaled.partnerVol);
-            set('detail-team-users', scaled.teamUsers.toLocaleString());
-            set('detail-direct-users', scaled.directUsers.toLocaleString());
-            set('detail-partner-users', scaled.partnerUsers.toLocaleString());
-            const activeEl = document.getElementById('detail-active-traders');
-            if (activeEl) activeEl.textContent = scaled.activeTraders.toLocaleString();
-            set('detail-direct-active', scaled.directActive);
-            set('detail-partner-active', scaled.partnerActive);
-            const depEl = document.getElementById('detail-deposit');
-            if (depEl) {
-                depEl.textContent = fmtSignedMoney(scaled.net);
-                depEl.className = 'text-2xl font-black ' + (scaled.net >= 0 ? 'text-green-600' : 'text-red-600');
-            }
-            set('detail-self-net', scaled.selfNet);
-            set('detail-direct-net', scaled.directNet);
-            set('detail-partner-net', scaled.partnerNet);
-        } else {
+            const setNum = function (name, val) {
+                const el = mirrorEl(prefix, name);
+                if (el) el.textContent = typeof val === 'number' ? val.toLocaleString() : val;
+            };
+            setMoney('self-vol', scaled.selfVol);
+            setMoney('direct-vol', scaled.directVol);
+            setMoney('partner-vol', scaled.partnerVol);
+            setNum('team-users', scaled.teamUsers);
+            setNum('direct-users', scaled.directUsers);
+            setNum('partner-users', scaled.partnerUsers);
+            setNum('active-traders', scaled.activeTraders);
+            setNum('direct-active', scaled.directActive);
+            setNum('partner-active', scaled.partnerActive);
             const depEl = mirrorEl(prefix, 'deposit');
             if (depEl) {
                 depEl.textContent = fmtSignedMoney(scaled.net);
                 depEl.className = 'text-2xl font-black ' + (scaled.net >= 0 ? 'text-green-600' : 'text-red-600');
             }
-            const activeEl = mirrorEl(prefix, 'users-active');
-            if (activeEl) activeEl.innerHTML = scaled.activeTraders.toLocaleString() + ' <span class="text-base font-bold text-slate-600">交易用户</span>';
-            const totalEl = mirrorEl(prefix, 'users-total');
-            if (totalEl) totalEl.textContent = scaled.teamUsers.toLocaleString() + ' 总用户';
+            setMoney('self-net', scaled.selfNet);
+            setMoney('direct-net', scaled.directNet);
+            setMoney('partner-net', scaled.partnerNet);
         }
 
         const rebateEl = mirrorEl(prefix, 'rebate-total');
