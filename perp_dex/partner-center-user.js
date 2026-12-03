@@ -1587,14 +1587,33 @@
         }
     }
 
+    function scaleDrillOverview(team, scale) {
+        const o = team.overview;
+        const vol = o.teamVol * scale;
+        const selfVol = vol * 0.08;
+        const directVol = vol * 0.18;
+        const partnerVol = Math.max(0, vol - selfVol - directVol);
+        const directUsers = Math.max((team.directClients || []).length, Math.round(o.totalUsers * 0.28));
+        const partnerUsers = Math.max(0, o.totalUsers - directUsers - 1);
+        const activeTraders = Math.round(o.activeUsers * Math.min(scale, 1.2));
+        const directActive = Math.round(activeTraders * 0.35);
+        const partnerActive = Math.max(0, activeTraders - directActive);
+        const net = o.teamNetDeposit * scale;
+        return {
+            vol: vol, selfVol: selfVol, directVol: directVol, partnerVol: partnerVol,
+            rebate: o.totalRebate * scale,
+            selfRebate: o.selfRebate * scale, directRebate: o.directRebate * scale, gapRebate: o.gapRebate * scale,
+            teamUsers: o.totalUsers, directUsers: directUsers, partnerUsers: partnerUsers,
+            activeTraders: activeTraders, directActive: directActive, partnerActive: partnerActive,
+            net: net, selfNet: net * 0.12, directNet: net * 0.28, partnerNet: net * 0.6
+        };
+    }
+
     function renderDrillOverview() {
         const team = currentDrillTeam();
         if (!team) return;
         const scale = PERIOD_SCALE[drillPeriod] || 1;
-        const o = team.overview;
-        const vol = o.teamVol * scale;
-        const rebate = o.totalRebate * scale;
-        const activeUsers = Math.round(o.activeUsers * Math.min(scale, 1.2));
+        const scaled = scaleDrillOverview(team, scale);
 
         const titleEl = document.getElementById('drill-page-title');
         if (titleEl) titleEl.textContent = team.name + ' 的团队';
@@ -1602,21 +1621,28 @@
         if (subEl) subEl.textContent = team.wallet + ' · 加入 ' + team.joinDate + (drillStack.length > 1 ? ' · 层级 ' + drillStack.length : '');
 
         const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
-        set('drill-team-vol', fmtCompactMoney(vol));
-        set('drill-total-rebate', fmtMoney(rebate));
-        set('drill-self-rebate', fmtMoney(o.selfRebate * scale));
-        set('drill-direct-rebate', fmtMoney(o.directRebate * scale));
-        set('drill-gap-rebate', fmtMoney(o.gapRebate * scale));
+        set('drill-team-vol', fmtCompactMoney(scaled.vol));
+        set('drill-self-vol', fmtCompactMoney(scaled.selfVol));
+        set('drill-direct-vol', fmtCompactMoney(scaled.directVol));
+        set('drill-partner-vol', fmtCompactMoney(scaled.partnerVol));
+        set('drill-total-rebate', fmtMoney(scaled.rebate));
+        set('drill-self-rebate', fmtMoney(scaled.selfRebate));
+        set('drill-direct-rebate', fmtMoney(scaled.directRebate));
+        set('drill-gap-rebate', fmtMoney(scaled.gapRebate));
+        set('drill-team-users', fmtNum(scaled.teamUsers));
+        set('drill-direct-users', fmtNum(scaled.directUsers));
+        set('drill-partner-users', fmtNum(scaled.partnerUsers));
+        set('drill-active-traders', fmtNum(scaled.activeTraders));
+        set('drill-direct-active-traders', fmtNum(scaled.directActive));
+        set('drill-partner-active-traders', fmtNum(scaled.partnerActive));
         const netEl = document.getElementById('drill-team-net');
         if (netEl) {
-            const netVal = o.teamNetDeposit * scale;
-            netEl.textContent = fmtCompactMoney(netVal, { signed: true });
-            netEl.className = 'partner-kpi-value ' + (netVal >= 0 ? 'text-green-500' : 'text-red-500');
+            netEl.textContent = fmtCompactMoney(scaled.net, { signed: true });
+            netEl.className = 'partner-kpi-value ' + (scaled.net >= 0 ? 'text-green-500' : 'text-red-500');
         }
-
-        const activeUserEl = document.getElementById('drill-users-active');
-        if (activeUserEl) activeUserEl.innerHTML = fmtNum(activeUsers) + ' <span class="text-[11px] font-bold text-gray-600">交易用户</span>';
-        set('drill-users-total', fmtNum(o.totalUsers) + ' 总用户');
+        set('drill-self-net', fmtCompactMoney(scaled.selfNet, { signed: true }));
+        set('drill-direct-net', fmtCompactMoney(scaled.directNet, { signed: true }));
+        set('drill-partner-net', fmtCompactMoney(scaled.partnerNet, { signed: true }));
 
         updatePeriodButtons('drill-period-btn', drillPeriod);
         renderPartnerIdentityBar('drill-my-superior', 'drill-my-ratio', {
