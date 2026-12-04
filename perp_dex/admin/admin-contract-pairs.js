@@ -22,7 +22,7 @@
     ];
 
     /** 原型版本号：列表角标可核对是否加载到最新脚本 */
-    var MODULE_BUILD = '20261204-tag-modal-i18n';
+    var MODULE_BUILD = '20261204-tag-modal-key-label';
 
     var CLEARING_MARKETS = ['USDC', 'USD1'];
 
@@ -1329,15 +1329,15 @@
         list.innerHTML = TAG_OPTIONS.map(function (t, i) {
             return '<div class="border border-slate-100 rounded-md p-3 mb-3 bg-slate-50/50" data-tag-row="' + i + '">' +
                 '<div class="flex justify-between items-center mb-2">' +
-                '<span class="text-[10px] font-black text-slate-400 uppercase">标签 ' + (i + 1) + ' · KEY ' + escapeHtml(t.id) + '</span>' +
+                '<span class="text-[10px] font-black text-slate-400 uppercase">KEY ' + escapeHtml(t.id) + '</span>' +
                 '<button type="button" class="text-red-500 font-bold text-[10px]" data-action="delete-tag" data-idx="' + i + '">删除</button>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2">' +
-                '<div><label class="input-label">简体中文</label><input class="field-input" data-tag-field="zh_cn" data-idx="' + i + '" value="' + escapeHtml(t.zh_cn || '') + '" placeholder="列表/后台展示用"></div>' +
+                '<div><label class="input-label">简体中文</label><input class="field-input" data-tag-field="zh_cn" data-idx="' + i + '" value="' + escapeHtml(t.zh_cn || '') + '"></div>' +
                 '<div><label class="input-label">繁体中文</label><input class="field-input" data-tag-field="zh_tw" data-idx="' + i + '" value="' + escapeHtml(t.zh_tw || '') + '"></div>' +
                 '<div><label class="input-label">英文</label><input class="field-input" data-tag-field="en" data-idx="' + i + '" value="' + escapeHtml(t.en || '') + '"></div>' +
                 '<div><label class="input-label">日本语</label><input class="field-input" data-tag-field="ja" data-idx="' + i + '" value="' + escapeHtml(t.ja || '') + '"></div>' +
-                '<div class="col-span-2 max-w-[10rem]"><label class="input-label">排序优先级</label><input class="field-input" type="number" step="1" data-tag-field="priority" data-idx="' + i + '" value="' + escapeHtml(String(t.priority != null ? t.priority : '')) + '"><p class="text-[9px] text-slate-400 mt-1">整数，越小越靠前（仅影响标签选项列表顺序）</p></div>' +
+                '<div class="col-span-2 max-w-[10rem]"><label class="input-label">排序优先级</label><input class="field-input" type="number" step="1" data-tag-field="priority" data-idx="' + i + '" value="' + escapeHtml(String(t.priority != null ? t.priority : '')) + '"></div>' +
                 '</div></div>';
         }).join('');
     }
@@ -1394,11 +1394,11 @@
         for (var i = 0; i < draft.length; i++) {
             var row = draft[i];
             if (!row.zh_cn) {
-                showTagModalError('标签 ' + (i + 1) + '：请填写简体中文');
+                showTagModalError('KEY ' + row.id + '：请填写简体中文');
                 return;
             }
             if (!Number.isFinite(row.priority) || !Number.isInteger(row.priority)) {
-                showTagModalError('标签 ' + (i + 1) + '：排序优先级须为整数');
+                showTagModalError('KEY ' + row.id + '：排序优先级须为整数');
                 return;
             }
         }
