@@ -1478,7 +1478,7 @@ function renderDrill() {
                 contactRemarkRow(contact, '') +
                 '<div class="metric-grid grid-cols-3 mt-2">' +
                 metricCell('交易额', fmtCompactMoney(row.totalVol * scale)) +
-                metricCell('返佣', fmtMoney(row.rebate * scale)) +
+                metricCell('级差收入', fmtMoney(row.rebate * scale)) +
                 metricCell('净入金', fmtCompactMoney(row.netDeposit, { signed: true })) +
                 '</div></div>';
         }).join('') || '<p class="text-center text-gray-400 text-[11px] py-8 font-bold">暂无直客</p>';

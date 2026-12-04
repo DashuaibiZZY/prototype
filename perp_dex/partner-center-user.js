@@ -1871,6 +1871,7 @@
         const paginationId = drill ? 'drill-direct-client-pagination' : 'direct-client-pagination';
         const goFn = drill ? 'PartnerCenter.goDrillClientPage' : 'PartnerCenter.goDirectClientPage';
         const sortFn = drill ? 'PartnerCenter.setDrillClientSort' : 'PartnerCenter.setDirectClientSort';
+        const rebateColLabel = drill ? '级差收入' : '返佣金额';
 
         const thead = document.getElementById(headId);
         if (thead) {
@@ -1880,7 +1881,7 @@
                 '<th class="px-6 py-4">钱包 / 邮箱</th>' +
                 '<th class="px-6 py-4 text-right cursor-pointer hover:text-black select-none" onclick="' + sortFn + '(\'totalVol\')">累计交易额' + sortIconHtml('totalVol', sortState) + '</th>' +
                 '<th class="px-6 py-4 text-right cursor-pointer hover:text-black select-none" onclick="' + sortFn + '(\'totalFee\')">手续费(USDC)' + sortIconHtml('totalFee', sortState) + '</th>' +
-                '<th class="px-6 py-4 text-right cursor-pointer hover:text-black select-none" onclick="' + sortFn + '(\'rebate\')">返佣金额' + sortIconHtml('rebate', sortState) + '</th>' +
+                '<th class="px-6 py-4 text-right cursor-pointer hover:text-black select-none" onclick="' + sortFn + '(\'rebate\')">' + rebateColLabel + sortIconHtml('rebate', sortState) + '</th>' +
                 '<th class="px-6 py-4 text-right cursor-pointer hover:text-black select-none" onclick="' + sortFn + '(\'netDeposit\')">' + teamNetDepositHintHtml('净入金') + sortIconHtml('netDeposit', sortState) + '</th>';
             if (!masked) {
                 header += '<th class="px-6 py-4 text-right">操作</th>';
