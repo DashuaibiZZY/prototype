@@ -13,10 +13,16 @@
         { value: 4, label: '采用资金费率溢价' }
     ];
 
-    var TAG_OPTIONS = ['TradFi', 'jack', 'tory', 'AI', 'shawn'];
+    var TAG_OPTIONS = [
+        { id: 'TradFi', zh_cn: 'TradFi', zh_tw: 'TradFi', en: 'TradFi', ja: 'TradFi', priority: 10 },
+        { id: 'jack', zh_cn: '主流币', zh_tw: '主流幣', en: 'Major', ja: 'メジャー', priority: 20 },
+        { id: 'tory', zh_cn: 'Tory 精选', zh_tw: 'Tory 精選', en: 'Tory Picks', ja: 'Tory 厳選', priority: 30 },
+        { id: 'AI', zh_cn: 'AI', zh_tw: 'AI', en: 'AI', ja: 'AI', priority: 40 },
+        { id: 'shawn', zh_cn: 'Shawn 关注', zh_tw: 'Shawn 關注', en: 'Shawn Watch', ja: 'Shawn 注目', priority: 50 }
+    ];
 
     /** 原型版本号：列表角标可核对是否加载到最新脚本 */
-    var MODULE_BUILD = '20261116-market-detail-fix';
+    var MODULE_BUILD = '20261204-tag-modal-i18n';
 
     var CLEARING_MARKETS = ['USDC', 'USD1'];
 
@@ -130,6 +136,30 @@
     var iconUploadFileName = '';
     var pendingStatusTransition = null;
     var pairListFilters = { name: '', status: 'all' };
+
+    function escapeHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function tagOptionId(tag) {
+        return typeof tag === 'string' ? tag : (tag && tag.id) || '';
+    }
+
+    function tagOptionLabel(tag) {
+        if (typeof tag === 'string') return tag;
+        if (!tag) return '';
+        return tag.zh_cn || tag.en || tag.id || '';
+    }
+
+    function sortedTagOptions() {
+        return TAG_OPTIONS.slice().sort(function (a, b) {
+            return (Number(a.priority) || 0) - (Number(b.priority) || 0);
+        });
+    }
 
     function defaultPair(productName, baseCoin, quoteMarket) {
         quoteMarket = quoteMarket || selectedMarket || 'USDC';
@@ -928,9 +958,10 @@
     function renderTagCheckboxes(selected) {
         var wrap = document.getElementById('tag-checkbox-wrap');
         if (!wrap) return;
-        wrap.innerHTML = TAG_OPTIONS.map(function (tag) {
-            var checked = (selected || []).indexOf(tag) >= 0 ? ' checked' : '';
-            return '<label class="inline-flex items-center gap-1 mr-3 mb-2 font-bold text-slate-600"><input type="checkbox" data-tag="' + tag + '"' + checked + '> ' + tag + '</label>';
+        wrap.innerHTML = sortedTagOptions().map(function (tag) {
+            var id = tagOptionId(tag);
+            var checked = (selected || []).indexOf(id) >= 0 ? ' checked' : '';
+            return '<label class="inline-flex items-center gap-1 mr-3 mb-2 font-bold text-slate-600"><input type="checkbox" data-tag="' + escapeHtml(id) + '"' + checked + '> ' + escapeHtml(tagOptionLabel(tag)) + '</label>';
         }).join('');
     }
 
@@ -1292,12 +1323,49 @@
         goMarket();
     }
 
-    function openTagModal() {
+    function renderTagModalRows() {
         var list = document.getElementById('tag-modal-list');
         if (!list) return;
         list.innerHTML = TAG_OPTIONS.map(function (t, i) {
-            return '<div class="flex items-center gap-2 mb-2"><input class="field-input flex-1" data-tag-edit="' + i + '" value="' + t + '"><button type="button" class="text-red-500 font-bold text-[10px]" data-action="delete-tag" data-idx="' + i + '">删除</button></div>';
+            return '<div class="border border-slate-100 rounded-md p-3 mb-3 bg-slate-50/50" data-tag-row="' + i + '">' +
+                '<div class="flex justify-between items-center mb-2">' +
+                '<span class="text-[10px] font-black text-slate-400 uppercase">标签 ' + (i + 1) + ' · KEY ' + escapeHtml(t.id) + '</span>' +
+                '<button type="button" class="text-red-500 font-bold text-[10px]" data-action="delete-tag" data-idx="' + i + '">删除</button>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-2">' +
+                '<div><label class="input-label">简体中文</label><input class="field-input" data-tag-field="zh_cn" data-idx="' + i + '" value="' + escapeHtml(t.zh_cn || '') + '" placeholder="列表/后台展示用"></div>' +
+                '<div><label class="input-label">繁体中文</label><input class="field-input" data-tag-field="zh_tw" data-idx="' + i + '" value="' + escapeHtml(t.zh_tw || '') + '"></div>' +
+                '<div><label class="input-label">英文</label><input class="field-input" data-tag-field="en" data-idx="' + i + '" value="' + escapeHtml(t.en || '') + '"></div>' +
+                '<div><label class="input-label">日本语</label><input class="field-input" data-tag-field="ja" data-idx="' + i + '" value="' + escapeHtml(t.ja || '') + '"></div>' +
+                '<div class="col-span-2 max-w-[10rem]"><label class="input-label">排序优先级</label><input class="field-input" type="number" step="1" data-tag-field="priority" data-idx="' + i + '" value="' + escapeHtml(String(t.priority != null ? t.priority : '')) + '"><p class="text-[9px] text-slate-400 mt-1">整数，越小越靠前（仅影响标签选项列表顺序）</p></div>' +
+                '</div></div>';
         }).join('');
+    }
+
+    function readTagsFromModalDom() {
+        return TAG_OPTIONS.map(function (prev, i) {
+            function field(name) {
+                var el = document.querySelector('[data-tag-field="' + name + '"][data-idx="' + i + '"]');
+                return el ? el.value.trim() : '';
+            }
+            return {
+                id: prev.id,
+                zh_cn: field('zh_cn'),
+                zh_tw: field('zh_tw'),
+                en: field('en'),
+                ja: field('ja'),
+                priority: field('priority') === '' ? NaN : Number(field('priority'))
+            };
+        });
+    }
+
+    function openTagModal() {
+        renderTagModalRows();
+        var err = document.getElementById('tag-modal-error');
+        if (err) {
+            err.textContent = '';
+            err.classList.add('hidden');
+        }
         document.getElementById('tag-modal').classList.remove('hidden');
         tagModalOpen = true;
     }
@@ -1307,25 +1375,57 @@
         tagModalOpen = false;
     }
 
-    function saveTagsFromModal() {
-        var inputs = document.querySelectorAll('[data-tag-edit]');
-        var next = [];
-        inputs.forEach(function (el) {
-            var v = el.value.trim();
-            if (v && next.indexOf(v) < 0) next.push(v);
-        });
-        if (!next.length) {
-            alert('至少保留一个标签');
+    function showTagModalError(msg) {
+        var err = document.getElementById('tag-modal-error');
+        if (!err) {
+            alert(msg);
             return;
         }
-        TAG_OPTIONS = next;
+        err.textContent = msg;
+        err.classList.remove('hidden');
+    }
+
+    function saveTagsFromModal() {
+        var draft = readTagsFromModalDom();
+        if (!draft.length) {
+            showTagModalError('至少保留一个标签');
+            return;
+        }
+        for (var i = 0; i < draft.length; i++) {
+            var row = draft[i];
+            if (!row.zh_cn) {
+                showTagModalError('标签 ' + (i + 1) + '：请填写简体中文');
+                return;
+            }
+            if (!Number.isFinite(row.priority) || !Number.isInteger(row.priority)) {
+                showTagModalError('标签 ' + (i + 1) + '：排序优先级须为整数');
+                return;
+            }
+        }
+        TAG_OPTIONS = draft;
         closeTagModal();
         renderTagCheckboxes(readTagsFromDom());
     }
 
     function addTagInModal() {
-        TAG_OPTIONS.push('new_tag');
-        openTagModal();
+        var n = TAG_OPTIONS.length + 1;
+        var maxPri = TAG_OPTIONS.reduce(function (m, t) {
+            return Math.max(m, Number(t.priority) || 0);
+        }, 0);
+        TAG_OPTIONS.push({
+            id: 'tag_' + Date.now(),
+            zh_cn: '',
+            zh_tw: '',
+            en: '',
+            ja: '',
+            priority: maxPri + 10 || n * 10
+        });
+        renderTagModalRows();
+        var err = document.getElementById('tag-modal-error');
+        if (err) {
+            err.textContent = '';
+            err.classList.add('hidden');
+        }
     }
 
     function applyRoute() {
@@ -1428,8 +1528,13 @@
             if (action === 'add-tag-row') addTagInModal();
             if (action === 'delete-tag') {
                 var ti = Number(t.getAttribute('data-idx'));
+                TAG_OPTIONS = readTagsFromModalDom();
+                if (TAG_OPTIONS.length <= 1) {
+                    showTagModalError('至少保留一个标签');
+                    return;
+                }
                 TAG_OPTIONS.splice(ti, 1);
-                openTagModal();
+                renderTagModalRows();
             }
         });
 
