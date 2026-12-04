@@ -2,7 +2,7 @@
  * 合伙人中心（用户侧）原型交互逻辑
  */
 (function () {
-    const DATA_VERSION = 'partner-user-51';
+    const DATA_VERSION = 'partner-user-52';
     const SOURCE_LABELS = ['自己产生', '直属直客', '合伙人级差'];
     const SOURCE_COLORS = ['#93c5fd', '#3b82f6', '#1e3a8a'];
     const SOURCE_STYLES = [
@@ -310,6 +310,18 @@
             ensure(t);
             walk(t.subPartners);
             walk(t.directClients);
+        });
+        Object.keys(drillTeams).forEach(function (k) {
+            const t = drillTeams[k];
+            if (!t || t.superiorLevel <= 1) return;
+            if (t.superiorWallet === myPartnerProfile.wallet || t.superiorWalletFull === myPartnerProfile.walletFull) {
+                t.superiorUid = myPartnerProfile.uid;
+            } else {
+                const parent = Object.keys(drillTeams).map(function (pk) { return drillTeams[pk]; }).find(function (p) {
+                    return p && (p.wallet === t.superiorWallet || p.walletFull === t.superiorWalletFull);
+                });
+                if (parent && parent.uid) t.superiorUid = parent.uid;
+            }
         });
     })();
 
@@ -1196,7 +1208,11 @@
             if (info.superiorLevel <= 1) {
                 el.innerHTML = '<span class="text-blue-600 font-black">一级代理</span>';
             } else if (info.masked) {
-                el.innerHTML = '<span class="font-mono font-black text-gray-900">' + esc(info.superiorUid || info.superiorWallet) + '</span>';
+                let html = '<div><span class="font-mono font-black">' + esc(info.superiorUid || '—') + '</span></div>';
+                if (info.superiorWallet) {
+                    html += '<div class="mt-1"><span class="text-[10px] text-gray-500 font-mono">' + esc(info.superiorWallet) + '</span></div>';
+                }
+                el.innerHTML = html;
             } else {
                 let html = '<div class="copy-chip"><span class="font-mono font-black">' + esc(info.superiorUid || '—') + '</span>' +
                     copyChipBtn(info.superiorUid || '', '上级 UID') + '</div>';
@@ -1228,6 +1244,7 @@
             const parentTeam = drillTeams[parentId];
             if (parentTeam) {
                 return {
+                    uid: parentTeam.uid,
                     wallet: parentTeam.wallet,
                     walletFull: parentTeam.walletFull || parentTeam.wallet,
                     level: parentTeam.superiorLevel ? parentTeam.superiorLevel + 1 : 2
@@ -1235,6 +1252,7 @@
             }
         }
         return {
+            uid: myPartnerProfile.uid,
             wallet: myPartnerProfile.wallet,
             walletFull: myPartnerProfile.walletFull,
             level: mySuperiorInfo.level
@@ -1647,6 +1665,7 @@
         updatePeriodButtons('drill-period-btn', drillPeriod);
         renderPartnerIdentityBar('drill-my-superior', 'drill-my-ratio', {
             superiorLevel: team.superiorLevel || 2,
+            superiorUid: team.superiorUid,
             superiorWallet: team.superiorWallet || myPartnerProfile.wallet,
             superiorWalletFull: team.superiorWalletFull || myPartnerProfile.walletFull,
             ratio: team.ratio || 0,
@@ -1923,6 +1942,7 @@
             joinDate: row.joinDate,
             ratio: row.ratio,
             superiorLevel: parentCtx.level,
+            superiorUid: parentCtx.uid,
             superiorWallet: parentCtx.wallet,
             superiorWalletFull: parentCtx.walletFull,
             overview: {
