@@ -1186,7 +1186,8 @@ function renderTeamList(scaled) {
                 '</div>' + partnerSettlementStatusLabel(row.settlementStatus) + '</div>' +
                 '<div class="metric-grid grid-cols-2 mb-3">' +
                 metricCell('比例', row.ratio + '%') + metricCell('级差', row.gap + '%') +
-                metricCell('级差收入', fmtMoney(row.gapIncome * scale)) + metricCell('团队规模', fmtNum(row.totalUsers) + ' 人') +
+                metricCell('级差收入', fmtMoney(row.gapIncome * scale)) + metricCell('交易额', fmtCompactMoney(row.totalVol * scale)) +
+                metricCell('团队规模', fmtNum(row.totalUsers) + ' 人') +
                 '</div>' + actions + '</div>';
         }).join('') || '<p class="text-center text-gray-400 text-[11px] py-8 font-bold">暂无下级合伙人</p>';
         renderListEnd('team-list-end', sliced);
