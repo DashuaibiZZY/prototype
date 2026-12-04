@@ -1045,6 +1045,8 @@
         const headId = prefix + '-direct-client-table-head';
         const tbodyId = prefix === 'detail' ? 'detail-direct-clients' : 'drill-direct-clients';
         const paginationId = prefix + '-clients-pagination';
+        const isDrillClient = opts.clientPageKey === 'drill' || prefix === 'drill';
+        const rebateColLabel = isDrillClient ? '级差收入' : '返佣金额';
         const thead = document.getElementById(headId);
         if (thead) {
             thead.innerHTML = '<tr>' +
@@ -1053,7 +1055,7 @@
                 '<th class="px-3 py-3">钱包 / 邮箱</th>' +
                 '<th class="px-3 py-3 text-right">累计交易额</th>' +
                 '<th class="px-3 py-3 text-right">手续费(USDC)</th>' +
-                '<th class="px-3 py-3 text-right text-blue-600">返佣金额</th>' +
+                '<th class="px-3 py-3 text-right text-blue-600">' + rebateColLabel + '</th>' +
                 '<th class="px-3 py-3 text-right">净入金</th>' +
                 '<th class="px-3 py-3 text-center">状态</th>' +
                 '</tr>';
