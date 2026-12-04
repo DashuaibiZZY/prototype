@@ -1464,6 +1464,7 @@ function renderDrill() {
                 '</div>' + partnerSettlementStatusLabel(row.settlementStatus) + '</div>' +
                 '<div class="metric-grid grid-cols-2 mb-3">' +
                 metricCell('比例', row.ratio + '%') + metricCell('级差', row.gap + '%') +
+                metricCell('级差收入', fmtMoney(row.gapIncome * scale)) +
                 metricCell('交易额', fmtCompactMoney(row.totalVol * scale)) + metricCell('人数', fmtNum(row.totalUsers)) +
                 '</div>' +
                 (row.hasTeam ? cardActionsRow(1, '<button type="button" class="action-btn primary"' + clickHandler('openDrill', row.id) + '>查看团队</button>') : '') +
