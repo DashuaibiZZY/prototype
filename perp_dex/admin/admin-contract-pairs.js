@@ -22,7 +22,7 @@
     ];
 
     /** 原型版本号：列表角标可核对是否加载到最新脚本 */
-    var MODULE_BUILD = '20261204-tag-modal-key-label';
+    var MODULE_BUILD = '20261208-tag-modal-no-key-header';
 
     var CLEARING_MARKETS = ['USDC', 'USD1'];
 
@@ -1328,8 +1328,7 @@
         if (!list) return;
         list.innerHTML = TAG_OPTIONS.map(function (t, i) {
             return '<div class="border border-slate-100 rounded-md p-3 mb-3 bg-slate-50/50" data-tag-row="' + i + '">' +
-                '<div class="flex justify-between items-center mb-2">' +
-                '<span class="text-[10px] font-black text-slate-400 uppercase">KEY ' + escapeHtml(t.id) + '</span>' +
+                '<div class="flex justify-end mb-2">' +
                 '<button type="button" class="text-red-500 font-bold text-[10px]" data-action="delete-tag" data-idx="' + i + '">删除</button>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2">' +
@@ -1394,11 +1393,11 @@
         for (var i = 0; i < draft.length; i++) {
             var row = draft[i];
             if (!row.zh_cn) {
-                showTagModalError('KEY ' + row.id + '：请填写简体中文');
+                showTagModalError('请填写简体中文');
                 return;
             }
             if (!Number.isFinite(row.priority) || !Number.isInteger(row.priority)) {
-                showTagModalError('KEY ' + row.id + '：排序优先级须为整数');
+                showTagModalError('排序优先级须为整数');
                 return;
             }
         }
