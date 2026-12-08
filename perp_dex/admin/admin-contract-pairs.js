@@ -22,7 +22,7 @@
     ];
 
     /** 原型版本号：列表角标可核对是否加载到最新脚本 */
-    var MODULE_BUILD = '20261208-tag-modal-no-key-header';
+    var MODULE_BUILD = '20261208-tag-modal-compact-rows';
 
     var CLEARING_MARKETS = ['USDC', 'USD1'];
 
@@ -1327,16 +1327,16 @@
         var list = document.getElementById('tag-modal-list');
         if (!list) return;
         list.innerHTML = TAG_OPTIONS.map(function (t, i) {
-            return '<div class="border border-slate-100 rounded-md p-3 mb-3 bg-slate-50/50" data-tag-row="' + i + '">' +
-                '<div class="flex justify-end mb-2">' +
-                '<button type="button" class="text-red-500 font-bold text-[10px]" data-action="delete-tag" data-idx="' + i + '">删除</button>' +
+            return '<div class="tag-modal-row" data-tag-row="' + i + '">' +
+                '<div class="flex items-end gap-2">' +
+                '<div class="grid grid-cols-5 gap-1.5 flex-1 min-w-0">' +
+                '<div class="tag-modal-field min-w-0"><label class="input-label">简体中文</label><input class="field-input" data-tag-field="zh_cn" data-idx="' + i + '" value="' + escapeHtml(t.zh_cn || '') + '"></div>' +
+                '<div class="tag-modal-field min-w-0"><label class="input-label">繁体中文</label><input class="field-input" data-tag-field="zh_tw" data-idx="' + i + '" value="' + escapeHtml(t.zh_tw || '') + '"></div>' +
+                '<div class="tag-modal-field min-w-0"><label class="input-label">英文</label><input class="field-input" data-tag-field="en" data-idx="' + i + '" value="' + escapeHtml(t.en || '') + '"></div>' +
+                '<div class="tag-modal-field min-w-0"><label class="input-label">日本语</label><input class="field-input" data-tag-field="ja" data-idx="' + i + '" value="' + escapeHtml(t.ja || '') + '"></div>' +
+                '<div class="tag-modal-field tag-modal-priority shrink-0"><label class="input-label">排序优先级</label><input class="field-input" type="number" step="1" data-tag-field="priority" data-idx="' + i + '" value="' + escapeHtml(String(t.priority != null ? t.priority : '')) + '"></div>' +
                 '</div>' +
-                '<div class="grid grid-cols-2 gap-2">' +
-                '<div><label class="input-label">简体中文</label><input class="field-input" data-tag-field="zh_cn" data-idx="' + i + '" value="' + escapeHtml(t.zh_cn || '') + '"></div>' +
-                '<div><label class="input-label">繁体中文</label><input class="field-input" data-tag-field="zh_tw" data-idx="' + i + '" value="' + escapeHtml(t.zh_tw || '') + '"></div>' +
-                '<div><label class="input-label">英文</label><input class="field-input" data-tag-field="en" data-idx="' + i + '" value="' + escapeHtml(t.en || '') + '"></div>' +
-                '<div><label class="input-label">日本语</label><input class="field-input" data-tag-field="ja" data-idx="' + i + '" value="' + escapeHtml(t.ja || '') + '"></div>' +
-                '<div class="col-span-2 max-w-[10rem]"><label class="input-label">排序优先级</label><input class="field-input" type="number" step="1" data-tag-field="priority" data-idx="' + i + '" value="' + escapeHtml(String(t.priority != null ? t.priority : '')) + '"></div>' +
+                '<button type="button" class="shrink-0 text-red-500 font-bold text-[10px] leading-none pb-1.5 hover:underline" data-action="delete-tag" data-idx="' + i + '">删除</button>' +
                 '</div></div>';
         }).join('');
     }
