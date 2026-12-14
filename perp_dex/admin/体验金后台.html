@@ -328,26 +328,22 @@
           <input id="configFormOpenDays" type="number" min="1" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none">
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-6">
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase mb-2">优先抵扣比例</label>
-          <select id="configFormDeductRatio" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none bg-white">
-            <option value="25">25%</option>
-            <option value="50" selected>50%</option>
-            <option value="75">75%</option>
-            <option value="100">100%</option>
-          </select>
-          <p class="text-[10px] text-slate-400 mt-1.5">手续费、资金费、亏损按该比例优先扣减体验金</p>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">优先抵扣比例</label>
+        <div class="flex items-center gap-2">
+          <input id="configFormDeductRatio" type="number" min="0" max="100" step="1" value="50" class="flex-1 border border-slate-200 rounded-lg p-3 text-sm outline-none">
+          <span class="text-xs font-bold text-slate-600 shrink-0">%</span>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase mb-2">使用门槛</label>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500 shrink-0">自有资金 ≥</span>
-            <input id="configFormUsageThreshold" type="number" min="0" step="1" value="100" class="flex-1 border border-slate-200 rounded-lg p-3 text-sm outline-none">
-            <span class="text-xs font-bold text-slate-600 shrink-0">USDC</span>
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1.5">合约账户自有资金须大于该金额方可激活体验金</p>
+        <p class="text-[10px] text-slate-400 mt-1.5">手续费、资金费、亏损按该比例优先扣减体验金</p>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">使用门槛</label>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500 shrink-0">自有资金 ≥</span>
+          <input id="configFormUsageThreshold" type="number" min="0" step="1" value="100" class="flex-1 border border-slate-200 rounded-lg p-3 text-sm outline-none">
+          <span class="text-xs font-bold text-slate-600 shrink-0">USDC</span>
         </div>
+        <p class="text-[10px] text-slate-400 mt-1.5">合约账户自有资金须大于该金额方可激活体验金</p>
       </div>
     </div>
     <div class="p-6 bg-slate-50 flex justify-end gap-3">
@@ -766,7 +762,7 @@
     if (!name) { alert('请填写卡组配置名称'); return; }
     if (!couponValidDays || couponValidDays < 1) { alert('请填写有效的卡券有效期'); return; }
     if (!openValidDays || openValidDays < 1) { alert('请填写有效的开仓有效期'); return; }
-    if (isNaN(priorityDeductRatioPct) || priorityDeductRatioPct < 0 || priorityDeductRatioPct > 100) { alert('请选择有效的优先抵扣比例'); return; }
+    if (isNaN(priorityDeductRatioPct) || priorityDeductRatioPct < 0 || priorityDeductRatioPct > 100) { alert('请填写有效的优先抵扣比例（0–100）'); return; }
     if (isNaN(usageThresholdUsdc) || usageThresholdUsdc < 0) { alert('请填写有效的使用门槛'); return; }
     const payload = {
       name: name,
