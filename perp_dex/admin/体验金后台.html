@@ -83,6 +83,8 @@
             <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">卡组名称</th>
             <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">卡券有效期</th>
             <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">开仓有效期</th>
+            <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">优先抵扣比例</th>
+            <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">使用门槛</th>
             <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-right">操作</th>
           </tr>
           </thead>
@@ -199,12 +201,14 @@
       <div class="card overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 font-bold text-slate-700">卡券列表与使用记录</div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left min-w-[1200px] text-sm">
+          <table class="w-full text-left min-w-[1380px] text-sm">
             <thead class="bg-slate-50 border-b border-slate-200">
             <tr>
               <th class="px-4 py-3 text-xs font-bold text-slate-500 uppercase">卡券ID</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">面额</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">剩余</th>
+              <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">优先抵扣比例</th>
+              <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">使用门槛</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase text-right">累计亏损抵扣</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase text-right">累计费用抵扣</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase text-right">已回收体验金总额</th>
@@ -229,6 +233,8 @@
             <tr>
               <th class="px-4 py-3 text-xs font-bold text-slate-500 uppercase">时间</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">卡券ID</th>
+              <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">优先抵扣比例</th>
+              <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">使用门槛</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">类型</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">金额变动</th>
               <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase">关联仓位</th>
@@ -320,6 +326,27 @@
         <div>
           <label class="block text-xs font-bold text-slate-500 uppercase mb-2">开仓有效期 (天)</label>
           <input id="configFormOpenDays" type="number" min="1" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2">优先抵扣比例</label>
+          <select id="configFormDeductRatio" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none bg-white">
+            <option value="25">25%</option>
+            <option value="50" selected>50%</option>
+            <option value="75">75%</option>
+            <option value="100">100%</option>
+          </select>
+          <p class="text-[10px] text-slate-400 mt-1.5">手续费、资金费、亏损按该比例优先扣减体验金</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2">使用门槛</label>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500 shrink-0">自有资金 ≥</span>
+            <input id="configFormUsageThreshold" type="number" min="0" step="1" value="100" class="flex-1 border border-slate-200 rounded-lg p-3 text-sm outline-none">
+            <span class="text-xs font-bold text-slate-600 shrink-0">USDC</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1.5">合约账户自有资金须大于该金额方可激活体验金</p>
         </div>
       </div>
     </div>
@@ -464,15 +491,28 @@
 <script src="admin-activity-picker.js"></script>
 <script src="admin-approval-ui.js?v=20260923-no-summary"></script>
 <script>
+  const DEFAULT_PRIORITY_DEDUCT_RATIO_PCT = 50;
+  const DEFAULT_USAGE_THRESHOLD_USDC = 100;
+
+  function formatUsageThresholdLabel(usdc) {
+    return '自有资金 ≥ ' + (usdc != null ? usdc : DEFAULT_USAGE_THRESHOLD_USDC) + ' USDC';
+  }
+
+  function couponMechanismCells(c) {
+    const pct = c.priorityDeductRatioPct != null ? c.priorityDeductRatioPct : DEFAULT_PRIORITY_DEDUCT_RATIO_PCT;
+    const threshold = c.usageThresholdLabel || formatUsageThresholdLabel(c.usageThresholdUsdc);
+    return '<td class="px-3 py-3 text-xs font-bold text-slate-600">' + pct + '%</td><td class="px-3 py-3 text-xs text-slate-600">' + threshold + '</td>';
+  }
+
   let CARD_GROUPS = [
-    { id: 'g0', name: '默认组', couponValidDays: 7, openValidDays: 7, isDefault: true },
-    { id: 'g1', name: '标准新人礼包组', couponValidDays: 7, openValidDays: 30 },
-    { id: 'g2', name: 'KOL大额专属组', couponValidDays: 14, openValidDays: 60 },
-    { id: 'g3', name: '交易大赛奖励组', couponValidDays: 10, openValidDays: 45 },
-    { id: 'g4', name: '社区活动体验组', couponValidDays: 5, openValidDays: 21 },
-    { id: 'g5', name: 'VIP 专属体验组', couponValidDays: 30, openValidDays: 90 },
-    { id: 'g6', name: '限时拉新活动组', couponValidDays: 3, openValidDays: 14 },
-    { id: 'g7', name: '机构合作体验组', couponValidDays: 21, openValidDays: 60 }
+    { id: 'g0', name: '默认组', couponValidDays: 7, openValidDays: 7, priorityDeductRatioPct: 50, usageThresholdUsdc: 100, isDefault: true },
+    { id: 'g1', name: '标准新人礼包组', couponValidDays: 7, openValidDays: 30, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 },
+    { id: 'g2', name: 'KOL大额专属组', couponValidDays: 14, openValidDays: 60, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 },
+    { id: 'g3', name: '交易大赛奖励组', couponValidDays: 10, openValidDays: 45, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 },
+    { id: 'g4', name: '社区活动体验组', couponValidDays: 5, openValidDays: 21, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 },
+    { id: 'g5', name: 'VIP 专属体验组', couponValidDays: 30, openValidDays: 90, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 },
+    { id: 'g6', name: '限时拉新活动组', couponValidDays: 3, openValidDays: 14, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 },
+    { id: 'g7', name: '机构合作体验组', couponValidDays: 21, openValidDays: 60, priorityDeductRatioPct: 50, usageThresholdUsdc: 100 }
   ];
   const CARD_GROUP_ACTIVITY_BINDINGS = {
     g1: [{ type: 'platform', id: 'ACT202605001', name: '新用户注册礼包' }],
@@ -651,8 +691,10 @@
     document.getElementById('configTableBody').innerHTML = sliced.items.length ? sliced.items.map(function (g) {
       const nameCell = g.name + (g.isDefault ? '<span class="default-group-badge">系统默认</span>' : '');
       const deleteBtn = g.isDefault ? '' : ' <button type="button" onclick="openDeleteGroupConfirm(\'' + g.id + '\')" class="text-red-600 font-bold ml-2">删除</button>';
-      return '<tr class="hover:bg-slate-50"><td class="px-6 py-4 font-bold">' + nameCell + '</td><td class="px-6 py-4">' + g.couponValidDays + ' 天</td><td class="px-6 py-4">' + g.openValidDays + ' 天</td><td class="px-6 py-4 text-right"><button type="button" onclick="openConfigModal(\'' + g.id + '\')" class="text-blue-600 font-bold">编辑</button>' + deleteBtn + '</td></tr>';
-    }).join('') : '<tr><td colspan="4" class="px-6 py-12 text-center text-slate-400">无匹配卡组</td></tr>';
+      const pct = g.priorityDeductRatioPct != null ? g.priorityDeductRatioPct : DEFAULT_PRIORITY_DEDUCT_RATIO_PCT;
+      const thresholdLabel = formatUsageThresholdLabel(g.usageThresholdUsdc);
+      return '<tr class="hover:bg-slate-50"><td class="px-6 py-4 font-bold">' + nameCell + '</td><td class="px-6 py-4">' + g.couponValidDays + ' 天</td><td class="px-6 py-4">' + g.openValidDays + ' 天</td><td class="px-6 py-4 font-bold text-slate-700">' + pct + '%</td><td class="px-6 py-4 text-slate-600">' + thresholdLabel + '</td><td class="px-6 py-4 text-right"><button type="button" onclick="openConfigModal(\'' + g.id + '\')" class="text-blue-600 font-bold">编辑</button>' + deleteBtn + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="px-6 py-12 text-center text-slate-400">无匹配卡组</td></tr>';
     trialMountPag('trial-config-pagination', sliced.total, trialConfigPage, 'trial-config');
   }
 
@@ -710,6 +752,8 @@
     document.getElementById('configFormName').readOnly = !!(g && g.isDefault);
     document.getElementById('configFormCouponDays').value = g ? g.couponValidDays : '';
     document.getElementById('configFormOpenDays').value = g ? g.openValidDays : '';
+    document.getElementById('configFormDeductRatio').value = String(g && g.priorityDeductRatioPct != null ? g.priorityDeductRatioPct : DEFAULT_PRIORITY_DEDUCT_RATIO_PCT);
+    document.getElementById('configFormUsageThreshold').value = g && g.usageThresholdUsdc != null ? g.usageThresholdUsdc : DEFAULT_USAGE_THRESHOLD_USDC;
     openModal('modal-new-config');
   }
 
@@ -717,13 +761,19 @@
     const name = document.getElementById('configFormName').value.trim();
     const couponValidDays = parseInt(document.getElementById('configFormCouponDays').value, 10);
     const openValidDays = parseInt(document.getElementById('configFormOpenDays').value, 10);
+    const priorityDeductRatioPct = parseInt(document.getElementById('configFormDeductRatio').value, 10);
+    const usageThresholdUsdc = parseFloat(document.getElementById('configFormUsageThreshold').value);
     if (!name) { alert('请填写卡组配置名称'); return; }
     if (!couponValidDays || couponValidDays < 1) { alert('请填写有效的卡券有效期'); return; }
     if (!openValidDays || openValidDays < 1) { alert('请填写有效的开仓有效期'); return; }
+    if (isNaN(priorityDeductRatioPct) || priorityDeductRatioPct < 0 || priorityDeductRatioPct > 100) { alert('请选择有效的优先抵扣比例'); return; }
+    if (isNaN(usageThresholdUsdc) || usageThresholdUsdc < 0) { alert('请填写有效的使用门槛'); return; }
     const payload = {
       name: name,
       couponValidDays: couponValidDays,
-      openValidDays: openValidDays
+      openValidDays: openValidDays,
+      priorityDeductRatioPct: priorityDeductRatioPct,
+      usageThresholdUsdc: usageThresholdUsdc
     };
     if (editingGroupId) {
       const g = CARD_GROUPS.find(function (x) { return x.id === editingGroupId; });
@@ -800,7 +850,9 @@
     const pageItems = filtered.slice(start, start + GROUP_PAGE_SIZE);
     document.getElementById('cardGroupSelector').innerHTML = pageItems.map(function (g) {
       const sel = g.id === selectedGroupId ? ' selected' : '';
-      return '<div class="group-option' + sel + '" onclick="selectCardGroup(\'' + g.id + '\')"><div class="g-name">' + g.name + '</div><div class="g-grid"><div><span>卡券有效期 </span><b>' + g.couponValidDays + '天</b></div><div><span>开仓有效期 </span><b>' + g.openValidDays + '天</b></div></div></div>';
+      const pct = g.priorityDeductRatioPct != null ? g.priorityDeductRatioPct : DEFAULT_PRIORITY_DEDUCT_RATIO_PCT;
+      const thresholdLabel = formatUsageThresholdLabel(g.usageThresholdUsdc);
+      return '<div class="group-option' + sel + '" onclick="selectCardGroup(\'' + g.id + '\')"><div class="g-name">' + g.name + '</div><div class="g-grid"><div><span>卡券有效期 </span><b>' + g.couponValidDays + '天</b></div><div><span>开仓有效期 </span><b>' + g.openValidDays + '天</b></div><div><span>优先抵扣比例 </span><b>' + pct + '%</b></div><div><span>使用门槛 </span><b>' + thresholdLabel + '</b></div></div></div>';
     }).join('') || '<p class="text-center text-slate-400 py-4 text-xs">无匹配卡组</p>';
     document.getElementById('groupPagination').innerHTML = '<span>共 ' + filtered.length + ' 个 · 第 ' + groupSearchPage + '/' + totalPages + ' 页</span><div class="flex gap-1"><button onclick="changeGroupPage(-1)" class="px-2 py-1 border rounded' + (groupSearchPage <= 1 ? ' opacity-40' : '') + '" ' + (groupSearchPage <= 1 ? 'disabled' : '') + '>上一页</button><button onclick="changeGroupPage(1)" class="px-2 py-1 border rounded' + (groupSearchPage >= totalPages ? ' opacity-40' : '') + '" ' + (groupSearchPage >= totalPages ? 'disabled' : '') + '>下一页</button></div>';
   }
@@ -889,21 +941,23 @@
     trialCouponPage = couponSliced.page;
     document.getElementById('userCouponTableBody').innerHTML = couponSliced.items.length ? couponSliced.items.map(function (c) {
       const canRecycle = c.status === 'available' || c.status === 'used';
-      return '<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-mono font-bold">' + c.id + '</td><td class="px-3 py-3">' + c.total + ' U</td><td class="px-3 py-3 font-bold">' + c.balance + ' U</td><td class="px-3 py-3 text-right text-xs font-bold">' + fmtU(c.cumLossDeduct || 0) + '</td><td class="px-3 py-3 text-right text-xs font-bold">' + fmtU(c.cumFeeDeduct || 0) + '</td><td class="px-3 py-3 text-right text-xs font-bold text-red-600">' + fmtU(c.reclaimedTotal || 0) + '</td><td class="px-3 py-3"><span class="status-tag status-' + c.status + '">' + statusText(c.status) + '</span></td><td class="px-3 py-3">' + c.group + '</td><td class="px-3 py-3">' + c.activity + '</td><td class="px-3 py-3 text-slate-500">' + c.issuedAt + '</td><td class="px-3 py-3 text-xs text-slate-500">' + c.activateDeadline + ' / ' + c.openDeadline + '</td><td class="px-4 py-3 text-right">' + (canRecycle ? '<button onclick="recycleSingleCoupon(\'' + c.id + '\')" class="text-red-600 font-bold">回收</button>' : '-') + '</td></tr>';
-    }).join('') : '<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">暂无卡券</td></tr>';
+      return '<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-mono font-bold">' + c.id + '</td><td class="px-3 py-3">' + c.total + ' U</td><td class="px-3 py-3 font-bold">' + c.balance + ' U</td>' + couponMechanismCells(c) + '<td class="px-3 py-3 text-right text-xs font-bold">' + fmtU(c.cumLossDeduct || 0) + '</td><td class="px-3 py-3 text-right text-xs font-bold">' + fmtU(c.cumFeeDeduct || 0) + '</td><td class="px-3 py-3 text-right text-xs font-bold text-red-600">' + fmtU(c.reclaimedTotal || 0) + '</td><td class="px-3 py-3"><span class="status-tag status-' + c.status + '">' + statusText(c.status) + '</span></td><td class="px-3 py-3">' + c.group + '</td><td class="px-3 py-3">' + c.activity + '</td><td class="px-3 py-3 text-slate-500">' + c.issuedAt + '</td><td class="px-3 py-3 text-xs text-slate-500">' + c.activateDeadline + ' / ' + c.openDeadline + '</td><td class="px-4 py-3 text-right">' + (canRecycle ? '<button onclick="recycleSingleCoupon(\'' + c.id + '\')" class="text-red-600 font-bold">回收</button>' : '-') + '</td></tr>';
+    }).join('') : '<tr><td colspan="14" class="px-4 py-8 text-center text-slate-400">暂无卡券</td></tr>';
     trialMountPag('trial-coupon-pagination', couponSliced.total, trialCouponPage, 'trial-coupons');
     let usageRows = [];
     coupons.forEach(function (c) {
+      const pct = c.priorityDeductRatioPct != null ? c.priorityDeductRatioPct : DEFAULT_PRIORITY_DEDUCT_RATIO_PCT;
+      const threshold = c.usageThresholdLabel || formatUsageThresholdLabel(c.usageThresholdUsdc);
       (COUPON_USAGE[c.id] || []).forEach(function (row) {
-        usageRows.push({ time: row.time, couponId: c.id, type: row.type, amount: row.amount, position: row.position || '-' });
+        usageRows.push({ time: row.time, couponId: c.id, priorityDeductRatioPct: pct, usageThresholdLabel: threshold, type: row.type, amount: row.amount, position: row.position || '-' });
       });
     });
     usageRows.sort(function (a, b) { return b.time.localeCompare(a.time); });
     const usageSliced = trialSlice(usageRows, trialUsagePage);
     trialUsagePage = usageSliced.page;
     document.getElementById('couponUsageTableBody').innerHTML = usageSliced.items.length ? usageSliced.items.map(function (r) {
-      return '<tr><td class="px-4 py-3">' + r.time + '</td><td class="px-3 py-3 font-mono">' + r.couponId + '</td><td class="px-3 py-3">' + r.type + '</td><td class="px-3 py-3 font-bold">' + r.amount + '</td><td class="px-3 py-3 font-mono text-xs">' + r.position + '</td></tr>';
-    }).join('') : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">暂无使用流水</td></tr>';
+      return '<tr><td class="px-4 py-3">' + r.time + '</td><td class="px-3 py-3 font-mono">' + r.couponId + '</td><td class="px-3 py-3 text-xs font-bold text-slate-600">' + r.priorityDeductRatioPct + '%</td><td class="px-3 py-3 text-xs text-slate-600">' + r.usageThresholdLabel + '</td><td class="px-3 py-3">' + r.type + '</td><td class="px-3 py-3 font-bold">' + r.amount + '</td><td class="px-3 py-3 font-mono text-xs">' + r.position + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">暂无使用流水</td></tr>';
     trialMountPag('trial-usage-pagination', usageSliced.total, trialUsagePage, 'trial-usage');
   }
 
@@ -1062,7 +1116,9 @@
       id: group.id,
       name: group.name,
       couponValidDays: group.couponValidDays,
-      openValidDays: group.openValidDays
+      openValidDays: group.openValidDays,
+      priorityDeductRatioPct: group.priorityDeductRatioPct != null ? group.priorityDeductRatioPct : DEFAULT_PRIORITY_DEDUCT_RATIO_PCT,
+      usageThresholdUsdc: group.usageThresholdUsdc != null ? group.usageThresholdUsdc : DEFAULT_USAGE_THRESHOLD_USDC
     };
   }
 
