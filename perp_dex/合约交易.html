@@ -78,6 +78,26 @@
             z-index: 9999;
         }
         #tpsl-order-container { overflow: visible; }
+        #twap-order-container { overflow: visible; }
+        .terminal-field-recommend {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 9px;
+            font-weight: 700;
+            color: #9ca3af;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .market-hint-tip.twap-field-tip {
+            min-width: 260px;
+            max-width: 340px;
+            z-index: 9999;
+        }
+        #twap-order-container .market-hint-wrap.dashed-hint {
+            border-bottom-color: #d1d5db;
+        }
         .margin-account-menu { box-shadow: 0 8px 24px rgba(0,0,0,0.08); width: max-content; min-width: 100%; white-space: nowrap; }
         .margin-account-trigger { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 100%; }
         .margin-account-trigger-label { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; white-space: nowrap; }
@@ -1254,7 +1274,7 @@
                         <div id="pl-subtype-dropdown" class="absolute top-full left-0 mt-1 bg-white border border-gray-200 shadow rounded-sm text-[10px] hidden z-50 whitespace-nowrap min-w-[7.5rem] font-bold">
                             <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('tpsl'); event.stopPropagation();">止盈止损</div>
                             <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('adv-limit'); event.stopPropagation();">高级限价委托</div>
-                            <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('time-weighted'); event.stopPropagation();">时间加权委托</div>
+                            <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('time-weighted'); event.stopPropagation();">时间加权策略</div>
                         </div>
                     </span>
                 </div>
@@ -1278,46 +1298,60 @@
                     </div>
                 </div>
 
-                <!-- 时间加权委托下单区 (默认隐藏) -->
+                <!-- Time-weighted (TWAP) order panel (hidden by default) -->
                 <div id="twap-order-container" class="hidden space-y-2 mb-2">
                     <div class="text-[9px] font-bold text-gray-500">价格区间</div>
-                    <div class="flex items-center text-[9px] font-bold text-gray-500 mb-0.5">
-                        <span class="shrink-0 mr-2 text-gray-400 font-bold">下单模式</span>
-                        <div class="flex-1 relative min-w-0" onclick="toggleTwapPriceModeDropdown(event)">
-                            <div class="flex items-center justify-between bg-gray-50 border border-gray-100 h-8 px-2 cursor-pointer text-[9px] font-bold text-gray-600">
-                                <span id="twap-price-mode-value">价距</span>
-                                <svg width="8" height="8" class="ml-1 shrink-0" viewBox="0 0 16 16"><path d="M8 11.2L3.2 6.4h9.6L8 11.2z" fill="currentColor"></path></svg>
-                            </div>
-                            <div id="twap-price-mode-dropdown" class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 shadow rounded-sm text-[10px] hidden z-50">
-                                <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer font-bold text-gray-600" onclick="setTwapPriceMode('spread'); event.stopPropagation();">价距</div>
-                                <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer font-bold text-gray-600" onclick="setTwapPriceMode('ratio'); event.stopPropagation();">比例</div>
-                            </div>
+                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2 relative mb-0.5" onclick="toggleTwapPriceModeDropdown(event)">
+                        <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">下单模式</span>
+                        <div class="flex-1 flex items-center justify-between min-w-0 cursor-pointer text-[11px] font-bold text-gray-900">
+                            <span id="twap-price-mode-value">价距</span>
+                            <svg width="8" height="8" class="ml-1 shrink-0 text-gray-500" viewBox="0 0 16 16"><path d="M8 11.2L3.2 6.4h9.6L8 11.2z" fill="currentColor"></path></svg>
+                        </div>
+                        <div id="twap-price-mode-dropdown" class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 shadow rounded-sm text-[10px] hidden z-50">
+                            <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer font-bold text-gray-600" onclick="setTwapPriceMode('spread'); event.stopPropagation();">价距</div>
+                            <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer font-bold text-gray-600" onclick="setTwapPriceMode('ratio'); event.stopPropagation();">比例</div>
                         </div>
                     </div>
                     <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单价优于盘口</span>
-                        <input id="twap-taker-better-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单价优于盘口
+                            <div class="market-hint-tip twap-field-tip">拆分后的单子，会按照此设置，以吃单方式进行买入、卖出。<br>以买入为例，策略会以买一价向上取一定的价距或比例的价格来委托下单。价距或比例设置得越大，订单立即完全成交的可能性就越高，但相应的成本也会增加。</div>
+                        </span>
+                        <div class="flex-1 relative min-w-0">
+                            <input id="twap-taker-better-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
+                            <span id="twap-taker-better-recommend-hint" class="terminal-field-recommend">推荐 10</span>
+                        </div>
                         <span id="twap-taker-better-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
                     </div>
                     <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单限制价</span>
+                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单限制价
+                            <div class="market-hint-tip twap-field-tip">此价格是限制策略运行的条件。以买入为例，当市价低于此设置价格时，策略会运行，并以买一价向上取一定的价距或比例的价格来委托小额买单。<br>若限制价距离当前市价太远，可能导致策略无法及时运行，因此建议您设置一个合理的吃单限制价。</div>
+                        </span>
                         <input id="twap-taker-limit-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
                         <span id="twap-taker-limit-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
                     </div>
                     <div class="text-[9px] font-bold text-gray-500 pt-1">订单的时间间隔</div>
                     <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="text-[9px] text-gray-400 mr-2 shrink-0">下单间隔</span>
-                        <input id="twap-interval-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="推荐 30" autocomplete="off">
+                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">下单间隔
+                            <div class="market-hint-tip twap-field-tip">连续委托订单之间的下单时间差</div>
+                        </span>
+                        <div class="flex-1 relative min-w-0">
+                            <input id="twap-interval-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
+                            <span id="twap-interval-recommend-hint" class="terminal-field-recommend">推荐 30</span>
+                        </div>
                         <span class="text-[9px] text-gray-400 ml-1 shrink-0">秒</span>
                     </div>
                     <div class="text-[9px] font-bold text-gray-500 pt-1">挂单数量</div>
                     <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="text-[9px] text-gray-400 mr-2 shrink-0">单笔委托量</span>
+                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">单笔委托量
+                            <div class="market-hint-tip twap-field-tip">每个订单中的数字货币数量</div>
+                        </span>
                         <input id="twap-single-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
                         <span id="twap-base-unit-single" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
                     </div>
                     <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="text-[9px] text-gray-400 mr-2 shrink-0">委托总量</span>
+                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">委托总量
+                            <div class="market-hint-tip twap-field-tip">您希望此时间加权策略在结束时按订单执行的数字货币的总量</div>
+                        </span>
                         <input id="twap-total-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
                         <span id="twap-base-unit-total" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
                     </div>
@@ -1449,7 +1483,7 @@
 
                 <!-- 數據面板 (保持不變) -->
                 <div class="space-y-1 text-[9px] border-t border-gray-50 pt-2">
-                    <div class="grid grid-cols-2 gap-x-4">
+                    <div id="terminal-est-liq-row" class="grid grid-cols-2 gap-x-4">
                         <div class="flex justify-between"><span class="text-gray-400">預估強平價格</span><span class="font-bold">--</span></div>
                         <div class="flex justify-between"><span class="text-gray-400">預估強平價格</span><span class="font-bold">--</span></div>
                     </div>
@@ -4299,7 +4333,7 @@
         const label = document.getElementById('tab-pl-label');
         if (!label) return;
         if (currentPLSubType === 'adv-limit') label.innerText = '高级限价委托';
-        else if (currentPLSubType === 'time-weighted') label.innerText = '时间加权委托';
+        else if (currentPLSubType === 'time-weighted') label.innerText = '时间加权策略';
         else label.innerText = '止盈止损';
     }
 
@@ -4317,19 +4351,40 @@
         document.getElementById('standard-order-qty-slider-wrap')?.classList.toggle('hidden', !visible);
     }
 
+    function syncTwapRecommendHintVisibility() {
+        const pairs = [
+            ['twap-taker-better-input', 'twap-taker-better-recommend-hint'],
+            ['twap-interval-input', 'twap-interval-recommend-hint'],
+        ];
+        pairs.forEach(([inputId, hintId]) => {
+            const input = document.getElementById(inputId);
+            const hint = document.getElementById(hintId);
+            if (!input || !hint) return;
+            hint.classList.toggle('hidden', !!String(input.value || '').trim());
+        });
+    }
+
+    function updateTerminalEstLiqRowVisibility() {
+        const row = document.getElementById('terminal-est-liq-row');
+        if (!row) return;
+        const hideTwap = currentOrderMode === 'profit-loss' && currentPLSubType === 'time-weighted';
+        row.classList.toggle('hidden', hideTwap);
+    }
+
     function applyTwapPriceModeUI() {
         const quote = getTerminalQuoteCurrency();
         const betterSuffix = document.getElementById('twap-taker-better-suffix');
-        const betterInput = document.getElementById('twap-taker-better-input');
+        const betterHint = document.getElementById('twap-taker-better-recommend-hint');
         const limitSuffix = document.getElementById('twap-taker-limit-suffix');
         if (limitSuffix) limitSuffix.textContent = quote;
         if (currentTwapPriceMode === 'ratio') {
             if (betterSuffix) betterSuffix.textContent = '%';
-            if (betterInput) betterInput.placeholder = '推荐0.5%';
+            if (betterHint) betterHint.textContent = '推荐0.5%';
         } else {
             if (betterSuffix) betterSuffix.textContent = quote;
-            if (betterInput) betterInput.placeholder = '';
+            if (betterHint) betterHint.textContent = '推荐 10';
         }
+        syncTwapRecommendHintVisibility();
     }
 
     function syncTwapFormUnits() {
@@ -4392,6 +4447,7 @@
             setStandardOrderQtyVisible(true);
             renderTPSLTriggers();
         }
+        updateTerminalEstLiqRowVisibility();
     }
 
     function togglePLSubtypeDropdown(e) {
@@ -4503,6 +4559,8 @@
             setTabStyle(tabMarket, false);
             setPLTabStyle(true);
             applyProfitLossSubTypeUI();
+        } else {
+            updateTerminalEstLiqRowVisibility();
         }
         // 更新下单按钮
         renderOrderButtons();
@@ -6635,6 +6693,8 @@
             PositionFlow.initContractFilters();
         }
         updateContractAssetIntro('BTCUSDC');
+        if (typeof syncTwapRecommendHintVisibility === 'function') syncTwapRecommendHintVisibility();
+        if (typeof updateTerminalEstLiqRowVisibility === 'function') updateTerminalEstLiqRowVisibility();
         if (typeof PositionClose !== 'undefined') {
             PositionClose.refreshCloseQtyDisplay();
         }
