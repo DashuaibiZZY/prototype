@@ -4346,6 +4346,39 @@
         return getBaseAssetFromPair(pair) || 'BTC';
     }
 
+    const TERMINAL_MAX_OPEN_QUOTE = { USDC: 1397.5, USD1: 1250 };
+
+    function isTerminalTwapOrderMode() {
+        return currentOrderMode === 'profit-loss' && currentPLSubType === 'time-weighted';
+    }
+
+    function getTerminalMaxOpenQuoteAmount() {
+        const quote = getTerminalQuoteCurrency();
+        return quote === 'USD1' ? TERMINAL_MAX_OPEN_QUOTE.USD1 : TERMINAL_MAX_OPEN_QUOTE.USDC;
+    }
+
+    function syncTerminalMaxOpenDisplay() {
+        const longEl = document.getElementById('stat-max-open-long');
+        const shortEl = document.getElementById('stat-max-open-short');
+        if (!longEl || !shortEl) return;
+        const quote = getTerminalQuoteCurrency();
+        const quoteAmt = getTerminalMaxOpenQuoteAmount();
+        if (isTerminalTwapOrderMode()) {
+            const base = getTerminalBaseAsset();
+            const ref = getLastTradePrice();
+            const baseAmt = Number.isFinite(ref) && ref > 0 ? quoteAmt / ref : 0;
+            const formatted = baseAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+            const text = formatted + ' ' + base;
+            longEl.textContent = text;
+            shortEl.textContent = text;
+            return;
+        }
+        const formatted = quoteAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const text = formatted + ' ' + quote;
+        longEl.textContent = text;
+        shortEl.textContent = text;
+    }
+
     function setStandardOrderQtyVisible(visible) {
         document.getElementById('standard-order-qty-row')?.classList.toggle('hidden', !visible);
         document.getElementById('standard-order-qty-slider-wrap')?.classList.toggle('hidden', !visible);
@@ -4394,6 +4427,7 @@
         if (singleUnit) singleUnit.textContent = base;
         if (totalUnit) totalUnit.textContent = base;
         applyTwapPriceModeUI();
+        syncTerminalMaxOpenDisplay();
     }
 
     function toggleTwapPriceModeDropdown(e) {
@@ -4448,6 +4482,7 @@
             renderTPSLTriggers();
         }
         updateTerminalEstLiqRowVisibility();
+        syncTerminalMaxOpenDisplay();
     }
 
     function togglePLSubtypeDropdown(e) {
@@ -4561,6 +4596,7 @@
             applyProfitLossSubTypeUI();
         } else {
             updateTerminalEstLiqRowVisibility();
+            syncTerminalMaxOpenDisplay();
         }
         // 更新下单按钮
         renderOrderButtons();
@@ -6255,11 +6291,7 @@
         if (qtyOpt) qtyOpt.textContent = quote;
         var avail = document.getElementById('terminal-available-balance');
         if (avail) avail.textContent = (quote === 'USD1' ? '8,800.00' : '12,450.00') + ' ' + quote;
-        var openAmt = quote === 'USD1' ? '1,250.00' : '1,397.50';
-        var longEl = document.getElementById('stat-max-open-long');
-        var shortEl = document.getElementById('stat-max-open-short');
-        if (longEl) longEl.textContent = openAmt + ' ' + quote;
-        if (shortEl) shortEl.textContent = openAmt + ' ' + quote;
+        if (typeof syncTerminalMaxOpenDisplay === 'function') syncTerminalMaxOpenDisplay();
         if (typeof syncTwapFormUnits === 'function') syncTwapFormUnits();
         var marginLabel = quote === 'USD1' ? 'USD1 全仓' : 'USDC 全仓';
         var marginLabelEl = document.getElementById('margin-account-select-label');
