@@ -174,26 +174,6 @@
         #data-table.strategy-table tbody tr:hover td.strategy-sticky-col {
             background: #f9fafb;
         }
-        .strategy-type-chip {
-            flex-shrink: 0;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            font-size: 9px;
-            font-weight: 700;
-            white-space: nowrap;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: background .15s, color .15s;
-        }
-        .strategy-type-chip--idle {
-            background: #f3f4f6;
-            color: #6b7280;
-        }
-        .strategy-type-chip--idle:hover { background: #e5e7eb; color: #111827; }
-        .strategy-type-chip--active {
-            background: #111827;
-            color: #fff;
-        }
         .pf-filter-bar { position: relative; z-index: 30; overflow: visible; }
         .pf-contract-filter-root { position: relative; }
         .pf-contract-filter-item.hidden { display: none; }
@@ -1599,6 +1579,13 @@
                 <span onclick="switchDataTab('funding-fee')" id="tab-data-funding-fee" class="cursor-pointer h-8 flex items-center shrink-0">資金費用</span>
                 </div>
                 <div id="data-tab-actions" class="flex items-center space-x-2 shrink-0 ml-3 pl-4 border-l border-gray-100">
+                    <div id="strategy-status-wrap" class="hidden shrink-0">
+                        <select id="strategy-status-filter" class="border border-gray-200 rounded-sm px-2 py-0.5 bg-white text-[9px] font-bold text-gray-600 cursor-pointer hover:border-gray-300 h-6">
+                            <option>正在运行</option>
+                            <option>已停止</option>
+                            <option>全部</option>
+                        </select>
+                    </div>
                     <div id="hide-other-wrap" class="hidden items-center space-x-1.5">
                         <input type="checkbox" id="hide-other" class="w-3 h-3 rounded-full border-gray-300 accent-black cursor-pointer appearance-none checked:bg-black checked:border-black border relative focus:outline-none transition-all">
                         <label for="hide-other" class="text-[9px] font-bold cursor-pointer whitespace-nowrap text-gray-400 hover:text-black">隐藏其他合约</label>
@@ -2446,44 +2433,6 @@
                 </div>
                 <button class="px-3 py-1 bg-black text-white rounded-sm">查詢</button>
                 <button class="px-3 py-1 border border-gray-200 text-gray-400 rounded-sm">重置</button>
-            </div>
-
-            <!-- 策略 tab：工具栏 + 类型筛选 -->
-            <div id="strategy-panel-bar" class="hidden shrink-0 border-b border-gray-50 bg-white min-w-0 overflow-hidden">
-                <div class="flex items-center justify-end flex-wrap gap-2 px-4 pt-2 pb-1 text-[9px] font-bold text-gray-500">
-                        <select class="border border-gray-200 rounded-sm px-2 py-1 bg-white text-[9px] font-bold text-gray-600 cursor-pointer hover:border-gray-300">
-                            <option>正在运行</option>
-                            <option>已停止</option>
-                            <option>全部</option>
-                        </select>
-                        <select class="border border-gray-200 rounded-sm px-2 py-1 bg-white text-[9px] font-bold text-gray-600 cursor-pointer hover:border-gray-300">
-                            <option>创建时间排序</option>
-                            <option>收益排序</option>
-                        </select>
-                        <label class="flex items-center gap-1.5 cursor-pointer whitespace-nowrap text-gray-400 hover:text-black">
-                            <input type="checkbox" class="w-3 h-3 rounded border-gray-300 accent-black cursor-pointer" checked>
-                            <span>当前交易品种</span>
-                        </label>
-                        <a href="javascript:void(0)" class="text-gray-400 hover:text-black whitespace-nowrap">查看更多</a>
-                        <button type="button" class="p-1 text-gray-400 hover:text-black rounded-sm hover:bg-gray-50" title="筛选设置" aria-label="筛选设置">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
-                        </button>
-                </div>
-                <div class="overflow-x-auto scrollbar-hide flex items-center gap-1.5 strategy-chip-row px-4 pb-2 min-w-0">
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">现货网格</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">合约网格</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">智能套利</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">信号策略</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">合约马丁格尔</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">现货马丁格尔</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">定投策略</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">智能组合</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">合约拼盘</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">套利下单</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">抄底止盈策略</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">冰山策略</button>
-                        <button type="button" class="strategy-type-chip strategy-type-chip--active" onclick="setStrategyTypeChip(this)">时间加权策略 (1)</button>
-                </div>
             </div>
 
             <!-- 数据表格容器 -->
@@ -5435,31 +5384,24 @@
     function updateDataTabActions(tabId) {
         const hideWrap = document.getElementById('hide-other-wrap');
         const closeAllBtn = document.getElementById('close-all-btn');
-        const showHideOther = tabId === 'pos' || tabId === 'order';
+        const strategyStatusWrap = document.getElementById('strategy-status-wrap');
+        const showHideOther = tabId === 'pos' || tabId === 'order' || tabId === 'strategy';
         if (hideWrap) {
             hideWrap.classList.toggle('hidden', !showHideOther);
             hideWrap.classList.toggle('flex', showHideOther);
         }
+        if (strategyStatusWrap) {
+            strategyStatusWrap.classList.toggle('hidden', tabId !== 'strategy');
+            strategyStatusWrap.classList.toggle('flex', tabId === 'strategy');
+        }
         if (closeAllBtn) closeAllBtn.classList.toggle('hidden', tabId !== 'pos');
     }
 
-    function setStrategyPanelVisible(visible) {
-        const bar = document.getElementById('strategy-panel-bar');
+    function setStrategyTableMode(visible) {
         const table = document.getElementById('data-table');
         const scroll = document.getElementById('data-table-scroll');
-        if (bar) bar.classList.toggle('hidden', !visible);
         if (table) table.classList.toggle('strategy-table', visible);
         if (scroll) scroll.classList.toggle('strategy-table-scroll', visible);
-    }
-
-    function setStrategyTypeChip(el) {
-        if (!el || !el.classList.contains('strategy-type-chip')) return;
-        document.querySelectorAll('.strategy-type-chip').forEach(chip => {
-            chip.classList.remove('strategy-type-chip--active');
-            chip.classList.add('strategy-type-chip--idle');
-        });
-        el.classList.remove('strategy-type-chip--idle');
-        el.classList.add('strategy-type-chip--active');
     }
 
     function renderStrategyTabTable(h, b) {
@@ -5528,7 +5470,7 @@
         currentDataTab = tabId;
 
         const subtabsEl = document.getElementById('order-subtabs');
-        setStrategyPanelVisible(tabId === 'strategy');
+        setStrategyTableMode(tabId === 'strategy');
         if (tabId === 'order' || tabId === 'hist-order') {
             if (subtabsEl) subtabsEl.classList.remove('hidden');
             const baseBtn = document.getElementById('subtab-order-base');
