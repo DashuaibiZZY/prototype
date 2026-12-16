@@ -98,6 +98,65 @@
         #twap-order-container .market-hint-wrap.dashed-hint {
             border-bottom-color: #d1d5db;
         }
+        .terminal-order-confirm-panel {
+            background: #181a20;
+            border: 1px solid #2b3139;
+            border-radius: 4px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+            color: #eaecef;
+            overflow: hidden;
+        }
+        .terminal-order-confirm-panel .twap-confirm-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 3px;
+            line-height: 1.2;
+        }
+        .terminal-order-confirm-panel .twap-confirm-pill--muted {
+            background: #2b3139;
+            color: #b7bdc6;
+        }
+        .terminal-order-confirm-panel .twap-confirm-pill--long {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+        .terminal-order-confirm-panel .twap-confirm-pill--short {
+            background: rgba(244, 63, 94, 0.12);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.35);
+        }
+        .terminal-order-confirm-detail {
+            background: #1e2329;
+            border: 1px solid #2b3139;
+            border-radius: 4px;
+        }
+        .terminal-order-confirm-detail .twap-confirm-label {
+            color: #848e9c;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .terminal-order-confirm-detail .twap-confirm-value {
+            color: #f0f1f2;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: right;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .twap-confirm-btn-cancel {
+            border: 1px solid #474d57;
+            color: #b7bdc6;
+            background: transparent;
+        }
+        .twap-confirm-btn-cancel:hover { background: #2b3139; }
+        .twap-confirm-btn-submit {
+            background: #c6ef00;
+            color: #181a20;
+        }
+        .twap-confirm-btn-submit:hover { filter: brightness(1.05); }
         .margin-account-menu { box-shadow: 0 8px 24px rgba(0,0,0,0.08); width: max-content; min-width: 100%; white-space: nowrap; }
         .margin-account-trigger { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 100%; }
         .margin-account-trigger-label { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; white-space: nowrap; }
@@ -3011,6 +3070,42 @@
     </div>
 </div>
 
+<!-- 时间加权策略 · 下单确认弹窗 -->
+<div id="modal-twap-order-confirm" class="modal-overlay fixed inset-0 bg-black/50 z-[215] items-center justify-center backdrop-blur-sm" style="display: none;">
+    <div class="terminal-order-confirm-panel w-[360px] animate-in zoom-in duration-200">
+        <div class="px-5 py-4 border-b border-[#2b3139] flex justify-between items-center">
+            <h3 class="text-[13px] font-black text-[#eaecef]">下单确认</h3>
+            <button type="button" onclick="closeTwapOrderConfirm()" class="text-[#848e9c] hover:text-white font-bold text-lg leading-none" aria-label="关闭">✕</button>
+        </div>
+        <div class="px-5 pt-4 pb-3 space-y-2.5">
+            <p id="twap-confirm-pair" class="text-[12px] font-black text-[#eaecef]">BTCUSDC 永续</p>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="twap-confirm-pill twap-confirm-pill--muted">时间加权策略</span>
+                <span id="twap-confirm-margin" class="twap-confirm-pill twap-confirm-pill--muted">全仓</span>
+                <span id="twap-confirm-side" class="twap-confirm-pill twap-confirm-pill--long">开多</span>
+            </div>
+        </div>
+        <div class="px-5 pb-5">
+            <div class="terminal-order-confirm-detail p-3.5 grid grid-cols-2 gap-x-3 gap-y-3">
+                <span class="twap-confirm-label">吃单价优于盘口</span>
+                <span id="twap-confirm-taker-better" class="twap-confirm-value">价距: 0.10 USDC</span>
+                <span class="twap-confirm-label">吃单限制价</span>
+                <span id="twap-confirm-taker-limit" class="twap-confirm-value">65,000.00 USDC</span>
+                <span class="twap-confirm-label">下单间隔</span>
+                <span id="twap-confirm-interval" class="twap-confirm-value">30 S</span>
+                <span class="twap-confirm-label">单笔数量</span>
+                <span id="twap-confirm-single-qty" class="twap-confirm-value">0.10 BTC</span>
+                <span class="twap-confirm-label">委托总量</span>
+                <span id="twap-confirm-total-qty" class="twap-confirm-value">2.00 BTC</span>
+            </div>
+            <div class="flex gap-3 mt-5">
+                <button type="button" onclick="closeTwapOrderConfirm()" class="twap-confirm-btn-cancel flex-1 py-2.5 rounded-sm font-black text-[11px]">取消</button>
+                <button type="button" onclick="executeTwapOrder()" class="twap-confirm-btn-submit flex-1 py-2.5 rounded-sm font-black text-[11px]">确认</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- 止盈止損訂單確認彈窗 -->
 <div id="modal-tpsl-confirm" class="modal-overlay fixed inset-0 bg-black/40 z-[210] flex items-center justify-center backdrop-blur-sm" style="display: none;">
     <div class="bg-white w-[340px] rounded-sm shadow-2xl overflow-hidden animate-in zoom-in duration-200 border border-gray-100">
@@ -5110,6 +5205,7 @@
     }
 
     function exceedsMaxOpen(direction) {
+        if (isTerminalTwapOrderMode()) return false;
         if (currentSide !== 'open' || (direction !== 'long' && direction !== 'short')) return false;
         const qtyUsdt = getQtyUsdt();
         const maxOpenEl = document.getElementById(direction === 'long' ? 'stat-max-open-long' : 'stat-max-open-short');
@@ -5117,7 +5213,86 @@
         return Number.isFinite(qtyUsdt) && Number.isFinite(maxOpen) && qtyUsdt > maxOpen;
     }
 
+    function getTerminalMarginModeLabel() {
+        const btn = document.querySelector('.trade-terminal button[onclick*="modal-margin"]');
+        const raw = (btn?.textContent || '全仓').trim();
+        return raw.replace(/倉/g, '仓');
+    }
+
+    function formatTwapConfirmBaseQty(inputId, baseAsset) {
+        const raw = (document.getElementById(inputId)?.value || '').trim();
+        if (!raw) return '—';
+        return raw + ' ' + baseAsset;
+    }
+
+    function openTwapOrderConfirm(direction) {
+        if (direction !== 'long' && direction !== 'short') return;
+        currentOpenDirection = direction;
+        const pair = document.getElementById('market-pair-name')?.textContent?.trim() || 'BTCUSDC';
+        const quote = getTerminalQuoteCurrency();
+        const base = getTerminalBaseAsset();
+        const betterRaw = (document.getElementById('twap-taker-better-input')?.value || '').trim();
+        const limitRaw = (document.getElementById('twap-taker-limit-input')?.value || '').trim();
+        const intervalRaw = (document.getElementById('twap-interval-input')?.value || '').trim();
+
+        const pairEl = document.getElementById('twap-confirm-pair');
+        if (pairEl) pairEl.textContent = pair + ' 永续';
+
+        const marginEl = document.getElementById('twap-confirm-margin');
+        if (marginEl) marginEl.textContent = getTerminalMarginModeLabel();
+
+        const sideEl = document.getElementById('twap-confirm-side');
+        if (sideEl) {
+            const isLong = direction === 'long';
+            sideEl.textContent = isLong ? '开多' : '开空';
+            sideEl.className = 'twap-confirm-pill ' + (isLong ? 'twap-confirm-pill--long' : 'twap-confirm-pill--short');
+        }
+
+        const betterEl = document.getElementById('twap-confirm-taker-better');
+        if (betterEl) {
+            if (!betterRaw) {
+                betterEl.textContent = '—';
+            } else if (currentTwapPriceMode === 'ratio') {
+                const suffix = betterRaw.endsWith('%') ? '' : '%';
+                betterEl.textContent = '比例: ' + betterRaw + suffix;
+            } else {
+                betterEl.textContent = '价距: ' + betterRaw + ' ' + quote;
+            }
+        }
+
+        const limitEl = document.getElementById('twap-confirm-taker-limit');
+        if (limitEl) limitEl.textContent = limitRaw ? limitRaw + ' ' + quote : '—';
+
+        const intervalEl = document.getElementById('twap-confirm-interval');
+        if (intervalEl) intervalEl.textContent = intervalRaw ? intervalRaw + ' S' : '—';
+
+        const singleEl = document.getElementById('twap-confirm-single-qty');
+        if (singleEl) singleEl.textContent = formatTwapConfirmBaseQty('twap-single-qty-input', base);
+
+        const totalEl = document.getElementById('twap-confirm-total-qty');
+        if (totalEl) totalEl.textContent = formatTwapConfirmBaseQty('twap-total-qty-input', base);
+
+        toggleModal('modal-twap-order-confirm');
+    }
+
+    function closeTwapOrderConfirm() {
+        const modal = document.getElementById('modal-twap-order-confirm');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function executeTwapOrder() {
+        closeTwapOrderConfirm();
+        if (typeof showNotification === 'function') {
+            showNotification('下单成功');
+        }
+    }
+
     function openOrderConfirm(direction, overrides) {
+        if (isTerminalTwapOrderMode() && (direction === 'long' || direction === 'short')) {
+            openTwapOrderConfirm(direction);
+            return;
+        }
+
         const title = document.getElementById('confirm-title');
         const priceText = document.getElementById('confirm-price');
         const typeText = document.getElementById('confirm-type-text');
