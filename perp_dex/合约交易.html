@@ -1254,6 +1254,7 @@
                         <div id="pl-subtype-dropdown" class="absolute top-full left-0 mt-1 bg-white border border-gray-200 shadow rounded-sm text-[10px] hidden z-50 whitespace-nowrap min-w-[7.5rem] font-bold">
                             <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('tpsl'); event.stopPropagation();">止盈止损</div>
                             <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('adv-limit'); event.stopPropagation();">高级限价委托</div>
+                            <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-gray-600" onclick="setPLSubtype('time-weighted'); event.stopPropagation();">时间加权委托</div>
                         </div>
                     </span>
                 </div>
@@ -1274,6 +1275,51 @@
                             <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer" data-adv-tif="FOK" onclick="selectAdvMechanism(this, event)">FOK(全部成交否则取消)</div>
                             <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer" data-adv-tif="IOC" onclick="selectAdvMechanism(this, event)">IOC(立即成交或取消)</div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- 时间加权委托下单区 (默认隐藏) -->
+                <div id="twap-order-container" class="hidden space-y-2 mb-2">
+                    <div class="text-[9px] font-bold text-gray-500">价格区间</div>
+                    <div class="flex items-center text-[9px] font-bold text-gray-500 mb-0.5">
+                        <span class="shrink-0 mr-2 text-gray-400 font-bold">下单模式</span>
+                        <div class="flex-1 relative min-w-0" onclick="toggleTwapPriceModeDropdown(event)">
+                            <div class="flex items-center justify-between bg-gray-50 border border-gray-100 h-8 px-2 cursor-pointer text-[9px] font-bold text-gray-600">
+                                <span id="twap-price-mode-value">价距</span>
+                                <svg width="8" height="8" class="ml-1 shrink-0" viewBox="0 0 16 16"><path d="M8 11.2L3.2 6.4h9.6L8 11.2z" fill="currentColor"></path></svg>
+                            </div>
+                            <div id="twap-price-mode-dropdown" class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 shadow rounded-sm text-[10px] hidden z-50">
+                                <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer font-bold text-gray-600" onclick="setTwapPriceMode('spread'); event.stopPropagation();">价距</div>
+                                <div class="px-3 py-1.5 hover:bg-gray-100 cursor-pointer font-bold text-gray-600" onclick="setTwapPriceMode('ratio'); event.stopPropagation();">比例</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
+                        <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单价优于盘口</span>
+                        <input id="twap-taker-better-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                        <span id="twap-taker-better-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
+                    </div>
+                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
+                        <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单限制价</span>
+                        <input id="twap-taker-limit-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                        <span id="twap-taker-limit-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
+                    </div>
+                    <div class="text-[9px] font-bold text-gray-500 pt-1">订单的时间间隔</div>
+                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
+                        <span class="text-[9px] text-gray-400 mr-2 shrink-0">下单间隔</span>
+                        <input id="twap-interval-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="推荐 30" autocomplete="off">
+                        <span class="text-[9px] text-gray-400 ml-1 shrink-0">秒</span>
+                    </div>
+                    <div class="text-[9px] font-bold text-gray-500 pt-1">挂单数量</div>
+                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
+                        <span class="text-[9px] text-gray-400 mr-2 shrink-0">单笔委托量</span>
+                        <input id="twap-single-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                        <span id="twap-base-unit-single" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
+                    </div>
+                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
+                        <span class="text-[9px] text-gray-400 mr-2 shrink-0">委托总量</span>
+                        <input id="twap-total-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                        <span id="twap-base-unit-total" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
                     </div>
                 </div>
 
@@ -1320,7 +1366,7 @@
                 </div>
 
                 <!-- 数量输入 -->
-                <div class="bg-gray-50 border border-gray-100 h-8 flex items-center px-2 mb-2 relative">
+                <div id="standard-order-qty-row" class="bg-gray-50 border border-gray-100 h-8 flex items-center px-2 mb-2 relative">
                     <span class="text-[9px] text-gray-400 mr-2 shrink-0">数量</span>
                     <input id="qty-input" class="w-full bg-transparent font-bold outline-none text-[11px]" placeholder="0.0" oninput="updateTPSLEstimates()">
                     <div class="flex items-center text-[9px] font-bold text-gray-500 cursor-pointer shrink-0" onclick="toggleQtyUnitDropdown(event)">
@@ -1334,7 +1380,7 @@
                 </div>
 
                 <!-- 滑塊 -->
-                <div class="pos-close-slider-wrap pos-close-slider-wrap--order">
+                <div id="standard-order-qty-slider-wrap" class="pos-close-slider-wrap pos-close-slider-wrap--order">
                     <div class="pos-close-slider-rail">
                         <div class="pos-close-slider-ticks" aria-hidden="true">
                             <span class="pos-close-slider-tick"></span>
@@ -3998,8 +4044,9 @@
     // ==================== 交易终端 ====================
     let currentSide = 'open';
     let currentOrderMode = 'limit';
-    let currentPLSubType = 'tpsl'; // tpsl | adv-limit（仅止盈止损 Tab）
+    let currentPLSubType = 'tpsl'; // tpsl | adv-limit | time-weighted（止盈止损 Tab 子类型）
     let currentAdvMechanism = 'Post Only';
+    let currentTwapPriceMode = 'spread'; // spread（价距）| ratio（比例）
 
     function switchPositionSide(side) {
         currentSide = side;
@@ -4250,21 +4297,86 @@
 
     function updatePLTabLabel() {
         const label = document.getElementById('tab-pl-label');
-        if (label) label.innerText = currentPLSubType === 'adv-limit' ? '高级限价委托' : '止盈止损';
+        if (!label) return;
+        if (currentPLSubType === 'adv-limit') label.innerText = '高级限价委托';
+        else if (currentPLSubType === 'time-weighted') label.innerText = '时间加权委托';
+        else label.innerText = '止盈止损';
+    }
+
+    function getTerminalQuoteCurrency() {
+        return document.getElementById('price-unit')?.textContent?.trim() || 'USDC';
+    }
+
+    function getTerminalBaseAsset() {
+        const pair = document.getElementById('market-pair-name')?.textContent?.trim() || 'BTCUSDC';
+        return getBaseAssetFromPair(pair) || 'BTC';
+    }
+
+    function setStandardOrderQtyVisible(visible) {
+        document.getElementById('standard-order-qty-row')?.classList.toggle('hidden', !visible);
+        document.getElementById('standard-order-qty-slider-wrap')?.classList.toggle('hidden', !visible);
+    }
+
+    function applyTwapPriceModeUI() {
+        const quote = getTerminalQuoteCurrency();
+        const betterSuffix = document.getElementById('twap-taker-better-suffix');
+        const betterInput = document.getElementById('twap-taker-better-input');
+        const limitSuffix = document.getElementById('twap-taker-limit-suffix');
+        if (limitSuffix) limitSuffix.textContent = quote;
+        if (currentTwapPriceMode === 'ratio') {
+            if (betterSuffix) betterSuffix.textContent = '%';
+            if (betterInput) betterInput.placeholder = '推荐0.5%';
+        } else {
+            if (betterSuffix) betterSuffix.textContent = quote;
+            if (betterInput) betterInput.placeholder = '';
+        }
+    }
+
+    function syncTwapFormUnits() {
+        const base = getTerminalBaseAsset();
+        const singleUnit = document.getElementById('twap-base-unit-single');
+        const totalUnit = document.getElementById('twap-base-unit-total');
+        if (singleUnit) singleUnit.textContent = base;
+        if (totalUnit) totalUnit.textContent = base;
+        applyTwapPriceModeUI();
+    }
+
+    function toggleTwapPriceModeDropdown(e) {
+        e.stopPropagation();
+        document.getElementById('twap-price-mode-dropdown')?.classList.toggle('hidden');
+    }
+
+    function setTwapPriceMode(mode) {
+        currentTwapPriceMode = mode === 'ratio' ? 'ratio' : 'spread';
+        const valEl = document.getElementById('twap-price-mode-value');
+        if (valEl) valEl.innerText = currentTwapPriceMode === 'ratio' ? '比例' : '价距';
+        document.getElementById('twap-price-mode-dropdown')?.classList.add('hidden');
+        applyTwapPriceModeUI();
     }
 
     function applyProfitLossSubTypeUI() {
         const priceContainer = document.getElementById('price-input-container');
         const tpslContainer = document.getElementById('tpsl-order-container');
+        const twapContainer = document.getElementById('twap-order-container');
         const advMechanism = document.getElementById('adv-limit-mechanism');
         const bestBtn = document.getElementById('btn-best-price');
         updatePLTabLabel();
 
-        if (currentPLSubType === 'adv-limit') {
+        if (currentPLSubType === 'time-weighted') {
+            if (tpslContainer) tpslContainer.classList.add('hidden');
+            if (priceContainer) priceContainer.classList.add('hidden');
+            if (advMechanism) advMechanism.classList.add('hidden');
+            if (twapContainer) twapContainer.classList.remove('hidden');
+            if (bestBtn) bestBtn.classList.add('hidden');
+            setStandardOrderQtyVisible(false);
+            syncTwapFormUnits();
+        } else if (currentPLSubType === 'adv-limit') {
+            if (twapContainer) twapContainer.classList.add('hidden');
             if (tpslContainer) tpslContainer.classList.add('hidden');
             if (priceContainer) priceContainer.classList.remove('hidden');
             if (advMechanism) advMechanism.classList.remove('hidden');
             if (bestBtn) bestBtn.classList.remove('hidden');
+            setStandardOrderQtyVisible(true);
             const priceInput = document.getElementById('price-input');
             if (priceInput) {
                 priceInput.disabled = false;
@@ -4272,10 +4384,12 @@
                 priceInput.classList.remove('text-center');
             }
         } else {
+            if (twapContainer) twapContainer.classList.add('hidden');
             if (advMechanism) advMechanism.classList.add('hidden');
             if (priceContainer) priceContainer.classList.add('hidden');
             if (tpslContainer) tpslContainer.classList.remove('hidden');
             if (bestBtn) bestBtn.classList.remove('hidden');
+            setStandardOrderQtyVisible(true);
             renderTPSLTriggers();
         }
     }
@@ -4341,6 +4455,10 @@
             if (active) tabPLWrap.className = "relative inline-flex items-center text-black border-b-2 border-black pb-1 cursor-pointer";
             else tabPLWrap.className = "relative inline-flex items-center hover:text-black cursor-pointer pb-1 text-gray-400";
         };
+
+        const twapContainer = document.getElementById('twap-order-container');
+        if (twapContainer) twapContainer.classList.add('hidden');
+        setStandardOrderQtyVisible(true);
 
         if (mode === 'limit') {
             if (advMechanism) advMechanism.classList.add('hidden');
@@ -6084,6 +6202,7 @@
         var shortEl = document.getElementById('stat-max-open-short');
         if (longEl) longEl.textContent = openAmt + ' ' + quote;
         if (shortEl) shortEl.textContent = openAmt + ' ' + quote;
+        if (typeof syncTwapFormUnits === 'function') syncTwapFormUnits();
         var marginLabel = quote === 'USD1' ? 'USD1 全仓' : 'USDC 全仓';
         var marginLabelEl = document.getElementById('margin-account-select-label');
         if (marginLabelEl) marginLabelEl.textContent = marginLabel;
@@ -6128,6 +6247,7 @@
         const blockEl = document.getElementById('contract-asset-intro');
         if (titleEl) titleEl.textContent = symbol + ' 永续';
         updateContractTradingRules(symbol);
+        if (typeof syncTwapFormUnits === 'function') syncTwapFormUnits();
         const intro = CONTRACT_ASSET_INTRO[base];
         if (!blockEl || !labelEl || !textEl) return;
         if (!intro) {
