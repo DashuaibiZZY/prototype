@@ -157,6 +157,43 @@
         #data-header th:hover { z-index: 100; }
         #data-container thead { z-index: 20; }
         #data-body td { overflow: visible; position: relative; }
+        #data-table-scroll { overflow-x: auto; overflow-y: auto; }
+        #data-table.strategy-table { min-width: 1520px; width: max-content; max-width: none; }
+        #data-table.strategy-table th.strategy-sticky-col,
+        #data-table.strategy-table td.strategy-sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            background: #fff;
+            box-shadow: 1px 0 0 #f3f4f6;
+        }
+        #data-table.strategy-table thead th.strategy-sticky-col {
+            background: #f9fafb;
+            z-index: 15;
+        }
+        #data-table.strategy-table tbody tr:hover td.strategy-sticky-col {
+            background: #f9fafb;
+        }
+        .strategy-type-chip {
+            flex-shrink: 0;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background .15s, color .15s;
+        }
+        .strategy-type-chip--idle {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        .strategy-type-chip--idle:hover { background: #e5e7eb; color: #111827; }
+        .strategy-type-chip--active {
+            background: #111827;
+            color: #fff;
+        }
         .pf-filter-bar { position: relative; z-index: 30; overflow: visible; }
         .pf-contract-filter-root { position: relative; }
         .pf-contract-filter-item.hidden { display: none; }
@@ -1547,12 +1584,13 @@
     <!-- 下半区 -->
     <div class="flex-1 flex overflow-hidden">
         <!-- 左侧：数据表格区 -->
-        <div class="flex-1 flex flex-col border-r border-gray-100 bg-white min-h-0">
+        <div class="flex-1 flex flex-col border-r border-gray-100 bg-white min-h-0 min-w-0">
             <!-- 主标签栏（持仓/委托/历史...） -->
             <div class="h-8 border-b border-gray-50 flex items-center px-4 shrink-0">
                 <div class="flex items-center space-x-5 text-[10px] font-bold text-gray-400 overflow-x-auto scrollbar-hide flex-1 min-w-0">
                 <span onclick="switchDataTab('pos')" id="tab-data-pos" class="tab-active cursor-pointer h-8 flex items-center shrink-0">當前持倉 (1)</span>
                 <span onclick="switchDataTab('order')" id="tab-data-order" class="cursor-pointer h-8 flex items-center shrink-0">當前委託 (1)</span>
+                <span onclick="switchDataTab('strategy')" id="tab-data-strategy" class="cursor-pointer h-8 flex items-center shrink-0">策略 (1)</span>
                 <span onclick="switchDataTab('hist-order')" id="tab-data-hist-order" class="cursor-pointer h-8 flex items-center shrink-0">歷史委託</span>
                 <span onclick="switchDataTab('hist-trade')" id="tab-data-hist-trade" class="cursor-pointer h-8 flex items-center shrink-0">交易賬單</span>
                 <span onclick="switchDataTab('hist-trial-fund')" id="tab-data-hist-trial-fund" class="cursor-pointer h-8 flex items-center shrink-0">体验金账单</span>
@@ -2410,9 +2448,48 @@
                 <button class="px-3 py-1 border border-gray-200 text-gray-400 rounded-sm">重置</button>
             </div>
 
+            <!-- 策略 tab：工具栏 + 类型筛选 -->
+            <div id="strategy-panel-bar" class="hidden shrink-0 border-b border-gray-50 bg-white min-w-0 overflow-hidden">
+                <div class="flex items-center justify-end flex-wrap gap-2 px-4 pt-2 pb-1 text-[9px] font-bold text-gray-500">
+                        <select class="border border-gray-200 rounded-sm px-2 py-1 bg-white text-[9px] font-bold text-gray-600 cursor-pointer hover:border-gray-300">
+                            <option>正在运行</option>
+                            <option>已停止</option>
+                            <option>全部</option>
+                        </select>
+                        <select class="border border-gray-200 rounded-sm px-2 py-1 bg-white text-[9px] font-bold text-gray-600 cursor-pointer hover:border-gray-300">
+                            <option>创建时间排序</option>
+                            <option>收益排序</option>
+                        </select>
+                        <label class="flex items-center gap-1.5 cursor-pointer whitespace-nowrap text-gray-400 hover:text-black">
+                            <input type="checkbox" class="w-3 h-3 rounded border-gray-300 accent-black cursor-pointer" checked>
+                            <span>当前交易品种</span>
+                        </label>
+                        <a href="javascript:void(0)" class="text-gray-400 hover:text-black whitespace-nowrap">查看更多</a>
+                        <button type="button" class="p-1 text-gray-400 hover:text-black rounded-sm hover:bg-gray-50" title="筛选设置" aria-label="筛选设置">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                        </button>
+                </div>
+                <div class="overflow-x-auto scrollbar-hide flex items-center gap-1.5 strategy-chip-row px-4 pb-2 min-w-0">
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">现货网格</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">合约网格</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">智能套利</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">信号策略</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">合约马丁格尔</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">现货马丁格尔</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">定投策略</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">智能组合</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">合约拼盘</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">套利下单</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">抄底止盈策略</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--idle" onclick="setStrategyTypeChip(this)">冰山策略</button>
+                        <button type="button" class="strategy-type-chip strategy-type-chip--active" onclick="setStrategyTypeChip(this)">时间加权策略 (1)</button>
+                </div>
+            </div>
+
             <!-- 数据表格容器 -->
-            <div class="flex-1 overflow-auto" id="data-container">
-                <table class="w-full text-left text-[9px] border-collapse min-w-[1000px]">
+            <div class="flex-1 min-w-0 overflow-hidden flex flex-col" id="data-container">
+                <div id="data-table-scroll" class="flex-1 min-h-0 overflow-auto w-full">
+                <table id="data-table" class="w-full text-left text-[9px] border-collapse min-w-[1000px]">
                     <thead class="bg-gray-50 sticky top-0 text-gray-400 border-b border-gray-100 z-30">
                     <tr id="data-header">
                         <!-- 动态由JS生成 -->
@@ -2422,6 +2499,7 @@
                     <!-- 动态由JS生成 -->
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 
@@ -5365,8 +5443,82 @@
         if (closeAllBtn) closeAllBtn.classList.toggle('hidden', tabId !== 'pos');
     }
 
+    function setStrategyPanelVisible(visible) {
+        const bar = document.getElementById('strategy-panel-bar');
+        const table = document.getElementById('data-table');
+        const scroll = document.getElementById('data-table-scroll');
+        if (bar) bar.classList.toggle('hidden', !visible);
+        if (table) table.classList.toggle('strategy-table', visible);
+        if (scroll) scroll.classList.toggle('strategy-table-scroll', visible);
+    }
+
+    function setStrategyTypeChip(el) {
+        if (!el || !el.classList.contains('strategy-type-chip')) return;
+        document.querySelectorAll('.strategy-type-chip').forEach(chip => {
+            chip.classList.remove('strategy-type-chip--active');
+            chip.classList.add('strategy-type-chip--idle');
+        });
+        el.classList.remove('strategy-type-chip--idle');
+        el.classList.add('strategy-type-chip--active');
+    }
+
+    function renderStrategyTabTable(h, b) {
+        h.innerHTML = `
+            <th class="px-3 py-2 font-medium whitespace-nowrap strategy-sticky-col min-w-[200px]">策略名称</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">币</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">委托总量</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">单笔委托量</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">平均成交价格</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">成交额</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">吃单价优于盘口</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">吃单限制价</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">时间间隔</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap">策略状态</th>
+            <th class="px-3 py-2 font-medium whitespace-nowrap min-w-[140px]">操作</th>`;
+        b.innerHTML = `
+            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50">
+                <td class="px-3 py-2.5 whitespace-nowrap strategy-sticky-col">
+                    <div class="flex items-start gap-2 min-w-[180px]">
+                        <span class="w-6 h-6 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 shrink-0 flex items-center justify-center text-[8px] font-black text-white">OK</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-black text-[10px] flex items-center flex-wrap gap-1">
+                                <span>OKBUSDT</span>
+                                <span class="text-gray-400 font-bold">永续</span>
+                            </div>
+                            <div class="text-[9px] text-gray-500 font-medium mt-0.5">时间加权策略</div>
+                            <div class="flex items-center gap-1 mt-1 flex-wrap">
+                                <span class="pos-side-pill long">开多</span>
+                                <span class="inline-flex items-center text-[9px] font-bold text-green-600 bg-green-50 px-1 py-0.5 rounded-[2px] border border-green-100">20x</span>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-700 font-medium">OKB</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">2.00 OKB</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.10 OKB</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">0 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.00 OKB</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.1 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">80.20 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">30 秒</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5 text-green-600 font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0"></span>
+                        <span>运行时长 0 分</span>
+                    </div>
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                    <div class="flex items-center gap-2 text-[9px] font-bold">
+                        <button type="button" class="text-gray-900 hover:text-red-600 transition-colors" onclick="showNotification('策略已停止（演示）')">停止</button>
+                        <button type="button" class="text-blue-600 hover:text-blue-800 transition-colors">详情</button>
+                        <button type="button" class="text-gray-400 hover:text-black px-0.5" aria-label="更多操作">…</button>
+                    </div>
+                </td>
+            </tr>`;
+    }
+
     function switchDataTab(tabId) {
-        const tabs = ['pos','order','hist-order','hist-trade','hist-trial-fund','hist-pos','asset-log','funding-fee'];
+        const tabs = ['pos','order','strategy','hist-order','hist-trade','hist-trial-fund','hist-pos','asset-log','funding-fee'];
         tabs.forEach(t => {
             const el = document.getElementById('tab-data-' + t);
             if (el) el.className = 'cursor-pointer h-8 flex items-center shrink-0';
@@ -5376,6 +5528,7 @@
         currentDataTab = tabId;
 
         const subtabsEl = document.getElementById('order-subtabs');
+        setStrategyPanelVisible(tabId === 'strategy');
         if (tabId === 'order' || tabId === 'hist-order') {
             if (subtabsEl) subtabsEl.classList.remove('hidden');
             const baseBtn = document.getElementById('subtab-order-base');
@@ -5553,6 +5706,8 @@
         } else if (tabId === 'funding-fee') {
             document.getElementById('funding-fee-filters')?.classList.remove('hidden');
             renderWebFundingFeeTable(h, b);
+        } else if (tabId === 'strategy') {
+            renderStrategyTabTable(h, b);
         }
     }
 
