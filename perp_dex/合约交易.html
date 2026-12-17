@@ -1658,6 +1658,34 @@
                 <button id="subtab-order-adv" onclick="event.stopPropagation(); switchOrderSubTab('adv')" class="cursor-pointer pb-1 text-gray-400 hover:text-black">高级限价 (2)</button>
             </div>
 
+            <!-- 策略 · 已停止 筛选栏 -->
+            <div id="strategy-stopped-filters" class="pf-filter-bar px-4 py-2 border-b border-gray-50 flex flex-wrap items-center space-x-2 text-[9px] font-bold hidden shrink-0">
+                <button type="button" class="pf-period-btn px-2 py-1 rounded-sm bg-gray-900 text-white" onclick="PositionFlow.setPeriod(this, 1)">1天</button>
+                <button type="button" class="pf-period-btn px-2 py-1 rounded-sm text-gray-400 hover:bg-gray-100" onclick="PositionFlow.setPeriod(this, 7)">7天</button>
+                <button type="button" class="pf-period-btn px-2 py-1 rounded-sm text-gray-400 hover:bg-gray-100" onclick="PositionFlow.setPeriod(this, 30)">30天</button>
+                <button type="button" class="pf-period-btn px-2 py-1 rounded-sm text-gray-400 hover:bg-gray-100" onclick="PositionFlow.setPeriod(this, 90)">90天</button>
+                <span class="text-gray-300">|</span>
+                <div class="relative">
+                    <button type="button" data-date-trigger class="flex items-center space-x-1 border border-gray-200 px-2 py-1 rounded-sm hover:border-black">
+                        <span data-date-part>2026/12/16</span>
+                        <span class="text-gray-300">-</span>
+                        <span data-date-part>2026/12/17</span>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </button>
+                </div>
+                <div data-pf-contract-filter="strategy-stopped-contract-filter"></div>
+                <select id="strategy-stopped-dir-filter" class="border border-gray-200 rounded-sm px-1 py-1 bg-white text-[10px]">
+                    <option>方向</option>
+                    <option>全部</option>
+                    <option>买入开多</option>
+                    <option>卖出开空</option>
+                    <option>卖出平多</option>
+                    <option>买入平空</option>
+                </select>
+                <button type="button" class="px-3 py-1 bg-black text-white rounded-sm">查詢</button>
+                <button type="button" class="px-3 py-1 border border-gray-200 text-gray-400 rounded-sm">重置</button>
+            </div>
+
             <!-- 历史委托筛选栏（限价｜市价/止盈止损单共用容器，由JS控制内部显示） -->
             <div id="hist-order-filters" class="pf-filter-bar px-4 py-2 border-b border-gray-50 flex flex-wrap items-center space-x-2 text-[9px] font-bold hidden shrink-0">
                 <!-- 快捷时间按钮组 -->
@@ -3372,8 +3400,8 @@
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[13px] font-black text-gray-900">
-                        <span id="strategy-drawer-symbol">BTCUSDT</span>
-                        <button type="button" class="text-gray-400 hover:text-gray-900 p-0.5" title="编辑" onclick="showNotification('编辑策略名称（演示）')">
+                        <span id="strategy-drawer-symbol">BTCUSDC</span>
+                        <button type="button" id="strategy-drawer-btn-edit" class="text-gray-400 hover:text-gray-900 p-0.5" title="编辑" onclick="showNotification('编辑策略名称（演示）')">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                         </button>
                         <span class="text-gray-500 font-bold text-[10px]">时间加权策略</span>
@@ -3389,7 +3417,7 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="strategy-drawer-btn-stop" class="px-3 py-1.5 text-[10px] font-bold border border-gray-200 rounded-sm text-gray-900 hover:bg-gray-50" onclick="showNotification('策略已停止（演示）')">停止</button>
-                    <button type="button" class="px-3 py-1.5 text-[10px] font-bold border border-gray-200 rounded-sm text-gray-900 hover:bg-gray-50" onclick="openModifyStrategyParamsModal()">修改参数</button>
+                    <button type="button" id="strategy-drawer-btn-modify" class="px-3 py-1.5 text-[10px] font-bold border border-gray-200 rounded-sm text-gray-900 hover:bg-gray-50" onclick="openModifyStrategyParamsModal()">修改参数</button>
                     <button type="button" onclick="closeStrategyDetailDrawer()" class="text-gray-400 hover:text-black transition-colors p-1" aria-label="关闭">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -3405,13 +3433,13 @@
             <div id="strategy-panel-detail" class="strategy-drawer-section strategy-drawer-panel p-5">
                 <div class="strategy-detail-kv-grid">
                     <div><p class="strategy-detail-kv-label">委托时间</p><p class="strategy-detail-kv-value">2026/12/16 13:21:03</p></div>
-                    <div><p class="strategy-detail-kv-label">吃单价优于盘口</p><p class="strategy-detail-kv-value">0.1 USDT</p></div>
-                    <div><p class="strategy-detail-kv-label">吃单限制价</p><p class="strategy-detail-kv-value">80.20 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">吃单价优于盘口</p><p class="strategy-detail-kv-value">0.1 USDC</p></div>
+                    <div><p class="strategy-detail-kv-label">吃单限制价</p><p class="strategy-detail-kv-value">80.20 USDC</p></div>
                     <div><p class="strategy-detail-kv-label">时间间隔</p><p class="strategy-detail-kv-value">30秒</p></div>
                     <div><p class="strategy-detail-kv-label">单笔数量</p><p class="strategy-detail-kv-value">0.10 BTC</p></div>
                     <div><p class="strategy-detail-kv-label">已成交|委托总量</p><p class="strategy-detail-kv-value">0.15|2.00 BTC</p></div>
-                    <div><p class="strategy-detail-kv-label">平均成交价格</p><p class="strategy-detail-kv-value">80.12 USDT</p></div>
-                    <div><p class="strategy-detail-kv-label">状态</p><p class="strategy-detail-kv-value text-amber-600">部分生效</p></div>
+                    <div><p class="strategy-detail-kv-label">平均成交价格</p><p class="strategy-detail-kv-value">80.12 USDC</p></div>
+                    <div><p class="strategy-detail-kv-label">状态</p><p id="strategy-drawer-detail-status" class="strategy-detail-kv-value text-amber-600">部分生效</p></div>
                 </div>
                 <div class="mt-6 pt-5 border-t border-gray-100">
                     <h4 class="text-[10px] font-black text-gray-900 mb-3">策略信息</h4>
@@ -3429,20 +3457,24 @@
                             <span class="text-[9px] font-bold text-gray-400">创建时间</span>
                             <span class="text-[10px] font-bold text-gray-900">2026/12/16 13:20:58</span>
                         </div>
+                        <div id="strategy-drawer-stop-time-row" class="flex items-center justify-between gap-3 hidden">
+                            <span class="text-[9px] font-bold text-gray-400">停止时间</span>
+                            <span id="strategy-drawer-stop-time" class="text-[10px] font-bold text-gray-900">2026/12/16 13:22:20</span>
+                        </div>
                     </div>
                 </div>
             </div>
             <div id="strategy-panel-position" class="strategy-drawer-section strategy-drawer-panel p-5 border-t border-gray-100">
                 <div class="mb-4">
-                    <p class="text-[12px] font-black text-gray-900">BTCUSDT <span class="text-[9px] font-bold text-gray-500">全仓</span></p>
+                    <p class="text-[12px] font-black text-gray-900">BTCUSDC <span class="text-[9px] font-bold text-gray-500">全仓</span></p>
                 </div>
                 <div class="strategy-detail-kv-grid">
                     <div><p class="strategy-detail-kv-label">持仓量</p><p class="strategy-detail-kv-value">0.15 BTC</p></div>
                     <div><p class="strategy-detail-kv-label">可平量</p><p class="strategy-detail-kv-value">0.15 BTC</p></div>
-                    <div><p class="strategy-detail-kv-label">开仓均价</p><p class="strategy-detail-kv-value">80.12 USDT</p></div>
-                    <div><p class="strategy-detail-kv-label">盈亏</p><p class="strategy-detail-kv-value text-red-500">-0.01 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">开仓均价</p><p class="strategy-detail-kv-value">80.12 USDC</p></div>
+                    <div><p class="strategy-detail-kv-label">盈亏</p><p class="strategy-detail-kv-value text-red-500">-0.01 USDC</p></div>
                     <div><p class="strategy-detail-kv-label">ROE%</p><p class="strategy-detail-kv-value text-red-500">-0.25%</p></div>
-                    <div><p class="strategy-detail-kv-label">保证金</p><p class="strategy-detail-kv-value">1.20 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">保证金</p><p class="strategy-detail-kv-value">1.20 USDC</p></div>
                     <div><p class="strategy-detail-kv-label">维持保证金率</p><p class="strategy-detail-kv-value">0.42%</p></div>
                 </div>
             </div>
@@ -3457,11 +3489,11 @@
                         <button type="button" class="text-[9px] font-bold text-blue-600 hover:text-blue-800" onclick="openOrderFillDetail('OR_1041927383777')">详情</button>
                     </div>
                     <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                        <div><p class="strategy-detail-kv-label">成交均价</p><p class="strategy-detail-kv-value">80.12 USDT</p></div>
-                        <div><p class="strategy-detail-kv-label">委托价格</p><p class="strategy-detail-kv-value">80.15 USDT</p></div>
+                        <div><p class="strategy-detail-kv-label">成交均价</p><p class="strategy-detail-kv-value">80.12 USDC</p></div>
+                        <div><p class="strategy-detail-kv-label">委托价格</p><p class="strategy-detail-kv-value">80.15 USDC</p></div>
                         <div><p class="strategy-detail-kv-label">已成交</p><p class="strategy-detail-kv-value">0.05 BTC</p></div>
                         <div><p class="strategy-detail-kv-label">委托总量</p><p class="strategy-detail-kv-value">0.10 BTC</p></div>
-                        <div><p class="strategy-detail-kv-label">手续费</p><p class="strategy-detail-kv-value">0.0024 USDT</p></div>
+                        <div><p class="strategy-detail-kv-label">手续费</p><p class="strategy-detail-kv-value">0.0024 USDC</p></div>
                     </div>
                 </div>
                 <div class="flex items-center justify-center gap-3 mt-4 text-[10px] font-bold text-gray-600">
@@ -3484,7 +3516,7 @@
             </button>
         </div>
         <div class="p-5 max-h-[min(75vh,640px)] overflow-y-auto space-y-3 text-[11px]">
-            <p id="modify-strategy-subtitle" class="text-[10px] font-bold text-gray-500">BTCUSDT · 全仓 · 20x</p>
+            <p id="modify-strategy-subtitle" class="text-[10px] font-bold text-gray-500">BTCUSDC · 全仓 · 20x</p>
             <div class="text-[9px] font-bold text-gray-500">价格区间</div>
             <div class="h-9 bg-gray-50 border border-gray-100 flex items-center px-2 relative" onclick="toggleModifyStrategyPriceModeDropdown(event)">
                 <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">下单模式</span>
@@ -3500,12 +3532,12 @@
             <div class="h-9 bg-gray-50 border border-gray-100 flex items-center px-2">
                 <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单价优于盘口</span>
                 <input id="modify-strategy-taker-better-input" type="text" class="flex-1 min-w-0 bg-transparent font-bold outline-none text-[11px] font-mono" autocomplete="off">
-                <span id="modify-strategy-taker-better-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDT</span>
+                <span id="modify-strategy-taker-better-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
             </div>
             <div class="h-9 bg-gray-50 border border-gray-100 flex items-center px-2">
                 <span class="text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">吃单限制价</span>
                 <input id="modify-strategy-taker-limit-input" type="text" class="flex-1 min-w-0 bg-transparent font-bold outline-none text-[11px] font-mono" autocomplete="off">
-                <span class="text-[9px] text-gray-400 ml-1 shrink-0">USDT</span>
+                <span class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
             </div>
             <div class="text-[9px] font-bold text-gray-500 pt-1">订单的时间间隔</div>
             <div class="h-9 bg-gray-50 border border-gray-100 flex items-center px-2">
@@ -3528,7 +3560,7 @@
         <div class="px-5 py-4 border-t border-gray-100 bg-gray-50/60 space-y-3">
             <div class="flex items-center justify-between text-[10px]">
                 <span class="text-gray-400 font-bold">可用</span>
-                <span class="font-mono font-bold text-gray-900">12,450.00 <span class="text-gray-500 font-bold">USDT</span></span>
+                <span class="font-mono font-bold text-gray-900">12,450.00 <span class="text-gray-500 font-bold">USDC</span></span>
             </div>
             <div class="flex items-center justify-between text-[10px]">
                 <span class="text-gray-400 font-bold">可开多</span>
@@ -5647,9 +5679,19 @@
         if (scroll) scroll.classList.toggle('strategy-table-scroll', visible);
     }
 
-    function applyStrategyStatusFilter() {
+    function getStrategyStatusFilterMode() {
         const sel = document.getElementById('strategy-status-filter');
-        const mode = sel ? sel.value : 'running';
+        return sel ? sel.value : 'running';
+    }
+
+    function syncStrategyStoppedFiltersVisibility() {
+        const mode = getStrategyStatusFilterMode();
+        const filters = document.getElementById('strategy-stopped-filters');
+        if (filters) filters.classList.toggle('hidden', mode !== 'stopped');
+    }
+
+    function applyStrategyStatusFilter() {
+        const mode = getStrategyStatusFilterMode();
         document.querySelectorAll('#data-body tr[data-strategy-status]').forEach(function (row) {
             const status = row.getAttribute('data-strategy-status');
             let show = true;
@@ -5660,7 +5702,14 @@
     }
 
     function onStrategyStatusFilterChange() {
-        applyStrategyStatusFilter();
+        syncStrategyStoppedFiltersVisibility();
+        if (currentDataTab === 'strategy') {
+            const h = document.getElementById('data-header');
+            const b = document.getElementById('data-body');
+            if (h && b) renderStrategyTabTable(h, b);
+        } else {
+            applyStrategyStatusFilter();
+        }
     }
 
     function copyStrategyId(text) {
@@ -5741,16 +5790,36 @@
         });
     })();
 
-    function openStrategyDetailDrawer(status) {
+    function strategyStoppedStatusLabel(stopReason) {
+        return stopReason === 'finished' ? '运行结束' : '已手动停止';
+    }
+
+    function openStrategyDetailDrawerFromRow(btn) {
+        var row = btn && btn.closest ? btn.closest('tr[data-strategy-status]') : null;
+        if (!row) {
+            openStrategyDetailDrawer('running', '');
+            return;
+        }
+        openStrategyDetailDrawer(
+            row.getAttribute('data-strategy-status') || 'running',
+            row.getAttribute('data-strategy-stop-reason') || '',
+            row.getAttribute('data-strategy-stop-time') || ''
+        );
+    }
+
+    function openStrategyDetailDrawer(status, stopReason, stopTime) {
         var drawer = document.getElementById('strategy-detail-drawer');
         var overlay = document.getElementById('strategy-detail-drawer-overlay');
         var panel = document.getElementById('strategy-detail-drawer-panel');
         if (!drawer || !overlay || !panel) return;
         var isRunning = status !== 'stopped';
+        var stoppedLabel = strategyStoppedStatusLabel(stopReason);
         var runtimeEl = document.getElementById('strategy-drawer-runtime');
         var stopBtn = document.getElementById('strategy-drawer-btn-stop');
+        var modifyBtn = document.getElementById('strategy-drawer-btn-modify');
+        var editBtn = document.getElementById('strategy-drawer-btn-edit');
         if (runtimeEl) {
-            runtimeEl.textContent = isRunning ? '运行时长 42秒' : '已停止';
+            runtimeEl.textContent = isRunning ? '运行时长 42秒' : stoppedLabel;
             var dotParent = runtimeEl.parentElement;
             if (dotParent) {
                 dotParent.className = isRunning
@@ -5764,7 +5833,25 @@
                 }
             }
         }
+        var detailStatus = document.getElementById('strategy-drawer-detail-status');
+        if (detailStatus) {
+            if (isRunning) {
+                detailStatus.textContent = '部分生效';
+                detailStatus.className = 'strategy-detail-kv-value text-amber-600';
+            } else {
+                detailStatus.textContent = stoppedLabel;
+                detailStatus.className = 'strategy-detail-kv-value text-gray-600';
+            }
+        }
+        var stopTimeRow = document.getElementById('strategy-drawer-stop-time-row');
+        var stopTimeEl = document.getElementById('strategy-drawer-stop-time');
+        if (stopTimeRow) stopTimeRow.classList.toggle('hidden', isRunning);
+        if (stopTimeEl && !isRunning) {
+            stopTimeEl.textContent = stopTime || '2026/12/16 13:22:20';
+        }
         if (stopBtn) stopBtn.classList.toggle('hidden', !isRunning);
+        if (modifyBtn) modifyBtn.classList.toggle('hidden', !isRunning);
+        if (editBtn) editBtn.classList.toggle('hidden', !isRunning);
         setStrategyDrawerTabActive('detail');
         var scrollOnOpen = document.getElementById('strategy-drawer-scroll');
         if (scrollOnOpen) scrollOnOpen.scrollTop = 0;
@@ -5835,11 +5922,17 @@
         if (modifyStrategyPriceMode === 'ratio') {
             if (betterSuffix) betterSuffix.textContent = '%';
         } else {
-            if (betterSuffix) betterSuffix.textContent = 'USDT';
+            if (betterSuffix) betterSuffix.textContent = 'USDC';
         }
     }
 
     function renderStrategyTabTable(h, b) {
+        const mode = getStrategyStatusFilterMode();
+        syncStrategyStoppedFiltersVisibility();
+        const showRuntimeCol = mode === 'stopped';
+        const runtimeTh = showRuntimeCol
+            ? '<th class="px-3 py-2 font-medium whitespace-nowrap">运行时长</th>'
+            : '';
         h.innerHTML = `
             <th class="px-3 py-2 font-medium whitespace-nowrap strategy-sticky-col min-w-[112px] w-[112px] max-w-[140px]">策略名称</th>
             <th class="px-3 py-2 font-medium whitespace-nowrap">委托总量</th>
@@ -5850,13 +5943,13 @@
             <th class="px-3 py-2 font-medium whitespace-nowrap">吃单限制价</th>
             <th class="px-3 py-2 font-medium whitespace-nowrap">时间间隔</th>
             <th class="px-3 py-2 font-medium whitespace-nowrap">策略状态</th>
+            ${runtimeTh}
             <th class="px-3 py-2 font-medium whitespace-nowrap strategy-sticky-col-right min-w-[88px]">操作</th>`;
         const nameCell = function (symbol, sideClass, sideLabel, leverage) {
             return `<td class="px-3 py-2.5 whitespace-nowrap strategy-sticky-col">
                     <div class="min-w-0 max-w-[140px]">
                         <div class="font-bold text-black text-[10px] flex items-center flex-wrap gap-1">
                             <span>${symbol}</span>
-                            <span class="text-gray-400 font-bold">永续</span>
                         </div>
                         <div class="text-[9px] text-gray-500 font-medium mt-0.5">时间加权策略</div>
                         <div class="flex items-center gap-1 mt-1 flex-wrap">
@@ -5866,27 +5959,67 @@
                     </div>
                 </td>`;
         };
-        const opsCell = function (showStop, strategyStatus) {
+        const opsCell = function (showStop) {
             const stopBtn = showStop
                 ? '<button type="button" class="text-gray-900 hover:text-red-600 transition-colors" onclick="showNotification(\'策略已停止（演示）\')">停止</button>'
                 : '';
-            const statusArg = strategyStatus ? strategyStatus.replace(/'/g, '') : 'running';
             return `<td class="px-3 py-2.5 whitespace-nowrap strategy-sticky-col-right">
                     <div class="flex items-center gap-2 text-[9px] font-bold">
                         ${stopBtn}
-                        <button type="button" class="text-blue-600 hover:text-blue-800 transition-colors" onclick="openStrategyDetailDrawer('${statusArg}')">详情</button>
+                        <button type="button" class="text-blue-600 hover:text-blue-800 transition-colors" onclick="openStrategyDetailDrawerFromRow(this)">详情</button>
                     </div>
                 </td>`;
         };
-        b.innerHTML = `
-            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="running">
-                ${nameCell('BTCUSDT', 'long', '开多', '20x')}
+        const runtimeCell = function (startLine, endLine) {
+            if (!showRuntimeCol) return '';
+            return `<td class="px-3 py-2.5 whitespace-nowrap text-[10px] text-gray-600 font-medium leading-snug">
+                    <div>${startLine}</div>
+                    <div>${endLine}</div>
+                </td>`;
+        };
+        const stoppedStatusCell = function (label) {
+            return `<td class="px-3 py-2.5 whitespace-nowrap">
+                    <div class="text-gray-600 font-bold text-[10px]">${label}</div>
+                </td>`;
+        };
+        if (mode === 'stopped') {
+            b.innerHTML = `
+            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-strategy-stop-reason="manual" data-strategy-stop-time="2026/12/16 13:22:20">
+                ${nameCell('BTCUSDC', 'short', '开空', '10x')}
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">0.50 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.05 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">94,120 USDC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.15 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.05%</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">95,000 USDC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">45 秒</td>
+                ${stoppedStatusCell('已手动停止')}
+                ${runtimeCell('2026/12/17 15:44-', '2026/12/17 15:44')}
+                ${opsCell(false)}
+            </tr>
+            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-strategy-stop-reason="finished" data-strategy-stop-time="2026/12/15 09:10:05">
+                ${nameCell('BTCUSDC', 'long', '开多', '20x')}
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">2.00 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.10 BTC</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">0 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">80.12 USDC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">1.60 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.1 USDC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">80.20 USDC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">30 秒</td>
+                ${stoppedStatusCell('运行结束')}
+                ${runtimeCell('2026/12/14 11:20-', '2026/12/14 12:05')}
+                ${opsCell(false)}
+            </tr>`;
+        } else {
+            b.innerHTML = `
+            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="running">
+                ${nameCell('BTCUSDC', 'long', '开多', '20x')}
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">2.00 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.10 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">0 USDC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.00 BTC</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.1 USDT</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">80.20 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.1 USDC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">80.20 USDC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">30 秒</td>
                 <td class="px-3 py-2.5 whitespace-nowrap">
                     <div class="flex items-center gap-1.5 text-green-600 font-bold">
@@ -5894,28 +6027,11 @@
                         <span>运行时长 0 分</span>
                     </div>
                 </td>
-                ${opsCell(true, 'running')}
-            </tr>
-            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped">
-                ${nameCell('BTCUSDT', 'short', '开空', '10x')}
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">0.50 BTC</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.05 BTC</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">94,120 USDT</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.15 BTC</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.05%</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">95,000 USDT</td>
-                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">45 秒</td>
-                <td class="px-3 py-2.5 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5 text-gray-500 font-bold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span>
-                        <span>已停止</span>
-                    </div>
-                </td>
-                ${opsCell(false, 'stopped')}
+                ${opsCell(true)}
             </tr>`;
+        }
         const statusSel = document.getElementById('strategy-status-filter');
         if (statusSel && !statusSel.value) statusSel.value = 'running';
-        applyStrategyStatusFilter();
     }
 
     function switchDataTab(tabId) {
@@ -6003,7 +6119,7 @@
         const b = document.getElementById('data-body');
         if (!h || !b) return;
 
-        const filterIds = ['hist-order-filters','hist-trade-filters','hist-trial-fund-filters','hist-pos-filters','asset-log-filters','funding-fee-filters'];
+        const filterIds = ['hist-order-filters','hist-trade-filters','hist-trial-fund-filters','hist-pos-filters','asset-log-filters','funding-fee-filters','strategy-stopped-filters'];
         filterIds.forEach(id => document.getElementById(id)?.classList.add('hidden'));
 
         if (tabId === 'pos') {
@@ -6108,6 +6224,7 @@
             document.getElementById('funding-fee-filters')?.classList.remove('hidden');
             renderWebFundingFeeTable(h, b);
         } else if (tabId === 'strategy') {
+            syncStrategyStoppedFiltersVisibility();
             renderStrategyTabTable(h, b);
         }
     }
