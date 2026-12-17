@@ -1,5 +1,6 @@
 /**
- * ForX Admin 统一侧栏导航
+ * 历史侧栏（仅 `?no-redirect=1` 本地调试时可见）。
+ * 正式入口：perp-ops-console/perp_ops_console.html 统一菜单；壳内嵌入时由 admin-unified-entry.js 隐藏本侧栏。
  */
 (function () {
     const MODULES = [

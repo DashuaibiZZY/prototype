@@ -771,7 +771,7 @@ App 端**不**在「邀请返佣」页内区分普通用户 / 合伙人两种 UI
 
 ## 后台 · 邀请返佣管理
 
-**原型**：[邀请返佣后台](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E9%82%80%E8%AF%B7%E8%BF%94%E4%BD%A3%E5%90%8E%E5%8F%B0.html)
+**原型**：[邀请返佣后台](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/invite-rebate)
 
 **侧栏入口**：ForX Admin → **邀请返佣** → **邀请返佣管理**
 

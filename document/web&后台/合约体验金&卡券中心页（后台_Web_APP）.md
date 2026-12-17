@@ -212,7 +212,7 @@ https://dashuaibizzy.github.io/prototype/perp_dex/流程图/体验金业务流�
 - **模块名称**：合约体验金后台管理系统
 - **核心目标**：配置体验金卡组规则、批量发放体验金、查询用户持卡与使用流水、执行风控强制回收，并通过统一四级审批保障发放操作合规
 - **使用人员**：平台运营（体验金管理员提交发放申请）；风控人员（执行强制回收）；市场 / 风控 / 老板审批人（按 **敏感操作组** 派单，非角色）
-- **原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html)
+- **原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-card-config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-card-config)
 
 ---
 
@@ -247,7 +247,7 @@ https://dashuaibizzy.github.io/prototype/perp_dex/流程图/体验金业务流�
 
 ## 6.1 卡组配置
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#config)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-card-config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-card-config)
 
 页面截图：[**后台 · 卡组配置列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/体验金/admin-config-list.png)
 
@@ -317,7 +317,7 @@ https://dashuaibizzy.github.io/prototype/perp_dex/流程图/体验金业务流�
 
 ## 6.2 批量发放体验金
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#issue](https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#issue)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-batch-issue](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-batch-issue)
 
 页面截图：[**后台 · 批量发放表单（含活动选择器）**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/体验金/admin-issue-form.png)
 
@@ -406,7 +406,7 @@ https://dashuaibizzy.github.io/prototype/perp_dex/流程图/体验金业务流�
 
 ## 6.3 数据查询&回收
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#users](https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#users)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-query-reclaim](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-query-reclaim)
 
 页面截图：[**后台 · 用户持卡列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/体验金/admin-users-list.png)
 
@@ -565,7 +565,7 @@ https://dashuaibizzy.github.io/prototype/perp_dex/流程图/体验金业务流�
 
 ## 6.4 体验金发放审批
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#approval](https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#approval)  
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-approvals](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-approvals)  
 **侧栏入口**：体验金 → 发放审批
 
 页面截图：[**后台 · 发放审批列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/体验金/admin-approval-list.png)
@@ -684,7 +684,7 @@ https://dashuaibizzy.github.io/prototype/perp_dex/流程图/体验金业务流�
 
 ## 6.5 操作记录
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#logs](https://dashuaibizzy.github.io/prototype/perp_dex/admin/体验金后台.html#logs)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-logs](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/bonus-logs)
 
 页面截图：[**后台 · 操作记录**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/体验金/admin-logs.png)
 

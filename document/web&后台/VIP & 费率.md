@@ -8,10 +8,10 @@
 |---|---|
 | APP | [https://dashuaibizzy.github.io/prototype/perp_dex/app/VIP费率等级.html](https://dashuaibizzy.github.io/prototype/perp_dex/app/VIP费率等级.html) |
 | Web | [https://dashuaibizzy.github.io/prototype/perp_dex/投资组合.html](https://dashuaibizzy.github.io/prototype/perp_dex/投资组合.html)（VIP 权益卡片） |
-| 后台 · VIP 配置 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/VIP配置.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/VIP配置.html) |
-| 后台 · 用户费率设置 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html) |
-| 后台 · 费率审批 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html#approval](https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html#approval) |
-| 后台 · 费率操作记录 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/费率操作记录.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/费率操作记录.html) |
+| 后台 · VIP 配置 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/vip-config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/vip-config) |
+| 后台 · 用户费率设置 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-settings](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-settings) |
+| 后台 · 费率审批 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-approvals](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-approvals) |
+| 后台 · 费率操作记录 | [https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-logs](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-logs) |
 ---
 
 # 一、VIP 费率业务逻辑
@@ -356,7 +356,7 @@ VIP 自然等级匹配费率（近 14 日交易量）
 | 费率审批 | 三级审批列表与详情 | `#approval` |
 | 费率操作记录 | 审计日志 | 独立页 |
 
-**原型主文件**：[VIP 配置](https://dashuaibizzy.github.io/prototype/perp_dex/admin/VIP配置.html) · [用户费率设置](https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html) · [费率操作记录](https://dashuaibizzy.github.io/prototype/perp_dex/admin/费率操作记录.html)
+**原型主文件**：[VIP 配置](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/vip-config) · [用户费率设置](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-settings) · [费率操作记录](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-logs)
 
 **模块关系**：**VIP 配置**（全站 VIP 阶梯与自然升降参数）与 **用户费率设置**（单用户运营自定义 Maker/Taker）为侧栏下 **两个独立页面**，数据与审批类型互不依赖；仅 **费率审批** 列表共用入口（审批单类型含「VIP 配置」「用户费率配置」）。
 
@@ -375,7 +375,7 @@ VIP 自然等级匹配费率（近 14 日交易量）
 
 ## 3.0 VIP 配置
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/VIP配置.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/VIP配置.html)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/vip-config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/vip-config)
 
 独立页面，用于维护 **VIP 阶梯** 的全站参数：**合约 VIP 费率** + **提币风控限制**。
 
@@ -426,7 +426,7 @@ App **VIP 费率等级页**、Web **投资组合 VIP 弹窗**、Web **合约交�
 
 ## 3.1 用户费率设置
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-settings](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-settings)
 
 页面截图：[**后台 · 用户费率设置列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/费率/admin-fee-settings-list.png)
 
@@ -527,7 +527,7 @@ UID / 钱包列采用缩写 + 一键复制完整值（见《[后台权限与人�
 
 ## 3.2 费率审批
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html#approval](https://dashuaibizzy.github.io/prototype/perp_dex/admin/用户费率设置.html#approval)  
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-approvals](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-approvals)  
 **侧栏入口**：VIP & 费率 → 费率审批
 
 页面截图：[**后台 · 费率审批列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/费率/admin-fee-approval-list.png)
@@ -645,7 +645,7 @@ UID / 钱包列采用缩写 + 一键复制完整值（见《[后台权限与人�
 
 ## 3.3 费率操作记录
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/费率操作记录.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/费率操作记录.html)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-logs](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/fee-logs)
 
 页面截图：[**后台 · 费率操作记录**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/费率/admin-fee-operation-logs.png)
 

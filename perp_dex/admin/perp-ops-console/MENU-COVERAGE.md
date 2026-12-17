@@ -10,9 +10,9 @@
 | 类型 | 侧栏举例 | 静态包内 |
 |------|----------|----------|
 | **原生** | 活动、消息、公告、平台配置、系统 | ✅ 已在 `perp_ops_console.html` |
-| **嵌入** | 体验金、合伙人、积分、合约交易 | ❌ iframe 读 GitHub Pages 上其它 `*.html` |
+| **嵌入** | 体验金、合伙人、积分、合约交易 | ✅ 同仓库 `../` 下 HTML（iframe + `embed=1`，无独立侧栏） |
 
-嵌入类入口仍可在 `perp_ops_console.html` 里点击，但画面来自 [prototype](https://github.com/DashuaibiZZY/prototype) 已有 HTML，不会复制进 `admin/` 目录。
+嵌入类画面仍在 `perp_dex/admin/*.html`，由壳内菜单加载；不再作为独立后台入口（顶层直达会跳转到本壳）。
 
 ## 原生菜单一览（`admin/` 内已包含）
 

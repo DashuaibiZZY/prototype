@@ -1,8 +1,8 @@
 # Perp 运营控制台（整站静态原型）
 
-本目录是 **perp-gary-admin 全站运营后台** 的已构建静态包，覆盖 **活动、消息、公告、平台配置（币种/风控等）、代币发奖、系统管理** 等原生页面，以及侧栏里对 prototype 其它 HTML 的嵌入壳。数据在浏览器 `localStorage`。
+本目录是 **perp-gary-admin 全站运营后台** 的已构建静态包，覆盖 **活动、消息、公告、平台配置（币种/风控等）、代币发奖、系统管理** 等原生页面，以及侧栏里对同仓库 `perp_dex/admin/*.html` 的嵌入面板。数据在浏览器 `localStorage`。
 
-入口文件：**`perp_ops_console.html`**（与 prototype 里其它独立 `*.html` 并列命名）。
+**全项目唯一后台入口**：**`perp_ops_console.html`**。`perp_dex/admin/index.html` 与旧 `*.html` 直达链会在顶层自动跳转至此；嵌入时带 `embed=1` 并隐藏历史侧栏。
 
 ## 复制到 prototype
 
