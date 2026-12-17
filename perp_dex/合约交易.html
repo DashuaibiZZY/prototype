@@ -189,6 +189,40 @@
         #data-table.strategy-table tbody tr:hover td.strategy-sticky-col-right {
             background: #f9fafb;
         }
+        .strategy-drawer-tab {
+            padding: 10px 0;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 700;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .strategy-drawer-tab:hover { color: #111827; }
+        .strategy-drawer-tab.active {
+            color: #111827;
+            font-weight: 900;
+            border-bottom-color: #111827;
+        }
+        .strategy-detail-kv-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px 12px;
+        }
+        @media (max-width: 520px) {
+            .strategy-detail-kv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .strategy-detail-kv-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+        .strategy-detail-kv-value {
+            font-size: 11px;
+            font-weight: 700;
+            color: #111827;
+        }
         .pf-filter-bar { position: relative; z-index: 30; overflow: visible; }
         .pf-contract-filter-root { position: relative; }
         .pf-contract-filter-item.hidden { display: none; }
@@ -1598,7 +1632,6 @@
                         <select id="strategy-status-filter" class="border border-gray-200 rounded-sm px-2 py-0.5 bg-white text-[9px] font-bold text-gray-600 cursor-pointer hover:border-gray-300 h-6" onchange="onStrategyStatusFilterChange()">
                             <option value="running" selected>正在运行</option>
                             <option value="stopped">已停止</option>
-                            <option value="all">全部</option>
                         </select>
                     </div>
                     <div id="hide-other-wrap" class="hidden items-center space-x-1.5">
@@ -3318,6 +3351,125 @@
         <!-- 底部保留區 (可放版本號或重置) -->
         <div class="p-6 border-t border-gray-50 bg-gray-50/30">
             <button class="w-full py-2.5 text-[11px] font-black uppercase text-gray-400 hover:text-black transition-colors">恢复至默认设置</button>
+        </div>
+    </div>
+</div>
+
+<!-- 策略详情 · 右侧抽屉 -->
+<div id="strategy-detail-drawer" class="fixed inset-0 z-[210] invisible transition-all duration-300">
+    <div id="strategy-detail-drawer-overlay" onclick="closeStrategyDetailDrawer()" class="absolute inset-0 bg-black/20 backdrop-blur-[2px] opacity-0 transition-opacity duration-300"></div>
+    <div id="strategy-detail-drawer-panel" class="absolute top-0 right-0 h-full w-full max-w-[520px] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-5 py-4 border-b border-gray-100 shrink-0">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center flex-wrap gap-1.5 text-[13px] font-black text-gray-900">
+                        <span id="strategy-drawer-symbol">OKBUSDT</span>
+                        <span class="text-gray-400 font-bold text-[11px]">永续</span>
+                        <button type="button" class="text-gray-400 hover:text-gray-900 p-0.5" title="编辑" onclick="showNotification('编辑策略名称（演示）')">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        </button>
+                        <span class="text-gray-500 font-bold text-[10px]">时间加权策略</span>
+                    </div>
+                    <div id="strategy-drawer-status-row" class="flex items-center flex-wrap gap-2 mt-2.5">
+                        <div class="flex items-center gap-1.5 text-green-600 font-bold text-[10px]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0"></span>
+                            <span id="strategy-drawer-runtime">运行时长 42秒</span>
+                        </div>
+                        <span class="pos-side-pill long">开多</span>
+                        <span class="inline-flex items-center text-[9px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded-[2px] border border-green-100">20x</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="strategy-drawer-btn-stop" class="px-3 py-1.5 text-[10px] font-bold border border-gray-200 rounded-sm text-gray-900 hover:bg-gray-50" onclick="showNotification('策略已停止（演示）')">停止</button>
+                    <button type="button" class="px-3 py-1.5 text-[10px] font-bold border border-gray-200 rounded-sm text-gray-900 hover:bg-gray-50" onclick="showNotification('修改参数（演示）')">修改参数</button>
+                    <button type="button" onclick="closeStrategyDetailDrawer()" class="text-gray-400 hover:text-black transition-colors p-1" aria-label="关闭">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-6 px-5 border-b border-gray-100 shrink-0 overflow-x-auto scrollbar-hide">
+            <button type="button" class="strategy-drawer-tab active" data-strategy-drawer-tab="detail" onclick="switchStrategyDrawerTab('detail')">策略详情</button>
+            <button type="button" class="strategy-drawer-tab" data-strategy-drawer-tab="position" onclick="switchStrategyDrawerTab('position')">相关持仓</button>
+            <button type="button" class="strategy-drawer-tab" data-strategy-drawer-tab="fills" onclick="switchStrategyDrawerTab('fills')">成交记录</button>
+            <button type="button" class="strategy-drawer-tab" data-strategy-drawer-tab="notes" onclick="switchStrategyDrawerTab('notes')">订单笔记</button>
+        </div>
+        <div id="strategy-drawer-scroll" class="flex-1 min-h-0 overflow-y-auto">
+            <div id="strategy-panel-detail" class="strategy-drawer-panel p-5">
+                <div class="strategy-detail-kv-grid">
+                    <div><p class="strategy-detail-kv-label">委托时间</p><p class="strategy-detail-kv-value">2026/12/16 13:21:03</p></div>
+                    <div><p class="strategy-detail-kv-label">吃单价优于盘口</p><p class="strategy-detail-kv-value">0.1 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">吃单限制价</p><p class="strategy-detail-kv-value">80.2 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">时间间隔</p><p class="strategy-detail-kv-value">30秒</p></div>
+                    <div><p class="strategy-detail-kv-label">单笔数量</p><p class="strategy-detail-kv-value">0.10 OKB</p></div>
+                    <div><p class="strategy-detail-kv-label">已成交|委托总量</p><p class="strategy-detail-kv-value">0.15|2.00 OKB</p></div>
+                    <div><p class="strategy-detail-kv-label">平均成交价格</p><p class="strategy-detail-kv-value">80.12 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">状态</p><p class="strategy-detail-kv-value text-amber-600">部分生效</p></div>
+                </div>
+                <div class="mt-6 pt-5 border-t border-gray-100">
+                    <h4 class="text-[10px] font-black text-gray-900 mb-3">策略信息</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[9px] font-bold text-gray-400">策略 ID</span>
+                            <span class="flex items-center gap-1.5 text-[10px] font-mono font-bold text-gray-900">
+                                <span id="strategy-drawer-id">4190816474275172352</span>
+                                <button type="button" class="text-gray-400 hover:text-blue-600" title="复制" onclick="copyStrategyId('4190816474275172352')">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" stroke-width="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke-width="2"/></svg>
+                                </button>
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[9px] font-bold text-gray-400">创建时间</span>
+                            <span class="text-[10px] font-bold text-gray-900">2026/12/16 13:20:58</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="strategy-panel-position" class="strategy-drawer-panel hidden p-5">
+                <div class="flex items-baseline justify-between gap-2 mb-4">
+                    <div>
+                        <p class="text-[12px] font-black text-gray-900">OKBUSDT <span class="text-gray-400 font-bold text-[10px]">永续</span></p>
+                        <p class="text-[9px] font-bold text-gray-500 mt-1">全仓</p>
+                    </div>
+                    <p class="text-[13px] font-mono font-black text-gray-900">80.15</p>
+                </div>
+                <div class="strategy-detail-kv-grid">
+                    <div><p class="strategy-detail-kv-label">持仓量</p><p class="strategy-detail-kv-value">0.15 OKB</p></div>
+                    <div><p class="strategy-detail-kv-label">可平量</p><p class="strategy-detail-kv-value">0.15 OKB</p></div>
+                    <div><p class="strategy-detail-kv-label">开仓均价</p><p class="strategy-detail-kv-value">80.12 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">收益</p><p class="strategy-detail-kv-value text-red-500">-0.01 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">收益率</p><p class="strategy-detail-kv-value text-red-500">-0.25%</p></div>
+                    <div><p class="strategy-detail-kv-label">保证金</p><p class="strategy-detail-kv-value">1.20 USDT</p></div>
+                    <div><p class="strategy-detail-kv-label">维持保证金率</p><p class="strategy-detail-kv-value">0.42%</p></div>
+                </div>
+            </div>
+            <div id="strategy-panel-notes" class="strategy-drawer-panel hidden p-5">
+                <p class="text-[10px] text-gray-400 font-bold">暂无订单笔记</p>
+            </div>
+            <div id="strategy-drawer-fills" class="border-t border-gray-100 p-5 bg-gray-50/40">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-[10px] font-black text-gray-900">成交记录</h4>
+                </div>
+                <h5 class="text-[9px] font-bold text-gray-400 mb-3">2026/12/16 13:21:15</h5>
+                <div class="bg-white border border-gray-100 rounded-sm p-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-bold text-gray-600">吃单成交</span>
+                        <button type="button" class="text-[9px] font-bold text-blue-600 hover:text-blue-800">详情</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                        <div><p class="strategy-detail-kv-label">成交均价</p><p class="strategy-detail-kv-value">80.12 USDT</p></div>
+                        <div><p class="strategy-detail-kv-label">委托价格</p><p class="strategy-detail-kv-value">80.15 USDT</p></div>
+                        <div><p class="strategy-detail-kv-label">已成交</p><p class="strategy-detail-kv-value">0.05 OKB</p></div>
+                        <div><p class="strategy-detail-kv-label">委托总量</p><p class="strategy-detail-kv-value">0.10 OKB</p></div>
+                        <div><p class="strategy-detail-kv-label">手续费</p><p class="strategy-detail-kv-value">0.0024 USDT</p></div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center gap-3 mt-4 text-[10px] font-bold text-gray-600">
+                    <button type="button" class="px-2 py-0.5 text-gray-300 cursor-default" disabled>&lt;</button>
+                    <span class="text-gray-900">1</span>
+                    <button type="button" class="px-2 py-0.5 text-gray-300 cursor-default" disabled>&gt;</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -5446,6 +5598,89 @@
         applyStrategyStatusFilter();
     }
 
+    function copyStrategyId(text) {
+        var notify = function () { showNotification('已复制策略 ID'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(notify).catch(notify);
+        } else {
+            notify();
+        }
+    }
+
+    function switchStrategyDrawerTab(tabId) {
+        document.querySelectorAll('[data-strategy-drawer-tab]').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-strategy-drawer-tab') === tabId);
+        });
+        var panels = { detail: 'strategy-panel-detail', position: 'strategy-panel-position', notes: 'strategy-panel-notes' };
+        if (tabId === 'fills') {
+            Object.keys(panels).forEach(function (key) {
+                var el = document.getElementById(panels[key]);
+                if (el) el.classList.add('hidden');
+            });
+            var scroll = document.getElementById('strategy-drawer-scroll');
+            var fills = document.getElementById('strategy-drawer-fills');
+            if (scroll && fills) {
+                scroll.scrollTo({ top: fills.offsetTop - 8, behavior: 'smooth' });
+            }
+        } else {
+            Object.keys(panels).forEach(function (key) {
+                var el = document.getElementById(panels[key]);
+                if (el) el.classList.toggle('hidden', key !== tabId);
+            });
+            var scrollMain = document.getElementById('strategy-drawer-scroll');
+            if (scrollMain) scrollMain.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function openStrategyDetailDrawer(status) {
+        var drawer = document.getElementById('strategy-detail-drawer');
+        var overlay = document.getElementById('strategy-detail-drawer-overlay');
+        var panel = document.getElementById('strategy-detail-drawer-panel');
+        if (!drawer || !overlay || !panel) return;
+        var isRunning = status !== 'stopped';
+        var runtimeEl = document.getElementById('strategy-drawer-runtime');
+        var stopBtn = document.getElementById('strategy-drawer-btn-stop');
+        if (runtimeEl) {
+            runtimeEl.textContent = isRunning ? '运行时长 42秒' : '已停止';
+            var dotParent = runtimeEl.parentElement;
+            if (dotParent) {
+                dotParent.className = isRunning
+                    ? 'flex items-center gap-1.5 text-green-600 font-bold text-[10px]'
+                    : 'flex items-center gap-1.5 text-gray-500 font-bold text-[10px]';
+                var dot = dotParent.querySelector('span.rounded-full');
+                if (dot) {
+                    dot.className = isRunning
+                        ? 'w-1.5 h-1.5 rounded-full bg-green-500 shrink-0'
+                        : 'w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0';
+                }
+            }
+        }
+        if (stopBtn) stopBtn.classList.toggle('hidden', !isRunning);
+        switchStrategyDrawerTab('detail');
+        drawer.classList.remove('invisible');
+        setTimeout(function () {
+            overlay.classList.add('opacity-100');
+            panel.classList.remove('translate-x-full');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeStrategyDetailDrawer() {
+        var drawer = document.getElementById('strategy-detail-drawer');
+        var overlay = document.getElementById('strategy-detail-drawer-overlay');
+        var panel = document.getElementById('strategy-detail-drawer-panel');
+        if (!drawer || !overlay || !panel) return;
+        overlay.classList.remove('opacity-100');
+        panel.classList.add('translate-x-full');
+        setTimeout(function () {
+            drawer.classList.add('invisible');
+        }, 300);
+        var settingsDrawer = document.getElementById('settings-drawer');
+        if (!settingsDrawer || settingsDrawer.classList.contains('invisible')) {
+            document.body.style.overflow = 'auto';
+        }
+    }
+
     function renderStrategyTabTable(h, b) {
         h.innerHTML = `
             <th class="px-3 py-2 font-medium whitespace-nowrap strategy-sticky-col min-w-[112px] w-[112px] max-w-[140px]">策略名称</th>
@@ -5473,14 +5708,15 @@
                     </div>
                 </td>`;
         };
-        const opsCell = function (showStop) {
+        const opsCell = function (showStop, strategyStatus) {
             const stopBtn = showStop
                 ? '<button type="button" class="text-gray-900 hover:text-red-600 transition-colors" onclick="showNotification(\'策略已停止（演示）\')">停止</button>'
                 : '';
+            const statusArg = strategyStatus ? strategyStatus.replace(/'/g, '') : 'running';
             return `<td class="px-3 py-2.5 whitespace-nowrap strategy-sticky-col-right">
                     <div class="flex items-center gap-2 text-[9px] font-bold">
                         ${stopBtn}
-                        <button type="button" class="text-blue-600 hover:text-blue-800 transition-colors">详情</button>
+                        <button type="button" class="text-blue-600 hover:text-blue-800 transition-colors" onclick="openStrategyDetailDrawer('${statusArg}')">详情</button>
                     </div>
                 </td>`;
         };
@@ -5500,7 +5736,7 @@
                         <span>运行时长 0 分</span>
                     </div>
                 </td>
-                ${opsCell(true)}
+                ${opsCell(true, 'running')}
             </tr>
             <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped">
                 ${nameCell('BTCUSDT', 'short', '开空', '10x')}
@@ -5517,7 +5753,7 @@
                         <span>已停止</span>
                     </div>
                 </td>
-                ${opsCell(false)}
+                ${opsCell(false, 'stopped')}
             </tr>`;
         const statusSel = document.getElementById('strategy-status-filter');
         if (statusSel && !statusSel.value) statusSel.value = 'running';
