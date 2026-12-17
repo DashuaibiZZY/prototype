@@ -6,7 +6,6 @@
 
 | 壳内路由 | 菜单 | 本地文件 |
 |----------|------|----------|
-| `#/platform/permissions` | 权限与用户 | `权限配置后台.html#staff` |
 | `#/platform/fiat-rate` | 法币汇率配置 | `法币汇率配置.html` |
 | `#/platform/contract-trading` | 交易对配置 | `合约交易后台.html` |
 | `#/platform/risk-fund` | 风险保障基金管理 | `风险保障基金管理.html` |

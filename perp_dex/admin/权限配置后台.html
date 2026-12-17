@@ -55,8 +55,8 @@
 <main class="flex-1 flex flex-col overflow-hidden">
   <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
     <div>
-      <h1 id="page-title" class="text-xl font-bold text-slate-800">后台人员</h1>
-      <p id="page-subtitle" class="text-xs text-slate-400 mt-0.5">编辑人员配置页面读/写；敏感操作组独立维护</p>
+      <h1 id="page-title" class="text-xl font-bold text-slate-800">敏感操作组</h1>
+      <p id="page-subtitle" class="text-xs text-slate-400 mt-0.5">敏感操作组成员与权限维护（后台人员 #staff 入口已下线）</p>
     </div>
     <div class="flex items-center gap-4">
       <span class="text-sm text-slate-500">Torch Zhang</span>
@@ -66,13 +66,13 @@
 
   <div class="flex-1 overflow-y-auto p-8 space-y-4">
     <div class="flex gap-2 flex-wrap items-center">
-      <button id="tab-btn-staff" type="button" class="tab-active px-4 py-2 rounded-lg text-sm font-bold">后台人员</button>
-      <button id="tab-btn-groups" type="button" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-200 text-slate-600">敏感操作组</button>
+      <button id="tab-btn-staff" type="button" class="hidden" aria-hidden="true" tabindex="-1">后台人员</button>
+      <button id="tab-btn-groups" type="button" class="tab-active px-4 py-2 rounded-lg text-sm font-bold border border-slate-200 text-slate-600">敏感操作组</button>
       <div class="flex-1"></div>
       <button type="button" id="btn-reset" class="text-xs font-bold text-slate-500 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50">恢复默认配置</button>
     </div>
 
-    <div id="page-staff" class="space-y-4">
+    <div id="page-staff" class="hidden space-y-4" aria-hidden="true">
       <div class="flex justify-between items-center flex-wrap gap-2">
         <p class="text-sm text-slate-500">列表为模拟数据；人员仅可停用。新增后展示初始密码，首次登录须绑定 GA。</p>
         <button type="button" id="btn-add-user" class="bg-slate-900 text-white px-4 py-2.5 rounded-lg text-sm font-bold">+ 新增后台人员</button>
@@ -245,14 +245,13 @@
   }
 
   function showPermTab(tab) {
-    $('page-staff').classList.toggle('hidden', tab !== 'staff');
+    if (tab === 'staff') tab = 'groups';
+    $('page-staff').classList.add('hidden');
     $('page-groups').classList.toggle('hidden', tab !== 'groups');
-    $('tab-btn-staff').className = tab === 'staff' ? 'tab-active px-4 py-2 rounded-lg text-sm font-bold' : 'px-4 py-2 rounded-lg text-sm font-bold border border-slate-200 text-slate-600';
-    $('tab-btn-groups').className = tab === 'groups' ? 'tab-active px-4 py-2 rounded-lg text-sm font-bold' : 'px-4 py-2 rounded-lg text-sm font-bold border border-slate-200 text-slate-600';
-    $('page-title').textContent = tab === 'staff' ? '后台人员' : '敏感操作组';
-    if (tab === 'staff') renderStaffTable();
+    $('tab-btn-groups').className = 'tab-active px-4 py-2 rounded-lg text-sm font-bold border border-slate-200 text-slate-600';
+    $('page-title').textContent = '敏感操作组';
     if (tab === 'groups') renderGroupsEditor();
-    var want = '#' + tab;
+    var want = '#groups';
     if (location.hash !== want) history.replaceState(null, '', want);
   }
 
@@ -657,7 +656,7 @@
   function confirmResetStore() {
     if (!confirm('恢复默认模拟数据？')) return;
     resetPermissionStore();
-    showPermTab('staff');
+    showPermTab('groups');
     alert('已恢复');
   }
 
@@ -677,7 +676,6 @@
     if (window.AdminPagination) {
       AdminPagination.register('perm-staff', function (p) { staffListPage = p; renderStaffTable(); });
     }
-    $('tab-btn-staff').addEventListener('click', function () { showPermTab('staff'); });
     $('tab-btn-groups').addEventListener('click', function () { showPermTab('groups'); });
     $('btn-add-user').addEventListener('click', openCreateModal);
     $('btn-create-cancel').addEventListener('click', function () { closeModalEl($('modal-create')); });
@@ -689,8 +687,7 @@
     $('btn-picker-cancel').addEventListener('click', function () { closeModalEl($('modal-picker')); });
     $('btn-picker-add').addEventListener('click', confirmPickerAdd);
     $('pickerSearch').addEventListener('input', function () { renderPickerList(this.value.trim()); });
-    var tab = (location.hash || '#staff').replace('#', '');
-    showPermTab(tab === 'groups' ? 'groups' : 'staff');
+    showPermTab('groups');
     } catch (err) {
       console.error(err);
       alert('页面初始化失败：' + (err.message || err));

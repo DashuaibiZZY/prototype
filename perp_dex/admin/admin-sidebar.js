@@ -5,8 +5,9 @@
     const MODULES = [
         {
             title: '系统',
+            hidden: true, // legacy 权限与用户 / #staff 已下线，敏感组页保留但不再进侧栏
             items: [
-                { key: 'sys-admin', label: '权限与用户', href: '权限配置后台.html#staff' }
+                { key: 'sys-admin', label: '权限与用户', href: '权限配置后台.html#groups' }
             ]
         },
         {
