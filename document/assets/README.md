@@ -9,7 +9,7 @@
 ```markdown
 页面截图：[**后台 · 新人任务规则（只读）**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/积分/admin-config-newbie-tasks.png)
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/积分后台.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/积分后台.html)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-overview](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-overview)
 ```
 
 本地 `git pull main` **不会**拉取 PNG 文件。

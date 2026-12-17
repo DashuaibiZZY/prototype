@@ -5,4 +5,5 @@ window.__PERP_OPS_CONSOLE_CONFIG__ = {
   currentUser: 'Gary',
   initialPath: '/dashboard',
   documentTitle: 'Perp 运营控制台',
+  prototypeAdminBase: '../',
 };

@@ -1,5 +1,5 @@
 /**
- * ForX Admin 统一侧栏导航
+ * 历史侧栏：仅在独立打开本地 HTML 时展示；由 perp_ops_console 加载时通过 admin-unified-entry.js（chromeless）隐藏。
  */
 (function () {
     const MODULES = [

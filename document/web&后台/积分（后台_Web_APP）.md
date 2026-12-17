@@ -128,7 +128,7 @@
 
 - **使用人员**：平台运营（积分管理员提交申请）；市场 / 风控 / 老板审批人（按 **敏感操作组** 派单）
 
-- **原型链接**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/积分后台.html](https://dashuaibizzy.github.io/prototype/perp_dex/admin/积分后台.html)
+- **原型链接**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-overview](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-overview)
 
 ---
 
@@ -169,7 +169,7 @@
 
 ### 3\.1 每周积分总池设置
 
-**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E7%A7%AF%E5%88%86%E5%90%8E%E5%8F%B0.html#config)
+**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#config](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-pool)
 
 本页用于配置 **ForX 积分计划总开关**、每周自动瓜分的积分总池、六维度子池占比及有效持仓最小时长。**总池与子池配置合并为一次提交**，须经确认弹窗核对变更对比后进入审批（**积分管理员提交 → 风控审核 → 老板审批**）。系统每周一 **00:00（UTC\+8）** 根据上周数据自动结算发放。
 
@@ -289,7 +289,7 @@
 
 ### 3\.2 积分加成配置
 
-**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#bonus](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E7%A7%AF%E5%88%86%E5%90%8E%E5%8F%B0.html#bonus)
+**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#bonus](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-bonus)
 
 页面截图：[**后台 · 积分加成配置（含活动选择器）**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/%E7%A7%AF%E5%88%86/admin-bonus-config.png)
 
@@ -371,7 +371,7 @@
 
 ### 3\.7 积分发放总览
 
-**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/积分后台.html#overview](https://dashuaibizzy.github.io/prototype/perp_dex/admin/积分后台.html#overview)
+**原型**：[https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-overview](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-overview)
 
 单页包含 **上方紧凑数据总览** 与 **下方每周发放记录列表**；点击「查看详情」进入发放明细子页（Hash：`#weekly-detail=<批次ID>`）。本页**不提供导出**；用户明细仅在发放详情页支持下载 CSV。
 
@@ -458,7 +458,7 @@ Hash：`#weekly-detail=WK2026-W29` 等。
 
 ### 3\.3 用户积分查询
 
-**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#users](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E7%A7%AF%E5%88%86%E5%90%8E%E5%8F%B0.html#users)
+**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#users](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-users)
 
 页面截图：[**后台 · 用户积分列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/%E7%A7%AF%E5%88%86/admin-users-list.png)
 
@@ -535,7 +535,7 @@ Hash：`#weekly-detail=WK2026-W29` 等。
 
 ### 3\.4 手动发放积分
 
-**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#manual](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E7%A7%AF%E5%88%86%E5%90%8E%E5%8F%B0.html#manual)
+**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#manual](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-manual)
 
 页面截图：[**后台 · 手动发放积分（含活动选择器）**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/%E7%A7%AF%E5%88%86/admin-manual-grant.png)
 
@@ -599,7 +599,7 @@ Hash：`#weekly-detail=WK2026-W29` 等。
 
 ### 3\.5 积分审核
 
-**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#approval](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E7%A7%AF%E5%88%86%E5%90%8E%E5%8F%B0.html#approval)
+**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#approval](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-approvals)
 **侧栏入口**：积分 → 积分审核
 
 页面截图：[**后台 · 积分审核列表**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/%E7%A7%AF%E5%88%86/admin-approval-list.png)
@@ -755,7 +755,7 @@ Hash：`#weekly-detail=WK2026-W29` 等。
 
 ### 3\.6 操作记录
 
-**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#logs](https://dashuaibizzy.github.io/prototype/perp_dex/admin/%E7%A7%AF%E5%88%86%E5%90%8E%E5%8F%B0.html#logs)
+**原型**：[https://dashuaibizzy\.github\.io/prototype/perp\_dex/admin/积分后台\.html\#logs](https://dashuaibizzy.github.io/prototype/perp_dex/admin/perp-ops-console/perp_ops_console.html#/platform/points-logs)
 
 页面截图：[**后台 · 操作记录**](https://raw.githubusercontent.com/DashuaibiZZY/prototype/doc-assets/document/assets/%E7%A7%AF%E5%88%86/admin-operation-logs.png)
 
