@@ -165,6 +165,9 @@
         #tpsl-order-container .tpsl-mode-option { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: #111827; background: none; border: none; cursor: pointer; }
         #tpsl-order-container .tpsl-mode-option:active { background: #f9fafb; }
         #tpsl-order-container .tpsl-mode-option + .tpsl-mode-option { border-top: 1px solid #f3f4f6; }
+        .strategy-card { border: 1px solid #f3f4f6; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+        .strategy-runtime { font-size: 10px; font-weight: 700; color: #16a34a; }
+        .strategy-runtime::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; margin-right: 6px; vertical-align: middle; }
     </style>
 </head>
 <body>
@@ -470,14 +473,67 @@
             <!-- 3. 倉位管理區域 -->
             <div class="mt-4 border-t-4 border-gray-50">
                 <div class="flex justify-between items-center px-4 py-3">
-                    <div class="flex space-x-6">
-                        <button id="tab-positions" onclick="switchPositionTab('positions')" class="tab-active text-[13px] pb-1">當前持倉(2)</button>
-                        <button id="tab-orders" onclick="switchPositionTab('orders')" class="text-gray-400 font-bold text-[13px] pb-1">當前委託(5)</button>
+                    <div class="flex space-x-5 overflow-x-auto no-scrollbar min-w-0">
+                        <button id="tab-positions" onclick="switchPositionTab('positions')" class="tab-active text-[13px] pb-1 shrink-0 whitespace-nowrap">当前持仓(2)</button>
+                        <button id="tab-orders" onclick="switchPositionTab('orders')" class="text-gray-400 font-bold text-[13px] pb-1 shrink-0 whitespace-nowrap">当前委托(5)</button>
+                        <button id="tab-strategy" onclick="switchPositionTab('strategy')" class="text-gray-400 font-bold text-[13px] pb-1 shrink-0 whitespace-nowrap">策略(1)</button>
                     </div>
                     <a href="交易流水頁面.html"><svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg></a>
                 </div>
 
-                <!-- 當前持倉 -->
+                <!-- 策略 -->
+                <div id="strategy-panel" class="hidden">
+                    <div class="px-4 py-2 flex justify-between items-center border-b border-gray-50">
+                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" class="w-3 h-3 accent-black"> 隐藏其他合约</span>
+                    </div>
+                    <div class="px-4 pb-20">
+                        <div id="strategy-cards" class="space-y-4 pt-2">
+                            <article id="strategy-card-twap-1" class="strategy-card space-y-3">
+                                <div class="space-y-2">
+                                    <h4 class="text-[13px] font-black text-gray-900 leading-snug">BTCUSDC 时间加权策略</h4>
+                                    <div class="flex items-center flex-wrap gap-1.5">
+                                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">全仓</span>
+                                        <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
+                                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">20X</span>
+                                    </div>
+                                    <p class="strategy-runtime">已运行 0日0时5分</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-x-4 gap-y-3 py-2 border-t border-gray-50 text-[11px]">
+                                    <div class="space-y-0.5">
+                                        <p class="text-gray-400 text-[9px] font-bold">优于盘口价差(USDC)</p>
+                                        <p class="font-black font-mono text-[11px]">0.1</p>
+                                    </div>
+                                    <div class="space-y-0.5 text-right">
+                                        <p class="text-gray-400 text-[9px] font-bold">吃单限制价(USDC)</p>
+                                        <p class="font-black font-mono text-[11px]">80.20</p>
+                                    </div>
+                                    <div class="space-y-0.5">
+                                        <p class="text-gray-400 text-[9px] font-bold">时间间隔(秒)</p>
+                                        <p class="font-black font-mono text-[11px]">30</p>
+                                    </div>
+                                    <div class="space-y-0.5 text-right">
+                                        <p class="text-gray-400 text-[9px] font-bold">单笔委托量(BTC)</p>
+                                        <p class="font-black font-mono text-[11px]">0.10</p>
+                                    </div>
+                                    <div class="col-span-2 space-y-0.5 pt-1 border-t border-gray-50">
+                                        <p class="text-gray-400 text-[9px] font-bold">已成交/委托总量</p>
+                                        <p class="font-black font-mono text-[11px]">0.00 / 2.00 BTC</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 pt-1">
+                                    <button type="button" onclick="stopRunningStrategy()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold text-gray-900">停止</button>
+                                    <button type="button" onclick="openModifyStrategySheet()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">修改</button>
+                                    <button type="button" onclick="openStrategyDetailSheet()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">详情</button>
+                                </div>
+                            </article>
+                        </div>
+                        <div id="strategy-empty" class="hidden py-16 text-center">
+                            <p class="text-[11px] font-bold text-gray-300">暂无运行中的策略</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 当前持仓 -->
                 <div id="positions-panel">
                     <div class="flex justify-between items-center px-4 mb-4">
                         <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" class="w-3 h-3 accent-black"> 隱藏其他合約</span>
@@ -1666,6 +1722,39 @@
             <div class="absolute inset-0 bg-black/40" onclick="closeSheet('picker-sheet')"></div>
             <div class="relative w-full bg-white rounded-t-2xl shadow-2xl app-sheet max-h-[78%] overflow-y-auto no-scrollbar">
                 <div id="picker-sheet-body"></div>
+            </div>
+        </div>
+
+        <!-- ===== 底部弹层：策略详情 ===== -->
+        <div id="strategy-detail-sheet" class="hidden absolute inset-0 z-[56] flex items-end rounded-[38px] overflow-hidden">
+            <div class="absolute inset-0 bg-black/40" onclick="closeSheet('strategy-detail-sheet')"></div>
+            <div class="relative w-full bg-white rounded-t-2xl shadow-2xl app-sheet max-h-[85%] overflow-y-auto">
+                <div class="py-4 px-5 border-b border-gray-50 flex justify-between items-center sticky top-0 bg-white z-10">
+                    <h3 class="text-[13px] font-black text-gray-900">BTCUSDC 时间加权策略</h3>
+                    <button type="button" onclick="closeSheet('strategy-detail-sheet')" class="text-gray-400 text-lg leading-none">✕</button>
+                </div>
+                <div class="p-5 space-y-4 pb-8 text-[11px]">
+                    <div class="flex items-center flex-wrap gap-1.5">
+                        <span class="strategy-runtime">已运行 0日0时5分</span>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-1.5">
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">全仓</span>
+                        <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">20X</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-3 pt-2 border-t border-gray-50">
+                        <div><p class="text-gray-400 text-[9px] font-bold mb-0.5">委托时间</p><p class="font-bold font-mono">2026/12/16 13:21:03</p></div>
+                        <div class="text-right"><p class="text-gray-400 text-[9px] font-bold mb-0.5">状态</p><p class="font-bold text-amber-600">部分生效</p></div>
+                        <div><p class="text-gray-400 text-[9px] font-bold mb-0.5">优于盘口价差(USDC)</p><p class="font-bold font-mono">0.1</p></div>
+                        <div class="text-right"><p class="text-gray-400 text-[9px] font-bold mb-0.5">吃单限制价(USDC)</p><p class="font-bold font-mono">80.20</p></div>
+                        <div><p class="text-gray-400 text-[9px] font-bold mb-0.5">时间间隔(秒)</p><p class="font-bold font-mono">30</p></div>
+                        <div class="text-right"><p class="text-gray-400 text-[9px] font-bold mb-0.5">单笔委托量(BTC)</p><p class="font-bold font-mono">0.10</p></div>
+                        <div class="col-span-2"><p class="text-gray-400 text-[9px] font-bold mb-0.5">已成交/委托总量</p><p class="font-bold font-mono">0.00 / 2.00 BTC</p></div>
+                        <div><p class="text-gray-400 text-[9px] font-bold mb-0.5">平均成交价格</p><p class="font-bold font-mono">—</p></div>
+                        <div class="text-right"><p class="text-gray-400 text-[9px] font-bold mb-0.5">策略 ID</p><p class="font-bold font-mono text-[10px]">4190816474275172352</p></div>
+                    </div>
+                    <button type="button" onclick="closeSheet('strategy-detail-sheet')" class="w-full bg-black text-white py-3 rounded-xl text-[13px] font-black mt-2">知道了</button>
+                </div>
             </div>
         </div>
 
@@ -2891,25 +2980,48 @@
         closeSheet('precision-sheet');
     }
 
+    const positionTabInactiveClass = 'text-gray-400 font-bold text-[13px] pb-1 shrink-0 whitespace-nowrap';
+    const positionTabActiveClass = 'tab-active text-[13px] pb-1 shrink-0 whitespace-nowrap';
+
     function switchPositionTab(tab) {
         currentPositionTab = tab;
         const tabPos = document.getElementById('tab-positions');
         const tabOrd = document.getElementById('tab-orders');
+        const tabStrat = document.getElementById('tab-strategy');
         const posPanel = document.getElementById('positions-panel');
         const ordPanel = document.getElementById('orders-panel');
+        const stratPanel = document.getElementById('strategy-panel');
 
-        if (tab === 'positions') {
-            tabPos.className = 'tab-active text-[13px] pb-1';
-            tabOrd.className = 'text-gray-400 font-bold text-[13px] pb-1';
-            posPanel.classList.remove('hidden');
-            ordPanel.classList.add('hidden');
-        } else {
-            tabOrd.className = 'tab-active text-[13px] pb-1';
-            tabPos.className = 'text-gray-400 font-bold text-[13px] pb-1';
-            ordPanel.classList.remove('hidden');
-            posPanel.classList.add('hidden');
+        [tabPos, tabOrd, tabStrat].forEach(function (el) {
+            if (el) el.className = positionTabInactiveClass;
+        });
+        [posPanel, ordPanel, stratPanel].forEach(function (panel) {
+            panel?.classList.add('hidden');
+        });
+
+        if (tab === 'orders') {
+            if (tabOrd) tabOrd.className = positionTabActiveClass;
+            ordPanel?.classList.remove('hidden');
             renderOrderList();
+        } else if (tab === 'strategy') {
+            if (tabStrat) tabStrat.className = positionTabActiveClass;
+            stratPanel?.classList.remove('hidden');
+        } else {
+            if (tabPos) tabPos.className = positionTabActiveClass;
+            posPanel?.classList.remove('hidden');
         }
+    }
+
+    function stopRunningStrategy() {
+        showProtoToast('策略已停止（演示）');
+    }
+
+    function openModifyStrategySheet() {
+        showProtoToast('修改策略参数（演示）');
+    }
+
+    function openStrategyDetailSheet() {
+        openSheet('strategy-detail-sheet');
     }
 
     function switchOrderSecondary(sub) {
@@ -2933,13 +3045,16 @@
     function updatePositionTabLabels() {
         const posCount = isGuestMode ? 0 : 2;
         const ordCount = isGuestMode ? 0 : 5;
+        const stratCount = isGuestMode ? 0 : 1;
         const tabPos = document.getElementById('tab-positions');
         const tabOrd = document.getElementById('tab-orders');
+        const tabStrat = document.getElementById('tab-strategy');
         const sBasic = document.getElementById('s-basic');
         const sTpsl = document.getElementById('s-tpsl');
         const sAdv = document.getElementById('s-adv');
-        if (tabPos) tabPos.textContent = `當前持倉(${posCount})`;
-        if (tabOrd) tabOrd.textContent = `當前委託(${ordCount})`;
+        if (tabPos) tabPos.textContent = `当前持仓(${posCount})`;
+        if (tabOrd) tabOrd.textContent = `当前委托(${ordCount})`;
+        if (tabStrat) tabStrat.textContent = `策略(${stratCount})`;
         if (sBasic) sBasic.textContent = `限價｜市價 (${isGuestMode ? 0 : 2})`;
         if (sTpsl) sTpsl.textContent = `止盈止損單 (${isGuestMode ? 0 : 2})`;
         if (sAdv) sAdv.textContent = `高级限价 (${isGuestMode ? 0 : 1})`;
@@ -3336,6 +3451,9 @@
         const positionsCards = document.getElementById('positions-cards');
         const positionsEmpty = document.getElementById('positions-empty');
         const positionsToolbar = document.querySelector('#positions-panel > .flex.justify-between');
+        const strategyCards = document.getElementById('strategy-cards');
+        const strategyEmpty = document.getElementById('strategy-empty');
+        const strategyToolbar = document.querySelector('#strategy-panel > .flex.justify-between');
         const s = loggedInSnapshot;
 
         if (btn) btn.textContent = isGuestMode ? '返回已登录' : '未登录状态';
@@ -3344,6 +3462,9 @@
         positionsToolbar?.classList.toggle('hidden', isGuestMode);
         positionsCards?.classList.toggle('hidden', isGuestMode);
         positionsEmpty?.classList.toggle('hidden', !isGuestMode);
+        strategyToolbar?.classList.toggle('hidden', isGuestMode);
+        strategyCards?.classList.toggle('hidden', isGuestMode);
+        strategyEmpty?.classList.toggle('hidden', !isGuestMode);
         document.getElementById('order-secondary-tabs')?.classList.toggle('hidden', isGuestMode);
         document.getElementById('order-filter-bar')?.classList.toggle('hidden', isGuestMode);
         updatePositionTabLabels();
@@ -3354,6 +3475,7 @@
             setGuestText('stat-close-short-qty', '--');
             updateOpenStatsDisplay();
             if (currentPositionTab === 'orders') renderOrderList();
+            if (currentPositionTab === 'strategy' && strategyEmpty) strategyEmpty.classList.remove('hidden');
         } else {
             setGuestText('available-balance', s.balance);
             setGuestText('stat-close-long-qty', s.closeLongQty);
@@ -3364,6 +3486,7 @@
             setGuestText('liq-sheet-cross-price', s.posLiq);
             setGuestText('liq-sheet-iso-price', s.posLiq);
             if (currentPositionTab === 'orders') renderOrderList();
+            if (strategyEmpty) strategyEmpty.classList.add('hidden');
         }
         updateTradeButtonsVisibility();
     }
