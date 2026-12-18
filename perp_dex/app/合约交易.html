@@ -60,8 +60,12 @@
         .twap-confirm-pill--muted { background: #f3f4f6; color: #6b7280; }
         .twap-confirm-pill--long { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
         .twap-confirm-pill--short { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-        .twap-confirm-btn-submit { background: #ddd6fe; color: #5b21b6; }
-        .twap-confirm-btn-submit:active { background: #c4b5fd; }
+        .twap-confirm-pill--lev { background: #f3f4f6; color: #374151; }
+        .twap-confirm-btn-submit { border: none; }
+        .twap-confirm-btn-submit--long { background: #22c55e; color: #fff; }
+        .twap-confirm-btn-submit--long:active { background: #16a34a; }
+        .twap-confirm-btn-submit--short { background: #ef4444; color: #fff; }
+        .twap-confirm-btn-submit--short:active { background: #dc2626; }
 
         .pair-row:active { background: #f9fafb; }
         .pair-tab { color: #9ca3af; font-weight: 700; font-size: 12px; padding-bottom: 10px; position: relative; cursor: pointer; white-space: nowrap; flex-shrink: 0; background: none; border: none; }
@@ -177,7 +181,7 @@
         <header class="pt-12 pb-2 px-4 flex justify-between items-center border-b border-gray-50 shrink-0">
             <div class="flex items-center space-x-2">
                 <div id="pair-trigger" onclick="openSheet('pair-sheet')" class="flex items-center space-x-1 cursor-pointer active:opacity-70">
-                    <span id="header-pair-name" class="font-black text-lg">BTCUSDT</span>
+                    <span id="header-pair-name" class="font-black text-lg">BTCUSDC</span>
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
                 </div>
                 <div id="header-change-badge" class="bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-sm font-bold">+2.45%</div>
@@ -205,7 +209,7 @@
                     <!-- 正常盤口內容 -->
                     <div id="ob-normal-content" class="flex flex-col flex-1">
                     <div class="flex justify-between text-[10px] text-gray-400 mb-2 font-bold uppercase">
-                        <span>價格(USDT)</span>
+                        <span>價格(USDC)</span>
                         <span id="ob-qty-unit-label">數量(BTC)</span>
                     </div>
                     <div id="ob-sell-list" class="flex flex-col space-y-1 text-[11px] font-bold flex-1 min-h-0 overflow-hidden"></div>
@@ -240,7 +244,7 @@
                         <div class="flex items-center space-x-1 mb-1">
                             <span class="px-1 py-0.5 bg-orange-50 text-orange-600 text-[7px] font-black rounded-sm uppercase">新幣上線</span>
                         </div>
-                        <p class="text-[9px] font-black text-gray-900 mb-0.5 leading-tight">PEPE / USDT</p>
+                        <p class="text-[9px] font-black text-gray-900 mb-0.5 leading-tight">PEPE / USDC</p>
                         <p class="text-[7px] text-gray-400 mb-2 leading-snug px-1">即將開啟交易</p>
                         <p class="text-[8px] font-bold text-gray-500 mb-1.5">距離交易開啟</p>
                         <div class="countdown-compact flex items-center justify-center gap-0.5 w-full max-w-[130px]">
@@ -316,12 +320,12 @@
                                 <input id="twap-taker-better-input" type="text" class="bg-transparent text-[11px] font-bold w-full outline-none text-right" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
                                 <span id="twap-taker-better-recommend-hint" class="terminal-field-recommend hidden" aria-hidden="true"></span>
                             </div>
-                            <span id="twap-taker-better-suffix" class="text-[9px] text-gray-400 shrink-0">USDT</span>
+                            <span id="twap-taker-better-suffix" class="text-[9px] text-gray-400 shrink-0">USDC</span>
                         </div>
                         <div class="input-box field-row flex items-center min-w-0 gap-1">
                             <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[42%]" onclick="openTwapFieldHint('taker-limit')">吃单限制价</button>
                             <input id="twap-taker-limit-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
-                            <span id="twap-taker-limit-suffix" class="text-[9px] text-gray-400 shrink-0">USDT</span>
+                            <span id="twap-taker-limit-suffix" class="text-[9px] text-gray-400 shrink-0">USDC</span>
                         </div>
                         <div class="twap-section-title pt-1">订单的时间间隔</div>
                         <div class="input-box field-row flex items-center min-w-0 gap-1">
@@ -391,7 +395,7 @@
                     <div class="flex justify-between text-[10px]">
                         <span class="text-gray-400">可用</span>
                         <div class="flex items-center space-x-1">
-                            <span id="available-balance" class="font-bold text-gray-900">12,450.00 USDT</span>
+                            <span id="available-balance" class="font-bold text-gray-900">12,450.00 USDC</span>
                             <div id="deposit-plus-btn" onclick="openDepositSheet()" class="bg-gray-100 w-3 h-3 flex items-center justify-center rounded-full text-[8px] cursor-pointer">+</div>
                         </div>
                     </div>
@@ -432,13 +436,13 @@
                     <!-- 開倉區 -->
                     <div id="open-order-section" class="space-y-2">
                         <div class="space-y-0.5">
-                            <div class="flex justify-between text-[10px] text-gray-400"><span>最大可開</span><span id="stat-max-open-long" class="font-bold text-gray-900">50,000 USDT</span></div>
+                            <div class="flex justify-between text-[10px] text-gray-400"><span>最大可開</span><span id="stat-max-open-long" class="font-bold text-gray-900">50,000 USDC</span></div>
                             <div id="terminal-est-liq-long-row" class="flex justify-between text-[10px] text-gray-400"><span>強平價格</span><span id="stat-liq-long" class="font-bold text-gray-900">65,241.2</span></div>
                         </div>
                         <button id="btn-open-long" onclick="openOrderConfirm('long')" class="w-full bg-green-500 text-white py-2 rounded text-xs font-black">买入开多</button>
 
                         <div class="space-y-0.5 pt-1">
-                            <div class="flex justify-between text-[10px] text-gray-400"><span>最大可開</span><span id="stat-max-open-short" class="font-bold text-gray-900">50,000 USDT</span></div>
+                            <div class="flex justify-between text-[10px] text-gray-400"><span>最大可開</span><span id="stat-max-open-short" class="font-bold text-gray-900">50,000 USDC</span></div>
                             <div id="terminal-est-liq-short-row" class="flex justify-between text-[10px] text-gray-400"><span>強平價格</span><span id="stat-liq-short" class="font-bold text-gray-900">78,120.5</span></div>
                         </div>
                         <button id="btn-open-short" onclick="openOrderConfirm('short')" class="w-full bg-red-500 text-white py-2 rounded text-xs font-black">卖出开空</button>
@@ -484,7 +488,7 @@
                             <div id="positions-card-cross" class="border border-gray-100 rounded-lg p-4 space-y-4 shadow-sm">
                                 <div class="flex justify-between items-start">
                                     <div class="flex items-center flex-wrap gap-1.5">
-                                        <span class="font-black text-[13px]">BTCUSDT</span>
+                                        <span class="font-black text-[13px]">BTCUSDC</span>
                                         <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">全仓</span>
                                         <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
                                         <button type="button" onclick="openPosLeverageSheet('cross')" class="inline-flex items-center gap-0.5 bg-gray-100 text-gray-600 text-[10px] pl-1 pr-0.5 py-0.5 font-bold rounded-sm active:opacity-60" aria-label="调整杠杆">
@@ -498,7 +502,7 @@
                                 </div>
                                 <div class="flex justify-between items-end">
                                     <div class="space-y-1">
-                                        <p class="text-[10px] text-gray-400 font-bold uppercase dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openRealizedPnlSheet(REALIZED_PNL_BREAKDOWN.pos)">未實現盈虧(USDT)</p>
+                                        <p class="text-[10px] text-gray-400 font-bold uppercase dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openRealizedPnlSheet(REALIZED_PNL_BREAKDOWN.pos)">未實現盈虧(USDC)</p>
                                         <p id="pos-pnl" class="text-lg font-black text-green-500">+125.42</p>
                                     </div>
                                     <div class="text-right space-y-1">
@@ -513,7 +517,7 @@
                                             <p id="pos-qty" class="text-[11px] font-black">5.80 BNB</p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p class="text-gray-400 text-[10px] font-bold">保證金(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold">保證金(USDC)</p>
                                             <p id="pos-margin" class="text-[11px] font-black">1,240.00</p>
                                         </div>
                                         <div class="space-y-1 text-right">
@@ -523,15 +527,15 @@
                                     </div>
                                     <div class="grid grid-cols-3 gap-2">
                                         <div class="space-y-1">
-                                            <p class="text-gray-400 text-[10px] font-bold">开仓价格(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold">开仓价格(USDC)</p>
                                             <p id="pos-open-price" class="text-[11px] font-black font-mono">579.61</p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p class="text-gray-400 text-[10px] font-bold">标记价格(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold">标记价格(USDC)</p>
                                             <p id="pos-mark-price" class="text-[11px] font-black font-mono">579.773</p>
                                         </div>
                                         <div class="space-y-1 text-right">
-                                            <p class="text-gray-400 text-[10px] font-bold dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openSheet('liq-price-detail-sheet')">强平价格(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openSheet('liq-price-detail-sheet')">强平价格(USDC)</p>
                                             <p id="pos-liq" class="text-[11px] font-black font-mono text-gray-900">65,241.2</p>
                                         </div>
                                     </div>
@@ -540,13 +544,13 @@
                                 <div class="flex space-x-2 pt-2">
                                     <button onclick="openPositionTPSLSheet('全仓')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">止盈止損</button>
                                     <button onclick="openClosePositionSheet()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">平倉</button>
-                                    <button onclick="openMarketCloseConfirm('BTCUSDT', '多', '10x')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">市价全平</button>
+                                    <button onclick="openMarketCloseConfirm('BTCUSDC', '多', '10x')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">市价全平</button>
                                 </div>
                             </div>
                             <div id="positions-card-iso" class="border border-gray-100 rounded-lg p-4 space-y-4 shadow-sm">
                                 <div class="flex justify-between items-start">
                                     <div class="flex items-center flex-wrap gap-1.5">
-                                        <span class="font-black text-[13px]">BNBUSDT</span>
+                                        <span class="font-black text-[13px]">BNBUSDC</span>
                                         <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">逐仓</span>
                                         <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
                                         <button type="button" onclick="openPosLeverageSheet('iso')" class="inline-flex items-center gap-0.5 bg-gray-100 text-gray-600 text-[10px] pl-1 pr-0.5 py-0.5 font-bold rounded-sm active:opacity-60" aria-label="调整杠杆">
@@ -560,7 +564,7 @@
                                 </div>
                                 <div class="flex justify-between items-end">
                                     <div class="space-y-1">
-                                        <p class="text-[10px] text-gray-400 font-bold uppercase dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openRealizedPnlSheet(REALIZED_PNL_BREAKDOWN.pos)">未實現盈虧(USDT)</p>
+                                        <p class="text-[10px] text-gray-400 font-bold uppercase dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openRealizedPnlSheet(REALIZED_PNL_BREAKDOWN.pos)">未實現盈虧(USDC)</p>
                                         <p id="pos-pnl-iso" class="text-lg font-black text-green-500">+125.42</p>
                                     </div>
                                     <div class="text-right space-y-1">
@@ -575,7 +579,7 @@
                                             <p id="pos-qty-iso" class="text-[11px] font-black">5.80 BNB</p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p class="text-gray-400 text-[10px] font-bold">保證金(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold">保證金(USDC)</p>
                                             <div class="flex items-center gap-1">
                                                 <p id="pos-margin-iso" class="text-[11px] font-black">1,240.00</p>
                                                 <button type="button" onclick="openPosMarginAdjustSheet()" class="inline-flex items-center justify-center w-4 h-4 bg-blue-50 text-blue-500 rounded-sm active:opacity-60 shrink-0" aria-label="调整保证金">
@@ -590,15 +594,15 @@
                                     </div>
                                     <div class="grid grid-cols-3 gap-2">
                                         <div class="space-y-1">
-                                            <p class="text-gray-400 text-[10px] font-bold">开仓价格(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold">开仓价格(USDC)</p>
                                             <p id="pos-open-price-iso" class="text-[11px] font-black font-mono">579.61</p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p class="text-gray-400 text-[10px] font-bold">标记价格(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold">标记价格(USDC)</p>
                                             <p id="pos-mark-price-iso" class="text-[11px] font-black font-mono">579.773</p>
                                         </div>
                                         <div class="space-y-1 text-right">
-                                            <p class="text-gray-400 text-[10px] font-bold dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openSheet('liq-price-isolated-sheet')">强平价格(USDT)</p>
+                                            <p class="text-gray-400 text-[10px] font-bold dashed-underline inline-block cursor-pointer active:opacity-70" onclick="openSheet('liq-price-isolated-sheet')">强平价格(USDC)</p>
                                             <p id="pos-liq-iso" class="text-[11px] font-black font-mono text-gray-900">65,241.2</p>
                                         </div>
                                     </div>
@@ -607,7 +611,7 @@
                                 <div class="flex space-x-2 pt-2">
                                     <button onclick="openPositionTPSLSheet('逐仓')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">止盈止損</button>
                                     <button onclick="openClosePositionSheet()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">平倉</button>
-                                    <button onclick="openMarketCloseConfirm('BNBUSDT', '多', '20x')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">市价全平</button>
+                                    <button onclick="openMarketCloseConfirm('BNBUSDC', '多', '20x')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">市价全平</button>
                                 </div>
                             </div>
                         </div>
@@ -699,16 +703,10 @@
                     </div>
                 </div>
                 <div class="order-type-section-label">大单拆分</div>
-                <div class="order-type-subsection-label">策略</div>
                 <div class="order-type-options">
-                    <div class="sheet-option-rich flex gap-3 items-start" onclick="selectOrderMode('time-weighted')">
-                        <div class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0 text-gray-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[13px] font-bold text-gray-900">时间加权策略</div>
-                            <div class="text-[10px] text-gray-400 mt-1 leading-snug">将大单拆为多个子单，按时间间隔分批吃单成交</div>
-                        </div>
+                    <div class="sheet-option-rich" onclick="selectOrderMode('time-weighted')">
+                        <div class="text-[13px] font-bold text-gray-900">时间加权策略</div>
+                        <div class="text-[10px] text-gray-400 mt-1 leading-snug">将大单拆为多个子单，按时间间隔分批吃单成交</div>
                     </div>
                 </div>
                 <div class="p-4 sticky bottom-0 bg-white border-t border-gray-50"><button onclick="closeSheet('order-type-sheet')" class="w-full py-3 text-[13px] font-bold text-gray-400 bg-gray-50 rounded-xl">取消</button></div>
@@ -736,7 +734,7 @@
                             <button onclick="adjustLeverage('long', 1)" class="w-10 h-10 text-xl text-gray-400">+</button>
                         </div>
                         <input type="range" id="long-lev-slider" class="accent-green w-full mb-2" min="1" max="150" value="20" oninput="syncLeverageSlider('long', this.value)">
-                        <p class="text-[9px] text-gray-400 bg-green-50 p-2 rounded border border-green-100">調整後最大可開 <b class="text-green-600">50,000 USDT</b></p>
+                        <p class="text-[9px] text-gray-400 bg-green-50 p-2 rounded border border-green-100">調整後最大可開 <b class="text-green-600">50,000 USDC</b></p>
                     </div>
                     <div class="border-t border-gray-100"></div>
                     <!-- 做空 -->
@@ -751,7 +749,7 @@
                             <button onclick="adjustLeverage('short', 1)" class="w-10 h-10 text-xl text-gray-400">+</button>
                         </div>
                         <input type="range" id="short-lev-slider" class="accent-red w-full mb-2" min="1" max="150" value="10" oninput="syncLeverageSlider('short', this.value)">
-                        <p class="text-[9px] text-gray-400 bg-red-50 p-2 rounded border border-red-100">調整後最大可開 <b class="text-red-600">50,000 USDT</b></p>
+                        <p class="text-[9px] text-gray-400 bg-red-50 p-2 rounded border border-red-100">調整後最大可開 <b class="text-red-600">50,000 USDC</b></p>
                     </div>
                     <button onclick="confirmLeverage()" class="w-full bg-black text-white py-3 rounded-xl text-[13px] font-black">確認</button>
                 </div>
@@ -794,7 +792,7 @@
                         <div>
                             <div class="font-bold text-gray-800 text-[11px] mb-1">資金劃轉</div>
                             <div class="text-[9px] text-gray-500">在交易賬戶和資金賬戶之間劃轉資金</div>
-                            <div class="text-[9px] text-gray-400 mt-1">資金賬戶餘額：<span class="font-bold text-gray-700">0 USDT</span></div>
+                            <div class="text-[9px] text-gray-400 mt-1">資金賬戶餘額：<span class="font-bold text-gray-700">0 USDC</span></div>
                         </div>
                         <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
                     </div>
@@ -850,7 +848,7 @@
                     <button onclick="closeSheet('pos-margin-adjust-sheet')" class="text-gray-400 text-lg leading-none">✕</button>
                 </div>
                 <div class="p-5 space-y-5 pb-8">
-                    <p id="pos-margin-pair" class="text-[13px] font-black text-gray-900">BNBUSDT</p>
+                    <p id="pos-margin-pair" class="text-[13px] font-black text-gray-900">BNBUSDC</p>
                     <div class="flex gap-2">
                         <button type="button" id="pos-margin-tab-add" onclick="switchPosMarginTab('add')" class="mode-card active flex-1 text-[11px]">增加保证金</button>
                         <button type="button" id="pos-margin-tab-reduce" onclick="switchPosMarginTab('reduce')" class="mode-card flex-1 text-[11px]">减少保证金</button>
@@ -882,39 +880,42 @@
             </div>
         </div>
 
-        <!-- ===== 居中弹窗：时间加权策略下单确认 ===== -->
-        <div id="twap-order-confirm-modal" class="hidden absolute inset-0 z-[65] flex items-center justify-center rounded-[38px] overflow-hidden px-6">
+        <!-- ===== 底部弹层：时间加权策略下单确认 ===== -->
+        <div id="twap-order-confirm-sheet" class="hidden absolute inset-0 z-[65] flex items-end rounded-[38px] overflow-hidden">
             <div class="absolute inset-0 bg-black/40" onclick="closeTwapOrderConfirm()"></div>
-            <div class="relative w-full bg-white rounded-2xl shadow-2xl app-modal overflow-hidden max-h-[90%] overflow-y-auto">
-                <div class="px-5 py-4 border-b border-gray-50 flex justify-between items-center bg-gray-50">
-                    <h3 class="text-[13px] font-black text-gray-900">下单确认</h3>
-                    <button type="button" onclick="closeTwapOrderConfirm()" class="text-gray-400 text-lg leading-none">✕</button>
+            <div class="relative w-full bg-white rounded-t-2xl shadow-2xl app-sheet max-h-[88%] overflow-y-auto">
+                <div class="py-4 px-5 border-b border-gray-50 sticky top-0 bg-white z-10">
+                    <h3 class="text-[13px] font-black text-gray-900 text-center">下单确认</h3>
                 </div>
-                <div class="px-5 pt-4 pb-2 space-y-2">
-                    <p id="twap-confirm-pair" class="text-[12px] font-black text-gray-900">BTCUSDT</p>
+                <div class="px-5 pt-4 pb-2 space-y-2.5">
+                    <p id="twap-confirm-pair" class="text-[14px] font-black text-gray-900">OKBUSDC</p>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="twap-confirm-pill twap-confirm-pill--muted">时间加权策略</span>
-                        <span id="twap-confirm-margin" class="twap-confirm-pill twap-confirm-pill--muted">全倉</span>
+                        <span id="twap-confirm-margin" class="twap-confirm-pill twap-confirm-pill--muted">全仓</span>
                         <span id="twap-confirm-side" class="twap-confirm-pill twap-confirm-pill--long">开多</span>
+                        <span id="twap-confirm-leverage" class="twap-confirm-pill twap-confirm-pill--lev">20x</span>
                     </div>
                 </div>
-                <div class="px-5 pb-5">
-                    <div class="p-3.5 grid grid-cols-2 gap-x-3 gap-y-3 bg-gray-50 border border-gray-100 rounded-xl">
+                <div class="px-5 pb-6 pt-1 space-y-4">
+                    <div class="p-3.5 grid grid-cols-2 gap-x-3 gap-y-3.5 bg-gray-50 border border-gray-100 rounded-xl">
                         <span class="text-[10px] font-bold text-gray-400">吃单价优于盘口</span>
                         <span id="twap-confirm-taker-better" class="text-[10px] font-black text-gray-900 text-right font-mono">—</span>
                         <span class="text-[10px] font-bold text-gray-400">吃单限制价</span>
                         <span id="twap-confirm-taker-limit" class="text-[10px] font-black text-gray-900 text-right font-mono">—</span>
-                        <span class="text-[10px] font-bold text-gray-400">下单间隔</span>
+                        <span class="text-[10px] font-bold text-gray-400">时间间隔</span>
                         <span id="twap-confirm-interval" class="text-[10px] font-black text-gray-900 text-right font-mono">—</span>
-                        <span class="text-[10px] font-bold text-gray-400">单笔数量</span>
+                        <span class="text-[10px] font-bold text-gray-400">单笔委托量</span>
                         <span id="twap-confirm-single-qty" class="text-[10px] font-black text-gray-900 text-right font-mono">—</span>
-                        <span class="text-[10px] font-bold text-gray-400">委托总量</span>
+                        <span class="text-[10px] font-bold text-gray-400">委托数量</span>
                         <span id="twap-confirm-total-qty" class="text-[10px] font-black text-gray-900 text-right font-mono">—</span>
+                        <span class="text-[10px] font-bold text-gray-400">保证金模式</span>
+                        <span id="twap-confirm-margin-mode" class="text-[10px] font-black text-gray-900 text-right">全仓</span>
                     </div>
-                    <div class="flex gap-3 mt-4">
-                        <button type="button" onclick="closeTwapOrderConfirm()" class="flex-1 border border-gray-200 text-gray-400 py-3 rounded-xl font-black text-[12px]">取消</button>
-                        <button type="button" onclick="executeTwapOrder()" class="twap-confirm-btn-submit flex-1 py-3 rounded-xl font-black text-[12px]">确认</button>
-                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer px-0.5">
+                        <input type="checkbox" id="twap-confirm-skip-next" class="w-3.5 h-3.5 accent-black shrink-0">
+                        <span class="text-[10px] font-bold text-gray-500">不再提示</span>
+                    </label>
+                    <button type="button" id="twap-confirm-submit-btn" onclick="executeTwapOrder()" class="twap-confirm-btn-submit twap-confirm-btn-submit--long w-full py-3.5 rounded-xl font-black text-[13px]">确认</button>
                 </div>
             </div>
         </div>
@@ -924,13 +925,13 @@
             <div class="absolute inset-0 bg-black/40" onclick="closeModal('order-confirm-modal')"></div>
             <div class="relative w-full bg-white rounded-2xl shadow-2xl app-modal overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-50 flex justify-between items-center">
-                    <h3 id="confirm-title" class="text-[13px] font-black">BTCUSDT 開多</h3>
+                    <h3 id="confirm-title" class="text-[13px] font-black">BTCUSDC 開多</h3>
                     <button onclick="closeModal('order-confirm-modal')" class="text-gray-400 text-lg">✕</button>
                 </div>
                 <div class="p-5 space-y-3 text-[11px]">
-                    <div class="flex justify-between font-bold"><span class="text-gray-400">價格</span><span id="confirm-price" class="text-gray-900">72,305.9 USDT</span></div>
-                    <div class="flex justify-between font-bold"><span class="text-gray-400">數量</span><span id="confirm-amount" class="text-gray-900">800 USDT</span></div>
-                    <div class="flex justify-between font-bold"><span class="text-gray-400">保證金</span><span id="confirm-margin" class="text-gray-900">40.00 USDT</span></div>
+                    <div class="flex justify-between font-bold"><span class="text-gray-400">價格</span><span id="confirm-price" class="text-gray-900">72,305.9 USDC</span></div>
+                    <div class="flex justify-between font-bold"><span class="text-gray-400">數量</span><span id="confirm-amount" class="text-gray-900">800 USDC</span></div>
+                    <div class="flex justify-between font-bold"><span class="text-gray-400">保證金</span><span id="confirm-margin" class="text-gray-900">40.00 USDC</span></div>
                     <div class="flex justify-between font-bold"><span class="text-gray-400">預估強平價</span><span id="confirm-liq" class="text-gray-900">65,241.2</span></div>
                     <div class="flex justify-between font-bold pt-2 border-t border-gray-50"><span class="text-gray-400">止盈/止損</span><span id="confirm-tpsl" class="text-gray-400">--</span></div>
                     <label class="flex items-start space-x-2 pt-1">
@@ -951,7 +952,7 @@
                     <button onclick="closeModal('market-close-modal')" class="text-gray-400 text-lg">✕</button>
                 </div>
                 <div class="p-5 space-y-4">
-                    <p id="market-close-text" class="text-[12px] font-bold text-gray-900 leading-relaxed">确认对 BTCUSDT 多 10x 仓位进行市价全平?</p>
+                    <p id="market-close-text" class="text-[12px] font-bold text-gray-900 leading-relaxed">确认对 BTCUSDC 多 10x 仓位进行市价全平?</p>
                     <p class="text-[11px] text-gray-500 leading-relaxed">如果存在平仓挂单(限价或止盈止损委托)，将会在全平前被撤单。</p>
                     <label class="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" id="market-close-skip-next" class="w-3.5 h-3.5 accent-black">
@@ -992,7 +993,7 @@
                     <div class="min-w-0">
                         <h3 class="text-[13px] font-black text-gray-900">止盈止損設置</h3>
                         <div class="flex flex-wrap items-center gap-1 mt-2">
-                            <span id="pos-tpsl-pair-tag" class="text-[9px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-bold">BNBUSDT</span>
+                            <span id="pos-tpsl-pair-tag" class="text-[9px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-bold">BNBUSDC</span>
                             <span id="pos-tpsl-margin-tag" class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-bold">逐倉</span>
                             <span id="pos-tpsl-lev-tag" class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-bold">20X</span>
                         </div>
@@ -1015,7 +1016,7 @@
                         </div>
                         <div class="space-y-1">
                             <p class="text-[9px] text-gray-400 font-bold">持倉數量</p>
-                            <p id="pos-tpsl-qty" class="text-[12px] font-black text-gray-900">1245.80 USDT</p>
+                            <p id="pos-tpsl-qty" class="text-[12px] font-black text-gray-900">1245.80 USDC</p>
                         </div>
                     </div>
 
@@ -1063,7 +1064,7 @@
                             </div>
                             <div class="flex justify-between text-[10px] px-1">
                                 <span class="text-gray-400 font-bold">預估收益</span>
-                                <span class="text-green-500 font-black font-mono">+0.00 USDT</span>
+                                <span class="text-green-500 font-black font-mono">+0.00 USDC</span>
                             </div>
                         </div>
                         <div class="space-y-3">
@@ -1086,17 +1087,17 @@
                             </div>
                             <div class="flex justify-between text-[10px] px-1">
                                 <span class="text-gray-400 font-bold">預估收益</span>
-                                <span class="text-red-500 font-black font-mono">-0.00 USDT</span>
+                                <span class="text-red-500 font-black font-mono">-0.00 USDC</span>
                             </div>
                         </div>
                         <div class="space-y-3 pt-2 border-t border-gray-50">
                             <div class="flex justify-between items-end">
                                 <label class="text-[11px] font-black text-gray-500">數量</label>
-                                <p class="text-[10px] font-bold text-gray-400">倉位數量 <span id="app-pos-tpsl-qty-hint" class="text-gray-900 font-mono">1245.80 USDT</span></p>
+                                <p class="text-[10px] font-bold text-gray-400">倉位數量 <span id="app-pos-tpsl-qty-hint" class="text-gray-900 font-mono">1245.80 USDC</span></p>
                             </div>
                             <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
                                 <input id="app-pos-tpsl-qty-input" type="number" value="1245.80" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none font-mono min-w-0">
-                                <span class="px-3 text-[10px] font-black text-gray-400 border-l border-gray-100 bg-gray-50">USDT</span>
+                                <span class="px-3 text-[10px] font-black text-gray-400 border-l border-gray-100 bg-gray-50">USDC</span>
                             </div>
                             <div class="qty-slider-wrap">
                                 <input type="range" id="app-pos-tpsl-qty-slider" min="0" max="100" step="25" value="100" oninput="syncPositionTPSLQtySlider(this.value)">
@@ -1130,11 +1131,11 @@
                     <div class="grid grid-cols-2 gap-4 pb-3 border-b border-gray-50 text-[11px]">
                         <div class="space-y-1">
                             <p class="text-[9px] text-gray-400 font-bold">合約</p>
-                            <p id="pos-tpsl-confirm-pair" class="font-black text-gray-900">BNBUSDT</p>
+                            <p id="pos-tpsl-confirm-pair" class="font-black text-gray-900">BNBUSDC</p>
                         </div>
                         <div class="space-y-1 text-right">
                             <p class="text-[9px] text-gray-400 font-bold">開倉價格</p>
-                            <p id="pos-tpsl-confirm-open" class="font-black text-gray-900 font-mono">579.61 <span class="text-gray-400 font-medium">USDT</span></p>
+                            <p id="pos-tpsl-confirm-open" class="font-black text-gray-900 font-mono">579.61 <span class="text-gray-400 font-medium">USDC</span></p>
                         </div>
                     </div>
                     <div class="space-y-2 bg-green-50/40 p-3 rounded-lg border border-green-100">
@@ -1142,7 +1143,7 @@
                         <div class="space-y-1.5 text-[11px]">
                             <div class="flex justify-between"><span class="text-gray-400 font-bold">觸發價格</span><span class="font-black font-mono">620.00 <span class="text-gray-400">(標記)</span></span></div>
                             <div class="flex justify-between"><span class="text-gray-400 font-bold">委託價格</span><span class="font-black">市價</span></div>
-                            <div class="flex justify-between pt-1 border-t border-green-100"><span class="text-gray-400 font-bold">預估收益</span><span class="text-green-600 font-black font-mono">+39.23 USDT</span></div>
+                            <div class="flex justify-between pt-1 border-t border-green-100"><span class="text-gray-400 font-bold">預估收益</span><span class="text-green-600 font-black font-mono">+39.23 USDC</span></div>
                         </div>
                     </div>
                     <div class="space-y-2 bg-red-50/40 p-3 rounded-lg border border-red-100">
@@ -1150,12 +1151,12 @@
                         <div class="space-y-1.5 text-[11px]">
                             <div class="flex justify-between"><span class="text-gray-400 font-bold">觸發價格</span><span class="font-black font-mono">560.00 <span class="text-gray-400">(標記)</span></span></div>
                             <div class="flex justify-between"><span class="text-gray-400 font-bold">委託價格</span><span class="font-black font-mono">555.00</span></div>
-                            <div class="flex justify-between pt-1 border-t border-red-100"><span class="text-gray-400 font-bold">預估收益</span><span class="text-red-600 font-black font-mono">-19.23 USDT</span></div>
+                            <div class="flex justify-between pt-1 border-t border-red-100"><span class="text-gray-400 font-bold">預估收益</span><span class="text-red-600 font-black font-mono">-19.23 USDC</span></div>
                         </div>
                     </div>
                     <div class="flex justify-between items-center py-1 text-[11px]">
                         <span class="text-gray-400 font-bold">下單數量</span>
-                        <span id="pos-tpsl-confirm-qty" class="font-black font-mono">1245.80 <span class="text-gray-400">USDT</span></span>
+                        <span id="pos-tpsl-confirm-qty" class="font-black font-mono">1245.80 <span class="text-gray-400">USDC</span></span>
                     </div>
                     <label class="flex items-start gap-2">
                         <input type="checkbox" class="w-3.5 h-3.5 mt-0.5 accent-black">
@@ -1176,7 +1177,7 @@
                 <div class="py-4 px-5 border-b border-gray-50 flex justify-between items-center sticky top-0 bg-white z-10">
                     <h3 class="text-[13px] font-black text-gray-900">平倉</h3>
                     <div class="flex items-center gap-1.5 text-[10px] font-black min-w-0">
-                        <span id="close-pos-pair" class="text-gray-900 truncate">BNBUSDT</span>
+                        <span id="close-pos-pair" class="text-gray-900 truncate">BNBUSDC</span>
                         <span id="close-pos-side-tag" class="pos-tag-long shrink-0">做多</span>
                         <span id="close-pos-lev-tag" class="pos-tag-lev shrink-0">20x</span>
                     </div>
@@ -1184,11 +1185,11 @@
                 <div class="p-5 space-y-5 pb-8">
                     <div class="space-y-3 text-[11px] font-bold">
                         <div class="flex justify-between items-center">
-                            <span class="text-gray-500">開倉價格 (USDT)</span>
+                            <span class="text-gray-500">開倉價格 (USDC)</span>
                             <span id="close-pos-open-price" class="text-gray-900 font-mono">579.61</span>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-gray-500">標記價格 (USDT)</span>
+                            <span class="text-gray-500">標記價格 (USDC)</span>
                             <span id="close-pos-mark-price" class="text-gray-900 font-mono">579.773</span>
                         </div>
                     </div>
@@ -1208,7 +1209,7 @@
                         <p class="text-[11px] font-black text-gray-900">數量</p>
                         <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
                             <input id="close-pos-qty-input" type="text" value="100% (≈5.80)" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none min-w-0" oninput="syncCloseQtyFromInput()">
-                            <span class="px-3 text-[10px] font-black text-gray-400 border-l border-gray-100 bg-gray-50">USDT</span>
+                            <span class="px-3 text-[10px] font-black text-gray-400 border-l border-gray-100 bg-gray-50">USDC</span>
                         </div>
                         <div class="qty-slider-wrap">
                             <input type="range" id="close-pos-qty-slider" min="0" max="100" step="25" value="100" oninput="syncCloseQtySlider(this.value)">
@@ -1225,11 +1226,11 @@
                     <div class="space-y-3 text-[11px] font-bold border-t border-gray-50 pt-4">
                         <div class="flex justify-between items-center">
                             <span class="text-gray-500">倉位數量</span>
-                            <span id="close-pos-total-qty" class="text-gray-900 font-mono">1245.80 USDT</span>
+                            <span id="close-pos-total-qty" class="text-gray-900 font-mono">1245.80 USDC</span>
                         </div>
                         <div class="flex justify-between items-center">
                             <span class="text-gray-500">預計盈虧</span>
-                            <span id="close-pos-est-pnl" class="text-gray-900 font-mono">0.00 USDT</span>
+                            <span id="close-pos-est-pnl" class="text-gray-900 font-mono">0.00 USDC</span>
                         </div>
                     </div>
 
@@ -1247,7 +1248,7 @@
                 </div>
                 <div class="divide-y divide-gray-50">
                     <div class="sheet-option" data-unit="BTC" onclick="selectQtyUnit('BTC')">BTC</div>
-                    <div class="sheet-option" data-unit="USDT" onclick="selectQtyUnit('USDT')">USDT</div>
+                    <div class="sheet-option" data-unit="USDC" onclick="selectQtyUnit('USDC')">USDC</div>
                 </div>
             </div>
         </div>
@@ -1293,7 +1294,7 @@
                     </div>
                     <div class="flex justify-between items-start">
                         <div class="space-y-1">
-                            <h3 class="text-xl font-black text-gray-900">BTCUSDT</h3>
+                            <h3 class="text-xl font-black text-gray-900">BTCUSDC</h3>
                             <p class="text-[10px] font-black text-green-500 uppercase italic">開多 (Buy/Long)</p>
                         </div>
                         <div class="w-12 h-12 bg-yellow-50 rounded-full flex items-center justify-center"><span class="text-2xl">💰</span></div>
@@ -1496,14 +1497,14 @@
                         <p class="text-[11px] text-gray-500 leading-relaxed">预估强平价数据仅供参考。实际强平价会根据账户权益、维持保证金和浮动收益的变化而产生差异。</p>
                     </div>
                     <div class="border-t border-gray-100 pt-4 space-y-3">
-                        <p class="text-[11px] text-gray-500 leading-relaxed">当您持有的USDT全仓仓位的维持保证金率低于或等于100%时，将触发强平。</p>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">当您持有的USDC全仓仓位的维持保证金率低于或等于100%时，将触发强平。</p>
                         <div class="flex justify-between items-center text-[12px]">
                             <span class="text-gray-400 font-bold">MMR</span>
                             <span class="font-black font-mono text-gray-900">233,545.04%</span>
                         </div>
                         <div class="flex justify-between items-center text-[12px]">
                             <span class="text-gray-400 font-bold">维持保证金</span>
-                            <span class="font-black font-mono text-gray-900">0.2 USDT</span>
+                            <span class="font-black font-mono text-gray-900">0.2 USDC</span>
                         </div>
                     </div>
                 </div>
@@ -1555,7 +1556,7 @@
                         <div class="flex border border-gray-200 rounded-lg overflow-hidden">
                             <input id="modify-base-order-qty" type="text" value="620" class="flex-1 px-3 py-2.5 font-mono font-bold outline-none" oninput="updateModifyBaseOrderEstimates()">
                             <select id="modify-base-order-qty-unit" class="bg-gray-50 border-l border-gray-200 px-3 text-[10px] font-bold text-gray-600 outline-none" onchange="updateModifyBaseOrderEstimates()">
-                                <option>USDT</option>
+                                <option>USDC</option>
                                 <option>BNB</option>
                             </select>
                         </div>
@@ -1569,7 +1570,7 @@
                             <div class="slider-dot" style="left: 100%"></div>
                         </div>
                     </div>
-                    <p class="text-gray-400 text-[10px]">最大可开 <span class="font-bold text-gray-700">1,397.50 USDT</span></p>
+                    <p class="text-gray-400 text-[10px]">最大可开 <span class="font-bold text-gray-700">1,397.50 USDC</span></p>
                     <div class="border-t border-gray-50 pt-3">
                         <label class="flex items-center cursor-pointer">
                             <input type="checkbox" id="modify-base-order-tpsl-check" class="w-3.5 h-3.5 accent-black" onchange="toggleModifyBaseOrderTpsl()">
@@ -1705,14 +1706,14 @@
     let isPremarketMode = false;
     let isGuestMode = false;
     let klineCountdownRemaining = 2 * 86400 + 14 * 3600 + 35 * 60 + 22;
-    let currentPair = 'BTCUSDT';
+    let currentPair = 'BTCUSDC';
     let currentPairTag = 'all';
-    const favoritePairs = new Set(['BTCUSDT', 'BNBUSDT', 'SNDKUSDT']);
+    const favoritePairs = new Set(['BTCUSDC', 'BNBUSDC', 'SNDKUSDC']);
 
     const loggedInSnapshot = {
-        balance: '12,450.00 USDT',
-        maxOpenLong: '1,397.50 USDT',
-        maxOpenShort: '1,397.50 USDT',
+        balance: '12,450.00 USDC',
+        maxOpenLong: '1,397.50 USDC',
+        maxOpenShort: '1,397.50 USDC',
         liqLong: '65,241.2',
         liqShort: '78,120.5',
         closeLongQty: '0.050 BTC',
@@ -1728,7 +1729,7 @@
     };
 
     const positionState = {
-        pair: 'BNBUSDT',
+        pair: 'BNBUSDC',
         side: 'long',
         leverage: 20,
         marginMode: '逐倉',
@@ -1739,7 +1740,7 @@
     };
 
     const orderTpslState = {
-        pair: 'BNBUSDT',
+        pair: 'BNBUSDC',
         leverage: 3,
         marginMode: '全仓',
         openPrice: '620.00',
@@ -1773,7 +1774,7 @@
         'time-weighted': '时间加权策略',
     };
 
-    const TERMINAL_MAX_OPEN_QUOTE = { USDC: 1397.5, USD1: 1250, USDT: 1397.5 };
+    const TERMINAL_MAX_OPEN_QUOTE = { USDC: 1397.5, USD1: 1250 };
 
     function isLimitLikeOrderMode(mode) {
         return mode === 'limit' || mode === 'post-only' || mode === 'fok' || mode === 'ioc';
@@ -1794,14 +1795,14 @@
     }
 
     function getTerminalQuoteCurrency() {
-        const pair = document.getElementById('header-pair-name')?.textContent?.trim() || 'BTCUSDT';
+        const pair = document.getElementById('header-pair-name')?.textContent?.trim() || 'BTCUSDC';
         if (pair.endsWith('USD1')) return 'USD1';
         if (pair.endsWith('USDC')) return 'USDC';
-        return 'USDT';
+        return 'USDC';
     }
 
     function getTerminalBaseAsset() {
-        const pair = document.getElementById('header-pair-name')?.textContent?.trim() || 'BTCUSDT';
+        const pair = document.getElementById('header-pair-name')?.textContent?.trim() || 'BTCUSDC';
         const quote = getTerminalQuoteCurrency();
         if (pair.endsWith(quote) && pair.length > quote.length) return pair.slice(0, -quote.length);
         return 'BTC';
@@ -1809,7 +1810,7 @@
 
     function getTerminalMaxOpenQuoteAmount() {
         const quote = getTerminalQuoteCurrency();
-        return TERMINAL_MAX_OPEN_QUOTE[quote] ?? TERMINAL_MAX_OPEN_QUOTE.USDT;
+        return TERMINAL_MAX_OPEN_QUOTE[quote] ?? TERMINAL_MAX_OPEN_QUOTE.USDC;
     }
 
     function syncTerminalMaxOpenDisplay() {
@@ -1828,8 +1829,8 @@
             shortEl.textContent = text;
             return;
         }
-        longEl.textContent = '50,000 USDT';
-        shortEl.textContent = '50,000 USDT';
+        longEl.textContent = '50,000 USDC';
+        shortEl.textContent = '50,000 USDC';
     }
 
     function updateTerminalEstLiqRowVisibility() {
@@ -1935,27 +1936,49 @@
         return raw + ' ' + baseAsset;
     }
 
+    function formatTwapConfirmPairLabel(pairRaw) {
+        return (pairRaw || 'BTCUSDC').replace(/\s*永续\s*/g, '').replace(/\s*永續\s*/g, '').trim();
+    }
+
+    function getTwapConfirmLeverageLabel(direction) {
+        const id = direction === 'short' ? 'display-short-lev' : 'display-long-lev';
+        const lev = (document.getElementById(id)?.textContent || '20x').trim();
+        return lev.endsWith('x') ? lev : lev + 'x';
+    }
+
     function openTwapOrderConfirm(direction) {
         if (direction !== 'long' && direction !== 'short') return;
         pendingOrderDirection = direction;
-        const pair = document.getElementById('header-pair-name')?.textContent?.trim() || 'BTCUSDT';
+        const pair = formatTwapConfirmPairLabel(document.getElementById('header-pair-name')?.textContent?.trim());
         const quote = getTerminalQuoteCurrency();
         const base = getTerminalBaseAsset();
+        const marginLabel = getTerminalMarginModeLabel();
         const betterRaw = (document.getElementById('twap-taker-better-input')?.value || '').trim();
         const limitRaw = (document.getElementById('twap-taker-limit-input')?.value || '').trim();
         const intervalRaw = (document.getElementById('twap-interval-input')?.value || '').trim();
+        const isLong = direction === 'long';
 
         const pairEl = document.getElementById('twap-confirm-pair');
         if (pairEl) pairEl.textContent = pair;
 
         const marginEl = document.getElementById('twap-confirm-margin');
-        if (marginEl) marginEl.textContent = getTerminalMarginModeLabel();
+        if (marginEl) marginEl.textContent = marginLabel;
+
+        const levEl = document.getElementById('twap-confirm-leverage');
+        if (levEl) levEl.textContent = getTwapConfirmLeverageLabel(direction);
+
+        const marginModeEl = document.getElementById('twap-confirm-margin-mode');
+        if (marginModeEl) marginModeEl.textContent = marginLabel;
 
         const sideEl = document.getElementById('twap-confirm-side');
         if (sideEl) {
-            const isLong = direction === 'long';
             sideEl.textContent = isLong ? '开多' : '开空';
             sideEl.className = 'twap-confirm-pill ' + (isLong ? 'twap-confirm-pill--long' : 'twap-confirm-pill--short');
+        }
+
+        const submitBtn = document.getElementById('twap-confirm-submit-btn');
+        if (submitBtn) {
+            submitBtn.className = 'twap-confirm-btn-submit w-full py-3.5 rounded-xl font-black text-[13px] ' + (isLong ? 'twap-confirm-btn-submit--long' : 'twap-confirm-btn-submit--short');
         }
 
         const betterEl = document.getElementById('twap-confirm-taker-better');
@@ -1982,11 +2005,11 @@
         const totalEl = document.getElementById('twap-confirm-total-qty');
         if (totalEl) totalEl.textContent = formatTwapConfirmBaseQty('twap-total-qty-input', base);
 
-        openModal('twap-order-confirm-modal');
+        openSheet('twap-order-confirm-sheet');
     }
 
     function closeTwapOrderConfirm() {
-        closeModal('twap-order-confirm-modal');
+        closeSheet('twap-order-confirm-sheet');
     }
 
     function executeTwapOrder() {
@@ -2001,7 +2024,7 @@
     let obLayoutMode = 'split';
 
     function formatSignedUsdt(n) {
-        return (n >= 0 ? '+' : '') + n.toFixed(2) + ' USDT';
+        return (n >= 0 ? '+' : '') + n.toFixed(2) + ' USDC';
     }
 
     function pnlColorClass(n) {
@@ -2190,7 +2213,7 @@
         if (priceHintEl) priceHintEl.textContent = '最新价 ' + row.lastPrice;
         if (priceInput) priceInput.value = row.price;
         if (qtyInput) qtyInput.value = row.qty;
-        if (unitSelect) unitSelect.value = row.unit || 'USDT';
+        if (unitSelect) unitSelect.value = row.unit || 'USDC';
         const hasTpsl = !!(row.tpslTp || row.tpslSl);
         if (tpslCheck) tpslCheck.checked = hasTpsl;
         if (tpslInputs) tpslInputs.classList.toggle('hidden', !hasTpsl);
@@ -2225,7 +2248,7 @@
         const qtyInput = document.getElementById('modify-base-order-qty');
         const qty = parseInputNum(qtyInput?.value);
         if (!Number.isFinite(qty)) return NaN;
-        const unit = document.getElementById('modify-base-order-qty-unit')?.value || 'USDT';
+        const unit = document.getElementById('modify-base-order-qty-unit')?.value || 'USDC';
         const ref = getModifyBaseOrderRefPrice();
         if (unit === 'BNB' || unit === 'BTC') return qty * ref;
         return qty;
@@ -2261,15 +2284,15 @@
     const PAIR_NEW_DAYS = 30;
 
     const pairListData = [
-        { pair: 'BTCUSDT', leverage: '100x', price: '65,432.10', priceNum: 65432.10, change: '-1.76%', changeNum: -1.76, volume: '2.45B', volumeNum: 2450000000, industry: 'crypto', cats: ['hot', 'main'], hotRank: 1, listedDaysAgo: 900 },
-        { pair: 'ETHUSDT', leverage: '100x', price: '2,432.10', priceNum: 2432.10, change: '-3.76%', changeNum: -3.76, volume: '1.82B', volumeNum: 1820000000, industry: 'crypto', cats: ['hot', 'main'], hotRank: 2, listedDaysAgo: 800 },
-        { pair: 'BNBUSDT', leverage: '75x', price: '723.50', priceNum: 723.50, change: '+2.45%', changeNum: 2.45, volume: '856.2M', volumeNum: 856200000, industry: 'crypto', cats: ['hot'], hotRank: 3, listedDaysAgo: 600 },
-        { pair: 'SOLUSDT', leverage: '50x', price: '198.20', priceNum: 198.20, change: '+5.12%', changeNum: 5.12, volume: '612.8M', volumeNum: 612800000, industry: 'crypto', cats: ['hot', 'ai'], hotRank: 4, listedDaysAgo: 400 },
-        { pair: 'PEPEUSDT', leverage: '50x', price: '--', priceNum: null, change: '--', changeNum: null, volume: '--', volumeNum: null, changeClass: 'text-gray-400', premarket: true, industry: 'crypto', cats: ['new'], listedDaysAgo: 8 },
-        { pair: 'SNDKUSDT', leverage: '20x', price: '1,786.00', priceNum: 1786.00, change: '+0.59%', changeNum: 0.59, volume: '42.1M', volumeNum: 42100000, industry: 'stock', cats: ['hot'], hotRank: 5, listedDaysAgo: 60 },
-        { pair: 'DELLUSDT', leverage: '20x', price: '525.49', priceNum: 525.49, change: '+0.42%', changeNum: 0.42, volume: '18.6M', volumeNum: 18600000, industry: 'stock', cats: [], listedDaysAgo: 25 },
-        { pair: 'GOLDUSDT', leverage: '50x', price: '4,411.89', priceNum: 4411.89, change: '-0.33%', changeNum: -0.33, volume: '96.2M', volumeNum: 96200000, industry: 'commodity', cats: ['hot'], hotRank: 6, listedDaysAgo: 300 },
-        { pair: 'OILUSDT', leverage: '50x', price: '78.42', priceNum: 78.42, change: '+1.12%', changeNum: 1.12, volume: '55.4M', volumeNum: 55400000, industry: 'commodity', cats: ['tradefi'], listedDaysAgo: 200 }
+        { pair: 'BTCUSDC', leverage: '100x', price: '65,432.10', priceNum: 65432.10, change: '-1.76%', changeNum: -1.76, volume: '2.45B', volumeNum: 2450000000, industry: 'crypto', cats: ['hot', 'main'], hotRank: 1, listedDaysAgo: 900 },
+        { pair: 'ETHUSDC', leverage: '100x', price: '2,432.10', priceNum: 2432.10, change: '-3.76%', changeNum: -3.76, volume: '1.82B', volumeNum: 1820000000, industry: 'crypto', cats: ['hot', 'main'], hotRank: 2, listedDaysAgo: 800 },
+        { pair: 'BNBUSDC', leverage: '75x', price: '723.50', priceNum: 723.50, change: '+2.45%', changeNum: 2.45, volume: '856.2M', volumeNum: 856200000, industry: 'crypto', cats: ['hot'], hotRank: 3, listedDaysAgo: 600 },
+        { pair: 'SOLUSDC', leverage: '50x', price: '198.20', priceNum: 198.20, change: '+5.12%', changeNum: 5.12, volume: '612.8M', volumeNum: 612800000, industry: 'crypto', cats: ['hot', 'ai'], hotRank: 4, listedDaysAgo: 400 },
+        { pair: 'PEPEUSDC', leverage: '50x', price: '--', priceNum: null, change: '--', changeNum: null, volume: '--', volumeNum: null, changeClass: 'text-gray-400', premarket: true, industry: 'crypto', cats: ['new'], listedDaysAgo: 8 },
+        { pair: 'SNDKUSDC', leverage: '20x', price: '1,786.00', priceNum: 1786.00, change: '+0.59%', changeNum: 0.59, volume: '42.1M', volumeNum: 42100000, industry: 'stock', cats: ['hot'], hotRank: 5, listedDaysAgo: 60 },
+        { pair: 'DELLUSDC', leverage: '20x', price: '525.49', priceNum: 525.49, change: '+0.42%', changeNum: 0.42, volume: '18.6M', volumeNum: 18600000, industry: 'stock', cats: [], listedDaysAgo: 25 },
+        { pair: 'GOLDUSDC', leverage: '50x', price: '4,411.89', priceNum: 4411.89, change: '-0.33%', changeNum: -0.33, volume: '96.2M', volumeNum: 96200000, industry: 'commodity', cats: ['hot'], hotRank: 6, listedDaysAgo: 300 },
+        { pair: 'OILUSDC', leverage: '50x', price: '78.42', priceNum: 78.42, change: '+1.12%', changeNum: 1.12, volume: '55.4M', volumeNum: 55400000, industry: 'commodity', cats: ['tradefi'], listedDaysAgo: 200 }
     ];
 
     let pairSortField = 'volume';
@@ -2314,7 +2337,7 @@
             <div class="order-card">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center flex-wrap gap-1.5 min-w-0">
-                        <span class="font-black text-[13px]">ETHUSDT</span>
+                        <span class="font-black text-[13px]">ETHUSDC</span>
                     </div>
                     <div class="flex items-center gap-1">
                         <button type="button" onclick="openModifyBaseOrderSheet('OR_882912')" class="text-blue-500 p-1 active:opacity-60" aria-label="修改参数">
@@ -2332,7 +2355,7 @@
                     <span class="text-gray-300 font-medium text-[10px] shrink-0">06/11 19:05:12</span>
                 </div>
                 <div class="grid grid-cols-2 gap-y-2 text-[11px]">
-                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交數量 / 數量 (USDT)</span><span class="font-black font-mono">0.00 / 850</span></div>
+                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交數量 / 數量 (USDC)</span><span class="font-black font-mono">0.00 / 850</span></div>
                     <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">價格</span><span class="font-black font-mono">2,380.00</span></div>
                 </div>
             </div>
@@ -2341,7 +2364,7 @@
             <div class="order-card">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center space-x-2">
-                        <span class="font-black text-[13px]">BNBUSDT</span>
+                        <span class="font-black text-[13px]">BNBUSDC</span>
                     </div>
                     <div class="flex items-center gap-1">
                         <button type="button" onclick="openOrderTPSLSheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="设置止盈止损">
@@ -2359,7 +2382,7 @@
                     <span class="text-gray-300 font-medium text-[10px] shrink-0">06/11 18:59:34</span>
                 </div>
                 <div class="flex justify-between items-center text-[11px] mb-3">
-                    <span class="text-gray-400 font-bold text-[9px]">委托数量(USDT)</span>
+                    <span class="text-gray-400 font-bold text-[9px]">委托数量(USDC)</span>
                     <span class="font-black font-mono">10.23</span>
                 </div>
                 <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
@@ -2376,7 +2399,7 @@
             <div class="order-card">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center space-x-2">
-                        <span class="font-black text-[13px]">ETHUSDT</span>
+                        <span class="font-black text-[13px]">ETHUSDC</span>
                     </div>
                     <div class="flex items-center gap-1">
                         <button type="button" onclick="openOrderTPSLSheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="设置止盈止损">
@@ -2394,7 +2417,7 @@
                     <span class="text-gray-300 font-medium text-[10px] shrink-0">06/11 19:12:08</span>
                 </div>
                 <div class="flex justify-between items-center text-[11px] mb-3">
-                    <span class="text-gray-400 font-bold text-[9px]">委托数量(USDT)</span>
+                    <span class="text-gray-400 font-bold text-[9px]">委托数量(USDC)</span>
                     <span class="font-black font-mono">8.50</span>
                 </div>
                 <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
@@ -2454,25 +2477,25 @@
             lastPrice: '606.31',
             price: '620.00',
             qty: '620',
-            unit: 'USDT',
+            unit: 'USDC',
             tpslTp: '500',
             tpslSl: '600',
         },
         OR_882912: {
-            titleHtml: 'ETHUSDT <span class="text-green-500">平空 逐仓 5x</span>',
+            titleHtml: 'ETHUSDC <span class="text-green-500">平空 逐仓 5x</span>',
             lastPrice: '2,382.50',
             price: '2380.00',
             qty: '850',
-            unit: 'USDT',
+            unit: 'USDC',
             tpslTp: '',
             tpslSl: '',
         },
         OR_882915: {
-            titleHtml: 'SOLUSDT <span class="text-green-500">開多 逐仓 10x</span>',
+            titleHtml: 'SOLUSDC <span class="text-green-500">開多 逐仓 10x</span>',
             lastPrice: '198.20',
             price: '198.50',
             qty: '120',
-            unit: 'USDT',
+            unit: 'USDC',
             tpslTp: '',
             tpslSl: '',
         },
@@ -2740,7 +2763,7 @@
         document.getElementById('pos-tpsl-lev-tag').textContent = positionState.leverage + 'X';
         document.getElementById('pos-tpsl-open-price').textContent = positionState.openPrice;
         document.getElementById('pos-tpsl-mark-price').textContent = positionState.markPrice;
-        const qtyText = positionState.totalQtyUsdt.toFixed(2) + ' USDT';
+        const qtyText = positionState.totalQtyUsdt.toFixed(2) + ' USDC';
         document.getElementById('pos-tpsl-qty').textContent = qtyText;
         if (window.AppPositionTpsl) {
             AppPositionTpsl.setTotalQtyUsdt(positionState.totalQtyUsdt);
@@ -2759,7 +2782,7 @@
         document.getElementById('pos-tpsl-lev-tag').textContent = s.leverage + 'X';
         document.getElementById('pos-tpsl-open-price').textContent = s.openPrice;
         document.getElementById('pos-tpsl-mark-price').textContent = s.markPrice;
-        const qtyText = s.qtyUsdt.toFixed(2) + ' USDT';
+        const qtyText = s.qtyUsdt.toFixed(2) + ' USDC';
         document.getElementById('pos-tpsl-qty').textContent = qtyText;
         if (window.AppPositionTpsl) {
             AppPositionTpsl.setTotalQtyUsdt(s.qtyUsdt);
@@ -2800,9 +2823,9 @@
                 : 'text-[9px] bg-red-500 text-white px-1.5 py-0.5 rounded font-black';
         }
         document.getElementById('pos-tpsl-confirm-pair').textContent = positionState.pair;
-        document.getElementById('pos-tpsl-confirm-open').innerHTML = positionState.openPrice + ' <span class="text-gray-400 font-medium">USDT</span>';
+        document.getElementById('pos-tpsl-confirm-open').innerHTML = positionState.openPrice + ' <span class="text-gray-400 font-medium">USDC</span>';
         const qtyVal = document.getElementById('app-pos-tpsl-qty-input')?.value || positionState.totalQtyUsdt.toFixed(2);
-        document.getElementById('pos-tpsl-confirm-qty').innerHTML = qtyVal + ' <span class="text-gray-400">USDT</span>';
+        document.getElementById('pos-tpsl-confirm-qty').innerHTML = qtyVal + ' <span class="text-gray-400">USDC</span>';
         openModal('position-tpsl-confirm-modal');
     }
 
@@ -2823,8 +2846,8 @@
         document.getElementById('close-pos-lev-tag').textContent = positionState.leverage + 'x';
         document.getElementById('close-pos-open-price').textContent = positionState.openPrice;
         document.getElementById('close-pos-mark-price').textContent = positionState.markPrice;
-        document.getElementById('close-pos-total-qty').textContent = positionState.totalQtyUsdt.toFixed(2) + ' USDT';
-        document.getElementById('close-pos-est-pnl').textContent = '0.00 USDT';
+        document.getElementById('close-pos-total-qty').textContent = positionState.totalQtyUsdt.toFixed(2) + ' USDC';
+        document.getElementById('close-pos-est-pnl').textContent = '0.00 USDC';
         closePriceType = 'market';
         closeQtyPercent = 100;
         setClosePriceType('market');
@@ -3242,8 +3265,8 @@
             obNormal?.classList.add('hidden');
             if (changeBadge) { changeBadge.textContent = '--'; changeBadge.className = 'bg-gray-200 text-gray-500 text-[10px] px-1.5 py-0.5 rounded-sm font-bold'; }
             if (fundingValue) fundingValue.textContent = '--';
-            if (pairName) pairName.textContent = 'PEPEUSDT';
-            currentPair = 'PEPEUSDT';
+            if (pairName) pairName.textContent = 'PEPEUSDC';
+            currentPair = 'PEPEUSDC';
             if (btn) btn.textContent = '切换：正常交易';
             renderKlineCountdown();
             updateOpenStatsDisplay();
@@ -3253,8 +3276,8 @@
             obNormal?.classList.remove('hidden');
             if (changeBadge) { changeBadge.textContent = '+2.45%'; changeBadge.className = 'bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-sm font-bold'; }
             if (fundingValue) fundingValue.textContent = '08:42:15';
-            if (pairName) pairName.textContent = currentPair === 'PEPEUSDT' ? 'BTCUSDT' : currentPair;
-            currentPair = pairName?.textContent || 'BTCUSDT';
+            if (pairName) pairName.textContent = currentPair === 'PEPEUSDC' ? 'BTCUSDC' : currentPair;
+            currentPair = pairName?.textContent || 'BTCUSDC';
             if (btn) btn.textContent = '切换：待开盘';
             updateOpenStatsDisplay();
         }
@@ -3469,7 +3492,7 @@
         const side = positionSide === 'long' ? '做多' : '做空';
         const kind = role === 'tp' ? '止盈' : '止損';
         const sign = pnl >= 0 ? '+' : '';
-        return `${side}${kind}預估收益 ${sign}${pnl.toFixed(2)} USDT`;
+        return `${side}${kind}預估收益 ${sign}${pnl.toFixed(2)} USDC`;
     }
 
     function setEstimateEl(el, text) {
@@ -3674,8 +3697,8 @@
     }
 
     const posLeverageState = {
-        cross: { pair: 'BTCUSDT', leverage: 10, marginMode: 'cross', maxOpen: '50,000.23', requiredMargin: '1,240.23', estLiq: '12,240.23', transferAmt: '23.12' },
-        iso: { pair: 'BNBUSDT', leverage: 20, marginMode: 'isolated', maxOpen: '50,000.23', requiredMargin: '1,240.23', estLiq: '12,240.23', transferAmt: '23.12' }
+        cross: { pair: 'BTCUSDC', leverage: 10, marginMode: 'cross', maxOpen: '50,000.23', requiredMargin: '1,240.23', estLiq: '12,240.23', transferAmt: '23.12' },
+        iso: { pair: 'BNBUSDC', leverage: 20, marginMode: 'isolated', maxOpen: '50,000.23', requiredMargin: '1,240.23', estLiq: '12,240.23', transferAmt: '23.12' }
     };
     let activePosLeverageKey = 'iso';
     let draftPosLeverage = 20;
@@ -3733,7 +3756,7 @@
 
     function openPosMarginAdjustSheet() {
         posMarginTab = 'add';
-        document.getElementById('pos-margin-pair').innerText = 'BNBUSDT';
+        document.getElementById('pos-margin-pair').innerText = 'BNBUSDC';
         document.getElementById('pos-margin-qty-input').value = '0';
         document.getElementById('pos-margin-qty-slider').value = 0;
         switchPosMarginTab('add');
@@ -3813,33 +3836,33 @@
         const priceEl = document.getElementById('confirm-price');
         const typeText = document.getElementById('confirm-type-text');
         const actionBtn = document.getElementById('confirm-action-btn');
-        const qty = document.getElementById('qty-input').value || '800 USDT';
+        const qty = document.getElementById('qty-input').value || '800 USDC';
         const isMarket = currentOrderMode === 'market';
         const isTpsl = currentOrderMode === 'profit-loss';
         const confirmTypeLabel = getOrderConfirmTypeLabel(currentOrderMode);
 
         document.getElementById('confirm-amount').innerText = qty;
-        document.getElementById('confirm-margin').innerText = '40.00 USDT';
+        document.getElementById('confirm-margin').innerText = '40.00 USDC';
         document.getElementById('confirm-liq').innerText = direction.includes('short') || direction === 'short' ? '78,120.5' : '65,241.2';
         document.getElementById('confirm-tpsl').innerText = '--';
 
         if (direction === 'long') {
-            title.innerText = 'BTCUSDT 买入开多';
+            title.innerText = 'BTCUSDC 买入开多';
             title.className = 'text-[13px] font-black text-green-500';
             actionBtn.className = 'w-full bg-green-500 text-white py-3 rounded-xl text-[12px] font-black';
-            priceEl.innerText = isMarket ? '市價' : (isTpsl ? '止盈止損' : '72,305.9 USDT');
+            priceEl.innerText = isMarket ? '市價' : (isTpsl ? '止盈止損' : '72,305.9 USDC');
             typeText.innerText = isTpsl ? '止盈止損單' : confirmTypeLabel;
         } else if (direction === 'short') {
-            title.innerText = 'BTCUSDT 卖出开空';
+            title.innerText = 'BTCUSDC 卖出开空';
             title.className = 'text-[13px] font-black text-red-500';
             actionBtn.className = 'w-full bg-red-500 text-white py-3 rounded-xl text-[12px] font-black';
-            priceEl.innerText = isMarket ? '市價' : (isTpsl ? '止盈止損' : '72,305.9 USDT');
+            priceEl.innerText = isMarket ? '市價' : (isTpsl ? '止盈止損' : '72,305.9 USDC');
             typeText.innerText = isTpsl ? '止盈止損單' : confirmTypeLabel;
         } else {
-            title.innerText = direction === 'close-long' ? 'BTCUSDT 卖出平多' : 'BTCUSDT 买入平空';
+            title.innerText = direction === 'close-long' ? 'BTCUSDC 卖出平多' : 'BTCUSDC 买入平空';
             title.className = 'text-[13px] font-black text-orange-500';
             actionBtn.className = 'w-full bg-orange-500 text-white py-3 rounded-xl text-[12px] font-black';
-            priceEl.innerText = isMarket || currentSide === 'close' ? '市價' : '72,305.9 USDT';
+            priceEl.innerText = isMarket || currentSide === 'close' ? '市價' : '72,305.9 USDC';
             typeText.innerText = isMarket ? '市價單' : confirmTypeLabel;
         }
         openModal('order-confirm-modal');
