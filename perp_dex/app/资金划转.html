@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForX APP - 资金划转</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #111827;
+        }
+        .phone-shell {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 50px;
+            padding: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            position: relative;
+            border: 4px solid #333;
+        }
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 38px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .acct-card {
+            background: #f8f9fb;
+            border: 1px solid #eef0f3;
+            border-radius: 14px;
+            padding: 14px 14px;
+        }
+        .swap-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(145deg, #f3e8ff 0%, #e9d5ff 100%);
+            color: #9333ea;
+            box-shadow: 0 4px 14px rgba(147, 51, 234, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .swap-btn:active { transform: scale(0.96); }
+        .amount-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: -0.02em;
+        }
+        .amount-input::placeholder { color: #d1d5db; font-weight: 600; }
+        .pct-chip {
+            flex: 1;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #eef0f3;
+            background: #fafbfc;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+            cursor: pointer;
+        }
+        .pct-chip:active { background: #f3f4f6; }
+        .confirm-btn {
+            width: 100%;
+            height: 46px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            transition: opacity 0.15s ease, background 0.15s ease;
+        }
+        .confirm-btn:disabled {
+            background: #eaedf2;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .confirm-btn:not(:disabled) {
+            background: #090a0c;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .confirm-btn:not(:disabled):active { opacity: 0.88; }
+    </style>
+</head>
+<body>
+
+<div class="phone-shell">
+    <div class="screen">
+
+        <div class="px-6 pt-3.5 pb-1 flex items-center justify-between shrink-0 select-none">
+            <div class="flex items-center gap-1 text-[13px] font-bold text-[#111827] tracking-tight">
+                <span>20:13</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[#111827]">
+                <svg class="w-4 h-3" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+                    <rect x="0.5" y="7" width="2.4" height="4.5" rx="0.8"/>
+                    <rect x="4.5" y="5" width="2.4" height="6.5" rx="0.8"/>
+                    <rect x="8.5" y="3" width="2.4" height="8.5" rx="0.8"/>
+                    <rect x="12.5" y="1" width="2.4" height="10.5" rx="0.8"/>
+                </svg>
+                <div class="flex items-center">
+                    <div class="relative w-[22px] h-[12px] rounded-[3.5px] bg-[#111827] flex items-center justify-center">
+                        <span class="text-[8.5px] font-bold text-white leading-none">72</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <header class="px-2 pt-1 pb-2 flex items-center shrink-0 bg-white">
+            <a href="资产.html" class="p-2 -ml-1 text-[#111827] active:opacity-60" aria-label="返回资产">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <h1 class="flex-1 text-center text-[17px] font-bold text-[#111827] pr-10">资金划转</h1>
+        </header>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[140px] pt-1">
+
+            <section class="space-y-0">
+                <div class="acct-card">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] text-[#8c929c]">转出账户</p>
+                            <p id="from-account-label" class="mt-1 text-[15px] font-bold text-[#111827]">资金账户</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-[#8c929c]">可用余额</p>
+                            <p id="from-balance" class="mt-1 text-[13px] font-semibold text-[#111827] tabular-nums">0 USDC</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center -my-3 relative z-[2]">
+                    <button type="button" id="swap-btn" class="swap-btn" aria-label="调换划转方向" title="调换方向">⇅</button>
+                </div>
+
+                <div class="acct-card">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] text-[#8c929c]">转入账户</p>
+                            <p id="to-account-label" class="mt-1 text-[15px] font-bold text-[#111827]">合约账户</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-[#8c929c]">当前余额</p>
+                            <p id="to-balance" class="mt-1 text-[13px] font-semibold text-[#2563eb] tabular-nums">957,524.648011 USDC</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mt-7">
+                <p class="text-[13px] font-semibold text-[#374151] mb-3">划转数量</p>
+                <div class="flex items-center border-b border-[#eef0f3] pb-2 gap-2">
+                    <input id="amount-input" type="text" inputmode="decimal" class="amount-input flex-1 min-w-0 tabular-nums" placeholder="0.00" autocomplete="off" />
+                    <span id="asset-unit" class="text-[15px] font-bold text-[#6b7280] shrink-0">USDC</span>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-[12px]">
+                    <span class="text-[#8c929c]">可划转 <span id="transferable-text" class="font-semibold text-[#111827] tabular-nums">0 USDC</span></span>
+                    <button type="button" id="max-btn" class="text-[13px] font-bold text-[#9333ea] active:opacity-70">最大</button>
+                </div>
+                <div class="mt-3 grid grid-cols-4 gap-2">
+                    <button type="button" class="pct-chip" data-pct="0.25">25%</button>
+                    <button type="button" class="pct-chip" data-pct="0.5">50%</button>
+                    <button type="button" class="pct-chip" data-pct="0.75">75%</button>
+                    <button type="button" class="pct-chip" data-pct="1">全部</button>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="absolute bottom-0 inset-x-0 bg-white border-t border-[#f3f4f6] px-4 pt-3 pb-8 z-10">
+            <p class="text-center text-[11px] text-[#8c929c] mb-3">
+                手续费 <span class="font-semibold text-[#4b5563]">0 USDC</span>
+                <span class="mx-1.5 text-[#d1d5db]">·</span>
+                即时完成
+            </p>
+            <button type="button" id="confirm-btn" class="confirm-btn" disabled>确认</button>
+        </footer>
+
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold px-4 py-2 rounded-full opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+<script>
+const MIN_TRANSFER = 0.000001;
+const ASSET = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const a = (params.get('asset') || 'USDC').toUpperCase();
+    return a === 'USDC' ? 'USDC' : 'USDC';
+})();
+
+const DEMO = {
+    fundingAvailable: 0,
+    contractBalance: 957524.648011,
+};
+
+const state = {
+    direction: 'funding-to-contract',
+    amount: '',
+};
+
+function fmtUsdc(n) {
+    if (n === null || n === undefined || isNaN(n)) return '0';
+    return Number(n).toLocaleString('en-US', { maximumFractionDigits: 6, minimumFractionDigits: 0 });
+}
+
+function floor6(n) {
+    return Math.floor(n * 1e6) / 1e6;
+}
+
+function parseAmount(raw) {
+    const cleaned = String(raw || '').replace(/,/g, '').trim();
+    if (!cleaned) return NaN;
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? NaN : n;
+}
+
+function transferableAmount() {
+    if (state.direction === 'funding-to-contract') return DEMO.fundingAvailable;
+    return DEMO.contractBalance;
+}
+
+function accountLabels() {
+    if (state.direction === 'funding-to-contract') {
+        return { from: '资金账户', to: '合约账户', fromHint: '可用余额', toHint: '当前余额' };
+    }
+    return { from: '合约账户', to: '资金账户', fromHint: '可用余额', toHint: '当前余额' };
+}
+
+function balancesForView() {
+    if (state.direction === 'funding-to-contract') {
+        return {
+            from: DEMO.fundingAvailable,
+            to: DEMO.contractBalance,
+            toAccent: true,
+        };
+    }
+    return {
+        from: DEMO.contractBalance,
+        to: DEMO.fundingAvailable,
+        toAccent: false,
+    };
+}
+
+function sanitizeInput(val) {
+    let v = val.replace(/[^\d.]/g, '');
+    const parts = v.split('.');
+    if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+    if (parts[1] && parts[1].length > 6) v = parts[0] + '.' + parts[1].slice(0, 6);
+    return v;
+}
+
+function updateConfirmState() {
+    const amt = parseAmount(state.amount);
+    const max = transferableAmount();
+    const valid = !isNaN(amt) && amt >= MIN_TRANSFER && amt <= max + 1e-12;
+    document.getElementById('confirm-btn').disabled = !valid;
+}
+
+function renderAccounts() {
+    const labels = accountLabels();
+    const bal = balancesForView();
+    document.getElementById('from-account-label').textContent = labels.from;
+    document.getElementById('to-account-label').textContent = labels.to;
+    document.getElementById('from-balance').textContent = fmtUsdc(bal.from) + ' ' + ASSET;
+    const toEl = document.getElementById('to-balance');
+    toEl.textContent = fmtUsdc(bal.to) + ' ' + ASSET;
+    toEl.className = 'mt-1 text-[13px] font-semibold tabular-nums ' + (bal.toAccent ? 'text-[#2563eb]' : 'text-[#111827]');
+    document.getElementById('transferable-text').textContent = fmtUsdc(transferableAmount()) + ' ' + ASSET;
+}
+
+function setAmountFromMax() {
+    const max = transferableAmount();
+    if (max <= 0) {
+        state.amount = '';
+        document.getElementById('amount-input').value = '';
+        updateConfirmState();
+        return;
+    }
+    state.amount = String(floor6(max));
+    document.getElementById('amount-input').value = state.amount;
+    updateConfirmState();
+}
+
+function setAmountPct(pct) {
+    const max = transferableAmount();
+    if (max <= 0) {
+        showToast('当前无可划转余额');
+        return;
+    }
+    const amt = floor6(max * pct);
+    state.amount = amt ? String(amt) : '';
+    document.getElementById('amount-input').value = state.amount;
+    updateConfirmState();
+}
+
+function toggleDirection() {
+    state.direction = state.direction === 'funding-to-contract' ? 'contract-to-funding' : 'funding-to-contract';
+    state.amount = '';
+    document.getElementById('amount-input').value = '';
+    renderAccounts();
+    updateConfirmState();
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.add('opacity-0'), 1800);
+}
+
+function confirmTransfer() {
+    const amt = parseAmount(state.amount);
+    const max = transferableAmount();
+    if (isNaN(amt) || amt < MIN_TRANSFER || amt > max) return;
+  if (state.direction === 'funding-to-contract') {
+        DEMO.fundingAvailable = floor6(DEMO.fundingAvailable - amt);
+        DEMO.contractBalance = floor6(DEMO.contractBalance + amt);
+    } else {
+        DEMO.contractBalance = floor6(DEMO.contractBalance - amt);
+        DEMO.fundingAvailable = floor6(DEMO.fundingAvailable + amt);
+    }
+    state.amount = '';
+    document.getElementById('amount-input').value = '';
+    renderAccounts();
+    updateConfirmState();
+    showToast('划转成功');
+}
+
+document.getElementById('asset-unit').textContent = ASSET;
+document.getElementById('swap-btn').addEventListener('click', toggleDirection);
+document.getElementById('max-btn').addEventListener('click', setAmountFromMax);
+document.querySelectorAll('[data-pct]').forEach(btn => {
+    btn.addEventListener('click', () => setAmountPct(parseFloat(btn.dataset.pct)));
+});
+document.getElementById('amount-input').addEventListener('input', e => {
+    state.amount = sanitizeInput(e.target.value);
+    e.target.value = state.amount;
+    updateConfirmState();
+});
+document.getElementById('confirm-btn').addEventListener('click', confirmTransfer);
+
+renderAccounts();
+updateConfirmState();
+</script>
+</body>
+</html>
