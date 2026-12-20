@@ -121,7 +121,40 @@
             border: none;
             cursor: pointer;
             padding: 14px 0;
-            border-bottom: 1px solid #f3f4f6;
+        }
+        .asset-search-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .asset-search-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px 0 38px;
+            border-radius: 10px;
+            border: 1px solid #eef0f3;
+            background: #f8f9fb;
+            font-size: 14px;
+            font-weight: 500;
+            color: #111827;
+            outline: none;
+        }
+        .asset-search-input::placeholder { color: #9ca3af; font-weight: 500; }
+        .asset-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #9ca3af;
+            pointer-events: none;
+        }
+        .asset-picker-empty {
+            padding: 32px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #9ca3af;
+            display: none;
         }
         .asset-select-trigger:active { opacity: 0.72; }
         .asset-pick-row {
@@ -252,8 +285,16 @@
 
         <main id="transfer-picker-panel" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 pb-8 pt-1">
             <h2 class="sr-only">选择资产</h2>
+            <div class="asset-search-wrap">
+                <svg class="asset-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input type="search" id="asset-picker-search" class="asset-search-input" placeholder="搜索币种名称或代码" autocomplete="off" enterkeyhint="search" />
+            </div>
             <p class="text-[14px] font-bold text-[#111827] mb-1">代币列表</p>
             <div id="asset-picker-list" role="listbox" aria-label="选择划转资产"></div>
+            <p id="asset-picker-empty" class="asset-picker-empty">未找到匹配的代币</p>
         </main>
 
         <footer id="transfer-footer" class="absolute bottom-0 inset-x-0 bg-white border-t border-[#f3f4f6] px-4 pt-3 pb-8 z-10">
@@ -315,6 +356,7 @@ const state = {
     uiStep: 'form',
     direction: 'funding-to-contract',
     amount: '',
+    assetSearchQuery: '',
 };
 
 function getAssetConfig() {
@@ -416,12 +458,35 @@ function renderAccounts() {
     renderAssetUi();
 }
 
+function normalizeAssetSearchText(raw) {
+    return String(raw || '').trim().toLowerCase();
+}
+
+function assetMatchesSearch(code, query) {
+    if (!query) return true;
+    const cfg = TRANSFER_ASSETS[code];
+    const haystack = `${code} ${cfg.displayName}`.toLowerCase();
+    return haystack.includes(query);
+}
+
+function applyAssetPickerFilter() {
+    const q = normalizeAssetSearchText(state.assetSearchQuery);
+    let visible = 0;
+    document.querySelectorAll('#asset-picker-list [data-asset-code]').forEach(btn => {
+        const show = assetMatchesSearch(btn.dataset.assetCode, q);
+        btn.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+    });
+    const emptyEl = document.getElementById('asset-picker-empty');
+    if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+}
+
 function buildAssetPickerList() {
     const list = document.getElementById('asset-picker-list');
     list.innerHTML = TRANSFER_ASSET_CODES.map(code => {
         const cfg = TRANSFER_ASSETS[code];
         const logo = stableTokenLogoSvg(code, 'w-9 h-9');
-        return `<button type="button" class="asset-pick-row" data-asset-code="${code}" role="option" aria-selected="false">
+        return `<button type="button" class="asset-pick-row" data-asset-code="${code}" data-asset-symbol="${code}" data-asset-name="${cfg.displayName}" role="option" aria-selected="false">
             <span class="flex items-center gap-3 min-w-0">
                 <span class="shrink-0" aria-hidden="true">${logo}</span>
                 <span class="min-w-0 text-left">
@@ -435,6 +500,7 @@ function buildAssetPickerList() {
     list.querySelectorAll('[data-asset-code]').forEach(btn => {
         btn.addEventListener('click', () => setTransferAsset(btn.dataset.assetCode));
     });
+    applyAssetPickerFilter();
 }
 
 function syncAssetQueryParam() {
@@ -459,11 +525,16 @@ function setTransferAsset(code) {
 
 function openAssetPicker() {
     state.uiStep = 'picker';
+    state.assetSearchQuery = '';
+    const searchInput = document.getElementById('asset-picker-search');
+    if (searchInput) searchInput.value = '';
     document.getElementById('transfer-form-panel').classList.add('hidden');
     document.getElementById('transfer-picker-panel').classList.remove('hidden');
     document.getElementById('transfer-footer').classList.add('hidden');
     document.getElementById('nav-title').textContent = '选择资产';
     renderAssetUi();
+    applyAssetPickerFilter();
+    searchInput?.focus();
 }
 
 function closeAssetPicker() {
@@ -544,6 +615,10 @@ function confirmTransfer() {
 }
 
 buildAssetPickerList();
+document.getElementById('asset-picker-search')?.addEventListener('input', e => {
+    state.assetSearchQuery = e.target.value;
+    applyAssetPickerFilter();
+});
 document.getElementById('nav-back-btn').addEventListener('click', handleNavBack);
 document.getElementById('asset-picker-open').addEventListener('click', openAssetPicker);
 document.getElementById('swap-btn').addEventListener('click', toggleDirection);
