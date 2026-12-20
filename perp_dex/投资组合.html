@@ -241,6 +241,55 @@
             padding: 4px 0;
             z-index: 60;
         }
+
+        /* 资金账户 · 资产行更多操作 */
+        .funding-token-menu-btn {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: #9ca3af;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+        .funding-token-menu-btn:hover {
+            color: #111827;
+            background: #f3f4f6;
+        }
+        .funding-token-dropdown-menu {
+            position: absolute;
+            bottom: calc(100% + 4px);
+            top: auto;
+            right: 0;
+            min-width: 132px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 14px 32px -8px rgba(17, 24, 39, 0.16);
+            padding: 4px 0;
+            z-index: 80;
+        }
+        .funding-token-dropdown-item {
+            width: 100%;
+            display: block;
+            text-align: left;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #374151;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .funding-token-dropdown-item:hover {
+            background: #f9fafb;
+            color: #111827;
+        }
         .unit-option {
             width: 100%;
             display: flex;
@@ -420,7 +469,7 @@
                 </button>
                 <button type="button" id="portfolio-transfer-open-btn" class="px-5 py-2 bg-gray-900 text-white rounded text-[11px] font-black hover:bg-black transition">划转</button>
                 <button type="button" id="portfolio-withdraw-open-btn" class="px-5 py-2 border border-gray-200 bg-white text-gray-800 rounded text-[11px] font-black hover:bg-gray-50 transition">提现</button>
-                <button type="button" class="px-5 py-2 bg-blue-600 text-white rounded text-[11px] font-black hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition">充值</button>
+                <button type="button" id="portfolio-deposit-open-btn" class="px-5 py-2 bg-blue-600 text-white rounded text-[11px] font-black hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition">充值</button>
             </div>
         </div>
     </div>
@@ -600,7 +649,7 @@
             </div>
 
             <!-- 下方：资产列表 / 充提记录 / 资金账单 切换 -->
-            <div class="hero-card overflow-hidden">
+            <div class="hero-card overflow-visible">
                 <div class="px-5 border-b border-gray-100 flex items-center space-x-6 overflow-x-auto scrollbar-hide">
                     <button type="button" class="sub-tab-btn is-active" data-funding-tab="tokens">资产列表</button>
                     <button type="button" class="sub-tab-btn" data-funding-tab="deposit-withdraw">充提记录</button>
@@ -608,14 +657,15 @@
                 </div>
 
                 <!-- 资金账户 · 资产列表 -->
-                <div data-funding-panel="tokens">
-                    <div class="overflow-x-auto">
+                <div data-funding-panel="tokens" class="overflow-visible">
+                    <div class="overflow-x-auto overflow-y-visible">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-bold text-gray-400">
                                     <th class="px-5 py-3">名称</th>
                                     <th class="px-5 py-3 text-right">数量</th>
                                     <th class="px-5 py-3 text-right">资产价值</th>
+                                    <th class="px-3 py-3 w-10"><span class="sr-only">操作</span></th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 text-[12px]" id="funding-token-tbody"></tbody>
@@ -1424,9 +1474,27 @@ function buildVipPromoBannerHtml(vip) {
     </div>`;
 }
 
-function renderTokenRows(tokens, guest) {
+function renderFundingTokenRowActions(symbol) {
+    return `
+            <td class="px-3 py-3.5 text-right align-middle">
+                <div class="relative inline-flex justify-end" data-funding-token-actions data-token-symbol="${symbol}">
+                    <button type="button" class="funding-token-menu-btn" data-funding-token-menu-toggle aria-haspopup="menu" aria-expanded="false" aria-label="${symbol} 更多操作" title="更多操作">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
+                    </button>
+                    <div class="funding-token-dropdown-menu hidden" data-funding-token-menu role="menu">
+                        <button type="button" class="funding-token-dropdown-item" data-funding-token-action="deposit" role="menuitem">充值</button>
+                        <button type="button" class="funding-token-dropdown-item" data-funding-token-action="withdraw" role="menuitem">提现</button>
+                        <button type="button" class="funding-token-dropdown-item" data-funding-token-action="transfer" role="menuitem">资金划转</button>
+                    </div>
+                </div>
+            </td>`;
+}
+
+function renderTokenRows(tokens, guest, options = {}) {
+    const { showActions = false } = options;
+    const colSpan = showActions ? 4 : 3;
     if (guest) {
-        return `<tr><td colspan="3" class="px-5 py-12 text-center text-[12px] text-gray-400 font-medium">请先连接钱包查看资产列表</td></tr>`;
+        return `<tr><td colspan="${colSpan}" class="px-5 py-12 text-center text-[12px] text-gray-400 font-medium">请先连接钱包查看资产列表</td></tr>`;
     }
     return tokens.map(t => `
         <tr class="hover:bg-gray-50/80 transition-colors">
@@ -1441,6 +1509,7 @@ function renderTokenRows(tokens, guest) {
             </td>
             <td class="px-5 py-3.5 text-right font-mono font-bold text-gray-900">${t.qty}</td>
             <td class="px-5 py-3.5 text-right font-mono font-black text-gray-900">${formatValuation(t.valueUsd)}</td>
+            ${showActions ? renderFundingTokenRowActions(t.symbol) : ''}
         </tr>`).join('');
 }
 
@@ -1598,7 +1667,7 @@ function applyDemoState(key) {
 
     // 表格与折线图
     document.getElementById('overview-token-tbody').innerHTML = renderTokenRows(data.overviewTokens, data.guest);
-    document.getElementById('funding-token-tbody').innerHTML = renderTokenRows(data.fundingTokens, data.guest);
+    document.getElementById('funding-token-tbody').innerHTML = renderTokenRows(data.fundingTokens, data.guest, { showActions: true });
     document.getElementById('trading-token-tbody').innerHTML = renderTradingTokenRows(data.tradingTokens, data.guest);
     renderFundBillTable();
     renderChart('overview');
@@ -1608,6 +1677,7 @@ function applyDemoState(key) {
 
 /* ==================== 估值单位下拉与三视图全局联动 ==================== */
 function closeAllUnitDropdowns() {
+    closeAllFundingTokenMenus();
     closePortfolioWithdrawAssetMenu();
     document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
         wrap.querySelector('[data-unit-menu]')?.classList.add('hidden');
@@ -2045,6 +2115,37 @@ function showPortfolioProtoToast(message) {
     showPortfolioProtoToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
 }
 
+function openPortfolioDeposit() {
+    window.location.href = 'app/充值.html';
+}
+
+function closeAllFundingTokenMenus() {
+    document.querySelectorAll('[data-funding-token-menu]').forEach(menu => menu.classList.add('hidden'));
+    document.querySelectorAll('[data-funding-token-menu-toggle]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+}
+
+function openPortfolioWithdrawForToken(symbol) {
+    if (symbol && PORTFOLIO_WITHDRAW_ASSETS[symbol]) {
+        setPortfolioWithdrawAsset(symbol);
+    }
+    openPortfolioWithdrawModal();
+}
+
+function openPortfolioTransferForToken(symbol) {
+    portfolioTransferFrom = 'funding';
+    const modal = document.getElementById('portfolio-transfer-modal');
+    if (!modal) return;
+    const amtEl = document.getElementById('portfolio-transfer-amount');
+    if (amtEl) amtEl.value = '';
+    if (symbol && PORTFOLIO_TRANSFER_ASSETS[symbol]) {
+        const assetEl = document.getElementById('portfolio-transfer-asset');
+        if (assetEl) assetEl.value = symbol;
+    }
+    modal.classList.remove('hidden');
+    applyPortfolioTransferAssetUi();
+    refreshPortfolioTransferModal();
+}
+
 function closePortfolioTransferAssetMenu() {
     const menu = document.getElementById('portfolio-transfer-asset-menu');
     const btn = document.getElementById('portfolio-transfer-asset-btn');
@@ -2253,6 +2354,40 @@ document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
 });
 
 document.addEventListener('click', e => {
+    const fundingToggle = e.target.closest('[data-funding-token-menu-toggle]');
+    if (fundingToggle) {
+        e.stopPropagation();
+        const wrap = fundingToggle.closest('[data-funding-token-actions]');
+        const menu = wrap?.querySelector('[data-funding-token-menu]');
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        closeAllFundingTokenMenus();
+        closeAllUnitDropdowns();
+        closePortfolioWithdrawAssetMenu();
+        closePortfolioTransferAssetMenu();
+        if (willOpen) {
+            menu.classList.remove('hidden');
+            fundingToggle.setAttribute('aria-expanded', 'true');
+        }
+        return;
+    }
+
+    const fundingAction = e.target.closest('[data-funding-token-action]');
+    if (fundingAction) {
+        e.stopPropagation();
+        const wrap = fundingAction.closest('[data-funding-token-actions]');
+        const symbol = wrap?.dataset.tokenSymbol || '';
+        const action = fundingAction.dataset.fundingTokenAction;
+        closeAllFundingTokenMenus();
+        if (action === 'deposit') openPortfolioDeposit();
+        else if (action === 'withdraw') openPortfolioWithdrawForToken(symbol);
+        else if (action === 'transfer') openPortfolioTransferForToken(symbol);
+        return;
+    }
+
+    if (!e.target.closest('[data-funding-token-actions]')) {
+        closeAllFundingTokenMenus();
+    }
     if (!e.target.closest('[data-unit-dropdown]')) {
         document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
             wrap.querySelector('[data-unit-menu]')?.classList.add('hidden');
@@ -2320,6 +2455,7 @@ document.querySelectorAll('[data-portfolio-transfer-asset-option]').forEach(opt 
 });
 initPortfolioTransferAssetLogos();
 
+document.getElementById('portfolio-deposit-open-btn')?.addEventListener('click', openPortfolioDeposit);
 document.getElementById('portfolio-transfer-open-btn')?.addEventListener('click', openPortfolioTransferModal);
 document.getElementById('portfolio-transfer-asset')?.addEventListener('change', applyPortfolioTransferAssetUi);
 document.getElementById('portfolio-transfer-modal-close')?.addEventListener('click', closePortfolioTransferModal);
@@ -2371,6 +2507,11 @@ document.getElementById('portfolio-withdraw-network-btn')?.addEventListener('cli
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+        const openFundingMenu = document.querySelector('[data-funding-token-menu]:not(.hidden)');
+        if (openFundingMenu) {
+            closeAllFundingTokenMenus();
+            return;
+        }
         const withdrawAssetMenu = document.getElementById('portfolio-withdraw-asset-menu');
         if (withdrawAssetMenu && !withdrawAssetMenu.classList.contains('hidden')) {
             closePortfolioWithdrawAssetMenu();
