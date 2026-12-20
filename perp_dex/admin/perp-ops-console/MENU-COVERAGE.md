@@ -22,6 +22,7 @@
 | 平台配置 | 提现风控配置 | `#/withdrawal-risk-config` |
 | 平台配置 | 提现风控审核 | `#/withdrawal-risk-reviews` |
 | 平台配置 | App 更新与下载 | `#/app-distribution` |
+| 平台配置 | 法币汇率配置 | `#/platform/fiat-rate`（壳内加载 `法币汇率配置.html`） |
 | 活动数据 | 活动数据总览 | `#/dashboard` |
 | 活动数据 | 活动用户数据 | `#/activity-data` |
 | 活动运营 | 活动管理 | `#/activities` |
@@ -55,7 +56,6 @@
 | 分组 | 菜单 | 壳内路由 | 本地 HTML |
 |------|------|----------|----------|
 | 系统 | 权限与用户 | `#/platform/permissions` | `%E6%9D%83%E9%99%90%E9%85%8D%E7%BD%AE%E5%90%8E%E5%8F%B0.html#staff` |
-| 平台配置 | 法币汇率配置 | `#/platform/fiat-rate` | `%E6%B3%95%E5%B8%81%E6%B1%87%E7%8E%87%E9%85%8D%E7%BD%AE.html` |
 | 合约配置 | 交易对配置 | `#/platform/contract-trading` | `%E5%90%88%E7%BA%A6%E4%BA%A4%E6%98%93%E5%90%8E%E5%8F%B0.html` |
 | 合约配置 | 风险保障基金管理 | `#/platform/risk-fund` | `%E9%A3%8E%E9%99%A9%E4%BF%9D%E9%9A%9C%E5%9F%BA%E9%87%91%E7%AE%A1%E7%90%86.html` |
 | 用户中心 | 用户数据 | `#/platform/user-data` | `%E7%94%A8%E6%88%B7%E4%B8%AD%E5%BF%83.html` |
