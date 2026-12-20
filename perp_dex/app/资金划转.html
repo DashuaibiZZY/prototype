@@ -105,6 +105,46 @@
             cursor: pointer;
         }
         .confirm-btn:not(:disabled):active { opacity: 0.88; }
+        .funding-token-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .funding-token-row:last-child { border-bottom: none; }
+        .asset-select-trigger {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 14px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .asset-select-trigger:active { opacity: 0.72; }
+        .asset-pick-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            border-bottom: 1px solid #f3f4f6;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+        .asset-pick-row:last-child { border-bottom: none; }
+        .asset-pick-row:active { opacity: 0.72; }
+        .asset-pick-check {
+            color: #9333ea;
+            opacity: 0;
+            flex-shrink: 0;
+        }
+        .asset-pick-row.is-selected .asset-pick-check { opacity: 1; }
     </style>
 </head>
 <body>
@@ -132,13 +172,31 @@
         </div>
 
         <header class="px-2 pt-1 pb-2 flex items-center shrink-0 bg-white">
-            <a href="资产.html" class="p-2 -ml-1 text-[#111827] active:opacity-60" aria-label="返回资产">
+            <button type="button" id="nav-back-btn" class="p-2 -ml-1 text-[#111827] active:opacity-60" aria-label="返回">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </a>
-            <h1 class="flex-1 text-center text-[17px] font-bold text-[#111827] pr-10">资金划转</h1>
+            </button>
+            <h1 id="nav-title" class="flex-1 text-center text-[17px] font-bold text-[#111827] pr-10">资金划转</h1>
         </header>
 
-        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[140px] pt-1">
+        <main id="transfer-form-panel" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[140px] pt-1">
+
+            <section class="mb-1">
+                <p class="text-[12px] text-[#8c929c] font-normal mb-1">资产</p>
+                <button type="button" id="asset-picker-open" class="asset-select-trigger" aria-haspopup="dialog" aria-label="选择划转资产">
+                    <span class="flex items-center justify-between gap-3 w-full">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span id="asset-row-logo" class="w-9 h-9 shrink-0" aria-hidden="true"></span>
+                            <span class="min-w-0 text-left">
+                                <span id="asset-row-symbol" class="block text-[15px] font-bold text-[#111827] leading-tight">USDC</span>
+                                <span id="asset-row-name" class="block text-[11px] text-[#9ca3af] leading-tight mt-0.5 truncate">USD Coin</span>
+                            </span>
+                        </span>
+                        <svg class="w-4 h-4 text-[#9ca3af] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 6l6 6-6 6"/>
+                        </svg>
+                    </span>
+                </button>
+            </section>
 
             <section class="space-y-0">
                 <div class="acct-card">
@@ -192,9 +250,15 @@
 
         </main>
 
-        <footer class="absolute bottom-0 inset-x-0 bg-white border-t border-[#f3f4f6] px-4 pt-3 pb-8 z-10">
+        <main id="transfer-picker-panel" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 pb-8 pt-1">
+            <h2 class="sr-only">选择资产</h2>
+            <p class="text-[14px] font-bold text-[#111827] mb-1">代币列表</p>
+            <div id="asset-picker-list" role="listbox" aria-label="选择划转资产"></div>
+        </main>
+
+        <footer id="transfer-footer" class="absolute bottom-0 inset-x-0 bg-white border-t border-[#f3f4f6] px-4 pt-3 pb-8 z-10">
             <p class="text-center text-[11px] text-[#8c929c] mb-3">
-                手续费 <span class="font-semibold text-[#4b5563]">0 USDC</span>
+                手续费 <span id="transfer-fee-line" class="font-semibold text-[#4b5563]">0 USDC</span>
                 <span class="mx-1.5 text-[#d1d5db]">·</span>
                 即时完成
             </p>
@@ -207,22 +271,59 @@
 <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold px-4 py-2 rounded-full opacity-0 pointer-events-none transition-opacity z-50"></div>
 
 <script>
-const MIN_TRANSFER = 0.000001;
-const ASSET = (() => {
-    const params = new URLSearchParams(window.location.search);
-    const a = (params.get('asset') || 'USDC').toUpperCase();
-    return a === 'USDC' ? 'USDC' : 'USDC';
-})();
-
-const DEMO = {
-    fundingAvailable: 0,
-    contractBalance: 957524.648011,
+const TRANSFER_ASSETS = {
+    USDC: {
+        displayName: 'USD Coin',
+        min: 0.000001,
+        fee: 0,
+        fundingAvailable: 0,
+        contractBalance: 957524.648011,
+    },
+    USDT: {
+        displayName: 'Tether USD',
+        min: 0.000001,
+        fee: 0.001,
+        fundingAvailable: 2500.75,
+        contractBalance: 128840.5023,
+    },
 };
 
+const TRANSFER_ASSET_CODES = ['USDC', 'USDT'];
+
+function stableTokenLogoSvg(code, className = 'w-full h-full') {
+    if (code === 'USDT') {
+        return `<svg class="${className}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#26A17B"/>
+            <path fill="#fff" d="M17.95 17.36v-.01c-.11.01-.74.05-2.1.05-1.09 0-1.86-.03-2.13-.05v.01c-4.17-.18-7.3-.91-7.3-1.79 0-.88 3.13-1.61 7.3-1.79v2.85c.28.02.98.06 2.14.06 1.58 0 2.37-.07 2.37-.07V13.8c4.28.18 7.48.92 7.48 1.79 0 .87-3.2 1.6-7.48 1.77Zm0-3.86V11.5h5.95V8.05H8.05v3.45h5.95v1.99c-4.75.22-8.32 1.14-8.32 2.24s3.57 2.02 8.32 2.24v7.02h3.95v-7.01c4.74-.22 8.29-1.14 8.29-2.24s-3.55-2.02-8.29-2.25Z"/>
+        </svg>`;
+    }
+    return `<svg class="${className}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="16" cy="16" r="16" fill="#2775CA"/>
+        <path fill="#fff" d="M20.02 18.38c0-2.04-1.22-2.8-3.66-3.1-1.74-.24-2.09-.73-2.09-1.57 0-.84.63-1.38 1.9-1.38 1.14 0 1.76.39 2.07 1.28.04.13.16.21.3.21h.97c.17 0 .31-.14.31-.31v-.04c-.22-1.24-1.01-2.16-2.22-2.44v-1.43c0-.17-.14-.31-.31-.31h-.93c-.17 0-.31.14-.31.31v1.36c-1.49.31-2.43 1.25-2.43 2.55 0 1.96 1.19 2.74 3.68 3.04 1.62.23 2.07.64 2.07 1.65 0 .97-.85 1.64-2.04 1.64-1.61 0-2.15-.68-2.32-1.61a.31.31 0 0 0-.3-.25h-1c-.17 0-.31.14-.31.32v.04c.25 1.49 1.17 2.43 2.76 2.71v1.37c0 .17.14.31.31.31h.93c.17 0 .31-.14.31-.31v-1.34c1.5-.29 2.46-1.25 2.46-2.58Z"/>
+        <path fill="#fff" fill-opacity="0.65" d="M13.2 21.05c-2.89-1.08-4.35-3.73-3.65-6.48.51-1.9 1.98-3.37 3.88-3.88 2.75-.7 5.4.76 6.48 3.65.26.7.4 1.44.4 2.19v.28c0 .17-.14.31-.31.31h-1.36c-.14 0-.26-.09-.3-.22-.53-1.72-2.35-2.69-4.07-2.16-1.02.32-1.84 1.14-2.16 2.16-.53 1.72.44 3.54 2.16 4.07.14.04.22.16.22.3v1.36c0 .17-.14.31-.31.31h-.28c-.75 0-1.49-.14-2.19-.4Z"/>
+    </svg>`;
+}
+
+function getAssetCodeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const a = (params.get('asset') || 'USDC').toUpperCase();
+    return TRANSFER_ASSETS[a] ? a : 'USDC';
+}
+
 const state = {
+    asset: getAssetCodeFromUrl(),
+    uiStep: 'form',
     direction: 'funding-to-contract',
     amount: '',
 };
+
+function getAssetConfig() {
+    return TRANSFER_ASSETS[state.asset];
+}
+
+function minTransferForAsset() {
+    return getAssetConfig().min;
+}
 
 function fmtUsdc(n) {
     if (n === null || n === undefined || isNaN(n)) return '0';
@@ -241,8 +342,9 @@ function parseAmount(raw) {
 }
 
 function transferableAmount() {
-    if (state.direction === 'funding-to-contract') return DEMO.fundingAvailable;
-    return DEMO.contractBalance;
+    const cfg = getAssetConfig();
+    if (state.direction === 'funding-to-contract') return cfg.fundingAvailable;
+    return cfg.contractBalance;
 }
 
 function accountLabels() {
@@ -253,16 +355,17 @@ function accountLabels() {
 }
 
 function balancesForView() {
+    const cfg = getAssetConfig();
     if (state.direction === 'funding-to-contract') {
         return {
-            from: DEMO.fundingAvailable,
-            to: DEMO.contractBalance,
+            from: cfg.fundingAvailable,
+            to: cfg.contractBalance,
             toAccent: true,
         };
     }
     return {
-        from: DEMO.contractBalance,
-        to: DEMO.fundingAvailable,
+        from: cfg.contractBalance,
+        to: cfg.fundingAvailable,
         toAccent: false,
     };
 }
@@ -278,20 +381,105 @@ function sanitizeInput(val) {
 function updateConfirmState() {
     const amt = parseAmount(state.amount);
     const max = transferableAmount();
-    const valid = !isNaN(amt) && amt >= MIN_TRANSFER && amt <= max + 1e-12;
+    const min = minTransferForAsset();
+    const valid = !isNaN(amt) && amt >= min && amt <= max + 1e-12;
     document.getElementById('confirm-btn').disabled = !valid;
+}
+
+function renderAssetUi() {
+    const cfg = getAssetConfig();
+    const unit = state.asset;
+    document.getElementById('asset-row-logo').innerHTML = stableTokenLogoSvg(unit);
+    document.getElementById('asset-row-symbol').textContent = unit;
+    document.getElementById('asset-row-name').textContent = cfg.displayName;
+    document.getElementById('asset-unit').textContent = unit;
+    const fee = cfg.fee;
+    const feeText = fee > 0 ? `${fmtUsdc(fee)} ${unit}` : `0 ${unit}`;
+    document.getElementById('transfer-fee-line').textContent = feeText;
+    document.querySelectorAll('#asset-picker-list [data-asset-code]').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.assetCode === unit);
+        btn.setAttribute('aria-selected', btn.dataset.assetCode === unit ? 'true' : 'false');
+    });
 }
 
 function renderAccounts() {
     const labels = accountLabels();
     const bal = balancesForView();
+    const unit = state.asset;
     document.getElementById('from-account-label').textContent = labels.from;
     document.getElementById('to-account-label').textContent = labels.to;
-    document.getElementById('from-balance').textContent = fmtUsdc(bal.from) + ' ' + ASSET;
+    document.getElementById('from-balance').textContent = fmtUsdc(bal.from) + ' ' + unit;
     const toEl = document.getElementById('to-balance');
-    toEl.textContent = fmtUsdc(bal.to) + ' ' + ASSET;
+    toEl.textContent = fmtUsdc(bal.to) + ' ' + unit;
     toEl.className = 'mt-1 text-[13px] font-semibold tabular-nums ' + (bal.toAccent ? 'text-[#2563eb]' : 'text-[#111827]');
-    document.getElementById('transferable-text').textContent = fmtUsdc(transferableAmount()) + ' ' + ASSET;
+    document.getElementById('transferable-text').textContent = fmtUsdc(transferableAmount()) + ' ' + unit;
+    renderAssetUi();
+}
+
+function buildAssetPickerList() {
+    const list = document.getElementById('asset-picker-list');
+    list.innerHTML = TRANSFER_ASSET_CODES.map(code => {
+        const cfg = TRANSFER_ASSETS[code];
+        const logo = stableTokenLogoSvg(code, 'w-9 h-9');
+        return `<button type="button" class="asset-pick-row" data-asset-code="${code}" role="option" aria-selected="false">
+            <span class="flex items-center gap-3 min-w-0">
+                <span class="shrink-0" aria-hidden="true">${logo}</span>
+                <span class="min-w-0 text-left">
+                    <span class="block text-[15px] font-bold text-[#111827] leading-tight">${code}</span>
+                    <span class="block text-[11px] text-[#9ca3af] leading-tight mt-0.5 truncate">${cfg.displayName}</span>
+                </span>
+            </span>
+            <svg class="w-5 h-5 asset-pick-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </button>`;
+    }).join('');
+    list.querySelectorAll('[data-asset-code]').forEach(btn => {
+        btn.addEventListener('click', () => setTransferAsset(btn.dataset.assetCode));
+    });
+}
+
+function syncAssetQueryParam() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('asset', state.asset);
+    window.history.replaceState({}, '', url.pathname + url.search);
+}
+
+function setTransferAsset(code) {
+    if (!TRANSFER_ASSETS[code] || code === state.asset) {
+        closeAssetPicker();
+        return;
+    }
+    state.asset = code;
+    state.amount = '';
+    document.getElementById('amount-input').value = '';
+    syncAssetQueryParam();
+    renderAccounts();
+    updateConfirmState();
+    closeAssetPicker();
+}
+
+function openAssetPicker() {
+    state.uiStep = 'picker';
+    document.getElementById('transfer-form-panel').classList.add('hidden');
+    document.getElementById('transfer-picker-panel').classList.remove('hidden');
+    document.getElementById('transfer-footer').classList.add('hidden');
+    document.getElementById('nav-title').textContent = '选择资产';
+    renderAssetUi();
+}
+
+function closeAssetPicker() {
+    state.uiStep = 'form';
+    document.getElementById('transfer-picker-panel').classList.add('hidden');
+    document.getElementById('transfer-form-panel').classList.remove('hidden');
+    document.getElementById('transfer-footer').classList.remove('hidden');
+    document.getElementById('nav-title').textContent = '资金划转';
+}
+
+function handleNavBack() {
+    if (state.uiStep === 'picker') {
+        closeAssetPicker();
+        return;
+    }
+    window.location.href = '资产.html';
 }
 
 function setAmountFromMax() {
@@ -338,13 +526,15 @@ function showToast(msg) {
 function confirmTransfer() {
     const amt = parseAmount(state.amount);
     const max = transferableAmount();
-    if (isNaN(amt) || amt < MIN_TRANSFER || amt > max) return;
-  if (state.direction === 'funding-to-contract') {
-        DEMO.fundingAvailable = floor6(DEMO.fundingAvailable - amt);
-        DEMO.contractBalance = floor6(DEMO.contractBalance + amt);
+    const min = minTransferForAsset();
+    const cfg = getAssetConfig();
+    if (isNaN(amt) || amt < min || amt > max) return;
+    if (state.direction === 'funding-to-contract') {
+        cfg.fundingAvailable = floor6(cfg.fundingAvailable - amt);
+        cfg.contractBalance = floor6(cfg.contractBalance + amt);
     } else {
-        DEMO.contractBalance = floor6(DEMO.contractBalance - amt);
-        DEMO.fundingAvailable = floor6(DEMO.fundingAvailable + amt);
+        cfg.contractBalance = floor6(cfg.contractBalance - amt);
+        cfg.fundingAvailable = floor6(cfg.fundingAvailable + amt);
     }
     state.amount = '';
     document.getElementById('amount-input').value = '';
@@ -353,7 +543,9 @@ function confirmTransfer() {
     showToast('划转成功');
 }
 
-document.getElementById('asset-unit').textContent = ASSET;
+buildAssetPickerList();
+document.getElementById('nav-back-btn').addEventListener('click', handleNavBack);
+document.getElementById('asset-picker-open').addEventListener('click', openAssetPicker);
 document.getElementById('swap-btn').addEventListener('click', toggleDirection);
 document.getElementById('max-btn').addEventListener('click', setAmountFromMax);
 document.querySelectorAll('[data-pct]').forEach(btn => {
