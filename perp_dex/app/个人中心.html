@@ -25,7 +25,7 @@
             position: relative; display: flex; flex-direction: column;
         }
         .hub-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-        .hub-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 12px; text-decoration: none; color: #111827; }
+        .hub-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 12px; text-decoration: none; color: #111827; border: none; background: transparent; cursor: pointer; font: inherit; }
         .hub-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #f9fafb; border: 1px solid #f3f4f6; }
         .hub-icon svg { width: 20px; height: 20px; }
         .hub-label { font-size: 10px; font-weight: 800; color: #374151; }
@@ -42,8 +42,17 @@
 </div>
 
 <div class="proto-grid" id="proto-grid"></div>
+<div id="proto-hub-toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold px-4 py-2 rounded-full opacity-0 pointer-events-none transition-opacity z-[200]"></div>
 
 <script>
+function showProtoHubToast(msg) {
+    const t = document.getElementById('proto-hub-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('opacity-0');
+    clearTimeout(showProtoHubToast._timer);
+    showProtoHubToast._timer = setTimeout(() => t.classList.add('opacity-0'), 1800);
+}
 function headerHtml() {
     return `
         <header class="flex justify-between items-center px-5 pt-12 pb-2 shrink-0">
@@ -88,14 +97,14 @@ function hubContentHtml(cfg) {
                 <div class="hub-icon text-gray-800"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
                 <span class="hub-label">永续交易</span>
             </a>
-            <a href="充值.html" class="hub-item">
+            <button type="button" class="hub-item" onclick="showProtoHubToast('充值功能原型')">
                 <div class="hub-icon text-emerald-600"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></div>
                 <span class="hub-label">充值</span>
-            </a>
-            <a href="提现.html" class="hub-item">
+            </button>
+            <button type="button" class="hub-item" onclick="showProtoHubToast('提现功能原型')">
                 <div class="hub-icon text-orange-500"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg></div>
                 <span class="hub-label">提现</span>
-            </a>
+            </button>
             <span class="hub-item">
                 <div class="hub-icon text-blue-600"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg></div>
                 <span class="hub-label">划转</span>
