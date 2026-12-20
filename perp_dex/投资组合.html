@@ -912,12 +912,35 @@
             <!-- 资产 -->
             <div class="space-y-2">
                 <p class="text-[12px] font-bold text-gray-500">资产</p>
-                <div class="relative">
-                    <select id="portfolio-withdraw-asset" class="w-full appearance-none flex items-center gap-3 p-3.5 pr-10 rounded-lg border border-gray-200 bg-gray-50/80 hover:bg-gray-50 transition text-[13px] font-black text-gray-900 outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 cursor-pointer">
+                <div class="relative" id="portfolio-withdraw-asset-dropdown" data-portfolio-withdraw-asset-dropdown>
+                    <select id="portfolio-withdraw-asset" class="sr-only" tabindex="-1" aria-hidden="true">
                         <option value="USDC" selected>USDC</option>
                         <option value="USDT">USDT</option>
                     </select>
-                    <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    <button type="button" id="portfolio-withdraw-asset-btn" class="w-full flex items-center gap-3 p-3.5 rounded-lg border border-gray-200 bg-gray-50/80 hover:bg-gray-50 transition text-left" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="portfolio-withdraw-asset-symbol portfolio-withdraw-asset-name">
+                        <span id="portfolio-withdraw-asset-logo" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden" aria-hidden="true"></span>
+                        <span class="flex-1 min-w-0">
+                            <span id="portfolio-withdraw-asset-symbol" class="block text-[13px] font-black text-gray-900">USDC</span>
+                            <span id="portfolio-withdraw-asset-fullname" class="block text-[11px] font-medium text-gray-500 mt-0.5">USD Coin</span>
+                        </span>
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                    <div id="portfolio-withdraw-asset-menu" class="hidden absolute left-0 right-0 top-full mt-1 z-20 rounded-lg border border-gray-200 bg-white shadow-lg py-1" role="listbox" aria-label="选择提现资产">
+                        <button type="button" class="portfolio-withdraw-asset-option w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-gray-50 transition" data-portfolio-withdraw-asset-option="USDC" role="option" aria-selected="true">
+                            <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden portfolio-withdraw-asset-option-logo" data-asset="USDC" aria-hidden="true"></span>
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-[13px] font-black text-gray-900">USDC</span>
+                                <span class="block text-[11px] font-medium text-gray-500 mt-0.5">USD Coin</span>
+                            </span>
+                        </button>
+                        <button type="button" class="portfolio-withdraw-asset-option w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-gray-50 transition" data-portfolio-withdraw-asset-option="USDT" role="option" aria-selected="false">
+                            <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden portfolio-withdraw-asset-option-logo" data-asset="USDT" aria-hidden="true"></span>
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-[13px] font-black text-gray-900">USDT</span>
+                                <span class="block text-[11px] font-medium text-gray-500 mt-0.5">Tether USD</span>
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1472,6 +1495,7 @@ function applyDemoState(key) {
 
 /* ==================== 估值单位下拉与三视图全局联动 ==================== */
 function closeAllUnitDropdowns() {
+    closePortfolioWithdrawAssetMenu();
     document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
         wrap.querySelector('[data-unit-menu]')?.classList.add('hidden');
         wrap.querySelector('[data-unit-toggle]')?.setAttribute('aria-expanded', 'false');
@@ -1690,6 +1714,7 @@ function closeVipFeeModal() {
 /* ==================== 提现弹窗（顶部提现入口 · 原型） ==================== */
 const PORTFOLIO_WITHDRAW_ASSETS = {
     USDC: {
+        displayName: 'USD Coin',
         min: 0.100001,
         fee: 0.1,
         feeLabel: '0.100000',
@@ -1698,6 +1723,7 @@ const PORTFOLIO_WITHDRAW_ASSETS = {
         contract: '0xaf88d065e77c8cC2239327C0EDb298c204c9c977',
     },
     USDT: {
+        displayName: 'Tether USD',
         min: 1.000001,
         fee: 0.15,
         feeLabel: '0.150000',
@@ -1706,6 +1732,62 @@ const PORTFOLIO_WITHDRAW_ASSETS = {
         contract: '0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9',
     },
 };
+
+function portfolioWithdrawTokenLogoSvg(code) {
+    if (code === 'USDT') {
+        return `<svg class="w-full h-full" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#26A17B"/>
+            <path fill="#fff" d="M17.95 17.36v-.01c-.11.01-.74.05-2.1.05-1.09 0-1.86-.03-2.13-.05v.01c-4.17-.18-7.3-.91-7.3-1.79 0-.88 3.13-1.61 7.3-1.79v2.85c.28.02.98.06 2.14.06 1.58 0 2.37-.07 2.37-.07V13.8c4.28.18 7.48.92 7.48 1.79 0 .87-3.2 1.6-7.48 1.77Zm0-3.86V11.5h5.95V8.05H8.05v3.45h5.95v1.99c-4.75.22-8.32 1.14-8.32 2.24s3.57 2.02 8.32 2.24v7.02h3.95v-7.01c4.74-.22 8.29-1.14 8.29-2.24s-3.55-2.02-8.29-2.25Z"/>
+        </svg>`;
+    }
+    return `<svg class="w-full h-full" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="16" cy="16" r="16" fill="#2775CA"/>
+        <path fill="#fff" d="M20.02 18.38c0-2.04-1.22-2.8-3.66-3.1-1.74-.24-2.09-.73-2.09-1.57 0-.84.63-1.38 1.9-1.38 1.14 0 1.76.39 2.07 1.28.04.13.16.21.3.21h.97c.17 0 .31-.14.31-.31v-.04c-.22-1.24-1.01-2.16-2.22-2.44v-1.43c0-.17-.14-.31-.31-.31h-.93c-.17 0-.31.14-.31.31v1.36c-1.49.31-2.43 1.25-2.43 2.55 0 1.96 1.19 2.74 3.68 3.04 1.62.23 2.07.64 2.07 1.65 0 .97-.85 1.64-2.04 1.64-1.61 0-2.15-.68-2.32-1.61a.31.31 0 0 0-.3-.25h-1c-.17 0-.31.14-.31.32v.04c.25 1.49 1.17 2.43 2.76 2.71v1.37c0 .17.14.31.31.31h.93c.17 0 .31-.14.31-.31v-1.34c1.5-.29 2.46-1.25 2.46-2.58Z"/>
+        <path fill="#fff" fill-opacity="0.65" d="M13.2 21.05c-2.89-1.08-4.35-3.73-3.65-6.48.51-1.9 1.98-3.37 3.88-3.88 2.75-.7 5.4.76 6.48 3.65.26.7.4 1.44.4 2.19v.28c0 .17-.14.31-.31.31h-1.36c-.14 0-.26-.09-.3-.22-.53-1.72-2.35-2.69-4.07-2.16-1.02.32-1.84 1.14-2.16 2.16-.53 1.72.44 3.54 2.16 4.07.14.04.22.16.22.3v1.36c0 .17-.14.31-.31.31h-.28c-.75 0-1.49-.14-2.19-.4Z"/>
+    </svg>`;
+}
+
+function closePortfolioWithdrawAssetMenu() {
+    const menu = document.getElementById('portfolio-withdraw-asset-menu');
+    const btn = document.getElementById('portfolio-withdraw-asset-btn');
+    menu?.classList.add('hidden');
+    btn?.setAttribute('aria-expanded', 'false');
+}
+
+function syncPortfolioWithdrawAssetPickerRow() {
+    const cfg = getPortfolioWithdrawAssetConfig();
+    const logoEl = document.getElementById('portfolio-withdraw-asset-logo');
+    const symbolEl = document.getElementById('portfolio-withdraw-asset-symbol');
+    const nameEl = document.getElementById('portfolio-withdraw-asset-fullname');
+    if (logoEl) logoEl.innerHTML = portfolioWithdrawTokenLogoSvg(cfg.code);
+    if (symbolEl) symbolEl.textContent = cfg.code;
+    if (nameEl) nameEl.textContent = cfg.displayName || cfg.code;
+    document.querySelectorAll('[data-portfolio-withdraw-asset-option]').forEach(opt => {
+        const active = opt.dataset.portfolioWithdrawAssetOption === cfg.code;
+        opt.classList.toggle('bg-violet-50/80', active);
+        opt.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+}
+
+function initPortfolioWithdrawAssetLogos() {
+    document.querySelectorAll('.portfolio-withdraw-asset-option-logo').forEach(el => {
+        const code = el.dataset.asset;
+        if (code) el.innerHTML = portfolioWithdrawTokenLogoSvg(code);
+    });
+    syncPortfolioWithdrawAssetPickerRow();
+}
+
+function setPortfolioWithdrawAsset(code) {
+    const assetEl = document.getElementById('portfolio-withdraw-asset');
+    if (!assetEl || !PORTFOLIO_WITHDRAW_ASSETS[code]) return;
+    if (assetEl.value === code) {
+        closePortfolioWithdrawAssetMenu();
+        return;
+    }
+    assetEl.value = code;
+    closePortfolioWithdrawAssetMenu();
+    assetEl.dispatchEvent(new Event('change', { bubbles: true }));
+}
 
 function getPortfolioWithdrawAssetConfig() {
     const assetEl = document.getElementById('portfolio-withdraw-asset');
@@ -1762,6 +1844,8 @@ function applyPortfolioWithdrawAssetUi() {
     document.querySelectorAll('#portfolio-withdraw-notice-asset').forEach(el => {
         el.textContent = unit;
     });
+
+    syncPortfolioWithdrawAssetPickerRow();
 }
 
 function refreshPortfolioWithdrawModal() {
@@ -1809,6 +1893,7 @@ function openPortfolioWithdrawModal() {
 }
 
 function closePortfolioWithdrawModal() {
+    closePortfolioWithdrawAssetMenu();
     const modal = document.getElementById('portfolio-withdraw-modal');
     if (modal) modal.classList.add('hidden');
 }
@@ -1836,7 +1921,13 @@ document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
 
 document.addEventListener('click', e => {
     if (!e.target.closest('[data-unit-dropdown]')) {
-        closeAllUnitDropdowns();
+        document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
+            wrap.querySelector('[data-unit-menu]')?.classList.add('hidden');
+            wrap.querySelector('[data-unit-toggle]')?.setAttribute('aria-expanded', 'false');
+        });
+    }
+    if (!e.target.closest('[data-portfolio-withdraw-asset-dropdown]')) {
+        closePortfolioWithdrawAssetMenu();
     }
     if (e.target.closest('[data-open-vip-modal]')) {
         openVipFeeModal();
@@ -1847,6 +1938,28 @@ document.getElementById('vip-fee-modal-close').addEventListener('click', closeVi
 document.getElementById('vip-fee-modal').addEventListener('click', e => {
     if (e.target.id === 'vip-fee-modal') closeVipFeeModal();
 });
+
+document.getElementById('portfolio-withdraw-asset-btn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const menu = document.getElementById('portfolio-withdraw-asset-menu');
+    const btn = document.getElementById('portfolio-withdraw-asset-btn');
+    if (!menu || !btn) return;
+    const willOpen = menu.classList.contains('hidden');
+    closeAllUnitDropdowns();
+    if (willOpen) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+    } else {
+        closePortfolioWithdrawAssetMenu();
+    }
+});
+document.querySelectorAll('[data-portfolio-withdraw-asset-option]').forEach(opt => {
+    opt.addEventListener('click', e => {
+        e.stopPropagation();
+        setPortfolioWithdrawAsset(opt.dataset.portfolioWithdrawAssetOption);
+    });
+});
+initPortfolioWithdrawAssetLogos();
 
 document.getElementById('portfolio-withdraw-open-btn')?.addEventListener('click', openPortfolioWithdrawModal);
 document.getElementById('portfolio-withdraw-asset')?.addEventListener('change', () => {
@@ -1876,6 +1989,11 @@ document.getElementById('portfolio-withdraw-network-btn')?.addEventListener('cli
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+        const assetMenu = document.getElementById('portfolio-withdraw-asset-menu');
+        if (assetMenu && !assetMenu.classList.contains('hidden')) {
+            closePortfolioWithdrawAssetMenu();
+            return;
+        }
         closePortfolioWithdrawModal();
         closeVipFeeModal();
         closeAllUnitDropdowns();
