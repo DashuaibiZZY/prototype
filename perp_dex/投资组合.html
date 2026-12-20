@@ -418,7 +418,7 @@
                 <button type="button" class="px-4 py-2 bg-orange-500 text-white rounded text-[11px] font-black hover:bg-orange-600 transition flex items-center gap-1.5 shadow-sm shadow-orange-500/20">
                     待处理<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-black leading-none ring-2 ring-white/90" id="pending-count-badge">5</span>
                 </button>
-                <button type="button" class="px-5 py-2 bg-gray-900 text-white rounded text-[11px] font-black hover:bg-black transition">划转</button>
+                <button type="button" id="transfer-open-btn" class="px-5 py-2 bg-gray-900 text-white rounded text-[11px] font-black hover:bg-black transition">划转</button>
                 <button type="button" class="px-5 py-2 border border-gray-200 bg-white text-gray-800 rounded text-[11px] font-black hover:bg-gray-50 transition">提现</button>
                 <button type="button" class="px-5 py-2 bg-blue-600 text-white rounded text-[11px] font-black hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition">充值</button>
             </div>
@@ -896,6 +896,88 @@
                     <li>VIP等级会根据用户近14天合约交易量重新匹配，若交易量不满足当前等级要求，系统将在T+1日内按平台规则调整至对应等级。</li>
                 </ul>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- 提现 USDC 弹窗（划转按钮打开 · 原型演示） -->
+<div id="portfolio-withdraw-modal" class="hidden fixed inset-0 z-[2100] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="portfolio-withdraw-modal-title">
+    <div class="bg-white w-full max-w-[420px] max-h-[92vh] overflow-y-auto rounded-xl shadow-2xl border border-gray-100">
+        <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
+            <h2 id="portfolio-withdraw-modal-title" class="text-[16px] font-black tracking-tight text-gray-900">提现 USDC</h2>
+            <button type="button" id="portfolio-withdraw-modal-close" class="w-7 h-7 rounded-md flex items-center justify-center text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="关闭弹窗">✕</button>
+        </div>
+
+        <div class="px-5 py-5 space-y-5">
+            <!-- 提现网络 -->
+            <div class="space-y-2">
+                <p class="text-[12px] font-bold text-gray-500">提现网络</p>
+                <button type="button" id="portfolio-withdraw-network-btn" class="w-full flex items-center gap-3 p-3.5 rounded-lg border border-gray-200 bg-gray-50/80 hover:bg-gray-50 transition text-left">
+                    <span class="w-9 h-9 rounded-full bg-[#213147] flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7.5V16.5L12 22L22 16.5V7.5L12 2Z" stroke="#9DCCED" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M12 7.5L7.5 10V14L12 16.5L16.5 14V10L12 7.5Z" fill="#213147" stroke="#9DCCED" stroke-width="1"/>
+                        </svg>
+                    </span>
+                    <span class="flex-1 min-w-0">
+                        <span class="block text-[13px] font-black text-gray-900">Arbitrum One</span>
+                        <span class="block text-[11px] font-medium text-gray-500 mt-0.5">网络费 0.100000 USDC · 预计约 20 分钟</span>
+                    </span>
+                    <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- 提现地址 -->
+            <div class="space-y-2">
+                <p class="text-[12px] font-bold text-gray-500">提现地址</p>
+                <input type="text" id="portfolio-withdraw-address" autocomplete="off" placeholder="输入目标收款地址" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] font-medium text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition">
+                <p class="text-[11px] text-gray-500 leading-relaxed">请确认收款地址支持 <span class="font-bold text-gray-700">Arbitrum One</span> 网络；错误网络可能导致资产丢失。</p>
+            </div>
+
+            <!-- 提现金额 -->
+            <div class="space-y-2">
+                <p class="text-[12px] font-bold text-gray-500">提现金额</p>
+                <p class="text-[11px] font-semibold text-gray-400">最低 0.100001 USDC</p>
+                <div class="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 focus-within:border-gray-400 focus-within:ring-2 focus-within:ring-gray-100 transition">
+                    <input type="text" inputmode="decimal" id="portfolio-withdraw-amount" placeholder="0.00" class="flex-1 min-w-0 border-0 outline-none text-[15px] font-black font-mono text-gray-900 placeholder:text-gray-300 bg-transparent py-1.5">
+                    <span class="text-[12px] font-black text-gray-700 shrink-0">USDC</span>
+                    <button type="button" id="portfolio-withdraw-max-btn" class="text-[12px] font-black text-violet-600 hover:text-violet-700 shrink-0 px-1">最大</button>
+                </div>
+                <p class="text-[11px] font-semibold text-gray-500">可用 <span id="portfolio-withdraw-available" class="font-mono font-bold text-gray-800">0.00</span> USDC</p>
+            </div>
+
+            <!-- 费用摘要 -->
+            <div class="space-y-2.5 pt-1 border-t border-gray-100">
+                <div class="flex justify-between items-center text-[12px]">
+                    <span class="font-semibold text-gray-500">预计处理</span>
+                    <span class="font-bold text-gray-900">20 min</span>
+                </div>
+                <div class="flex justify-between items-center text-[12px]">
+                    <span class="font-semibold text-gray-500">本次扣除</span>
+                    <span id="portfolio-withdraw-deduct" class="font-mono font-bold text-gray-900">-- USDC</span>
+                </div>
+                <div class="flex justify-between items-center text-[12px]">
+                    <span class="font-semibold text-gray-500">网络费</span>
+                    <span class="font-mono font-bold text-gray-900">0.100000 USDC</span>
+                </div>
+                <div class="flex justify-between items-center text-[12px]">
+                    <span class="font-semibold text-gray-500">预计到账</span>
+                    <span id="portfolio-withdraw-arrival" class="font-mono font-black text-teal-600">-- USDC</span>
+                </div>
+                <div class="flex justify-between items-center text-[12px]">
+                    <span class="font-semibold text-gray-500">今日剩余额度</span>
+                    <span class="font-mono font-bold text-gray-900">6,000 USDC</span>
+                </div>
+            </div>
+
+            <!-- 风险提示 -->
+            <div class="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 space-y-2 text-[11px] text-amber-900 leading-relaxed">
+                <p><span class="font-black">USDC 合约地址（Arbitrum）：</span><span class="font-mono break-all">0xaf88d065e77c8cC2239327C0EDb298c204c9c977</span></p>
+                <p>请勿向合约地址提现；请与收款平台核对是否为 Arbitrum One 网络上的 USDC。</p>
+                <p>链上转账一经确认无法撤回，请务必核对网络、地址与金额。</p>
+            </div>
+
+            <button type="button" id="portfolio-withdraw-submit" disabled class="w-full py-3.5 rounded-lg text-[13px] font-black transition bg-gray-200 text-gray-400 cursor-not-allowed">核对提现信息</button>
         </div>
     </div>
 </div>
@@ -1593,6 +1675,69 @@ function closeVipFeeModal() {
     document.getElementById('vip-fee-modal').classList.add('hidden');
 }
 
+/* ==================== 提现 USDC 弹窗（划转入口 · 原型） ==================== */
+const PORTFOLIO_WITHDRAW_FEE = 0.1;
+const PORTFOLIO_WITHDRAW_MIN = 0.100001;
+const PORTFOLIO_WITHDRAW_AVAILABLE = 0;
+
+function formatPortfolioWithdrawAmount(n) {
+    if (!Number.isFinite(n) || n <= 0) return '--';
+    const s = n.toFixed(6).replace(/\.?0+$/, '');
+    return s.includes('.') ? s : s + '.00';
+}
+
+function parsePortfolioWithdrawAmount(raw) {
+    const t = String(raw || '').trim();
+    if (!t) return NaN;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : NaN;
+}
+
+function refreshPortfolioWithdrawModal() {
+    const addrEl = document.getElementById('portfolio-withdraw-address');
+    const amtEl = document.getElementById('portfolio-withdraw-amount');
+    const deductEl = document.getElementById('portfolio-withdraw-deduct');
+    const arrivalEl = document.getElementById('portfolio-withdraw-arrival');
+    const submitEl = document.getElementById('portfolio-withdraw-submit');
+    if (!addrEl || !amtEl || !submitEl) return;
+
+    const addr = addrEl.value.trim();
+    const amount = parsePortfolioWithdrawAmount(amtEl.value);
+
+    if (deductEl) {
+        deductEl.textContent = amount > 0 ? `${formatPortfolioWithdrawAmount(amount)} USDC` : '-- USDC';
+    }
+    if (arrivalEl) {
+        if (amount > PORTFOLIO_WITHDRAW_FEE) {
+            arrivalEl.textContent = `${formatPortfolioWithdrawAmount(amount - PORTFOLIO_WITHDRAW_FEE)} USDC`;
+        } else {
+            arrivalEl.textContent = '-- USDC';
+        }
+    }
+
+    const canSubmit = addr.length > 0 && amount >= PORTFOLIO_WITHDRAW_MIN;
+    submitEl.disabled = !canSubmit;
+    submitEl.classList.toggle('bg-gray-200', !canSubmit);
+    submitEl.classList.toggle('text-gray-400', !canSubmit);
+    submitEl.classList.toggle('cursor-not-allowed', !canSubmit);
+    submitEl.classList.toggle('bg-gray-900', canSubmit);
+    submitEl.classList.toggle('text-white', canSubmit);
+    submitEl.classList.toggle('hover:bg-black', canSubmit);
+    submitEl.classList.toggle('shadow-sm', canSubmit);
+}
+
+function openPortfolioWithdrawModal() {
+    const modal = document.getElementById('portfolio-withdraw-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    refreshPortfolioWithdrawModal();
+}
+
+function closePortfolioWithdrawModal() {
+    const modal = document.getElementById('portfolio-withdraw-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
 // 估值单位下拉事件绑定（3 处互相同步联动）
 document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
     const toggleBtn = wrap.querySelector('[data-unit-toggle]');
@@ -1627,8 +1772,31 @@ document.getElementById('vip-fee-modal-close').addEventListener('click', closeVi
 document.getElementById('vip-fee-modal').addEventListener('click', e => {
     if (e.target.id === 'vip-fee-modal') closeVipFeeModal();
 });
+
+document.getElementById('transfer-open-btn')?.addEventListener('click', openPortfolioWithdrawModal);
+document.getElementById('portfolio-withdraw-modal-close')?.addEventListener('click', closePortfolioWithdrawModal);
+document.getElementById('portfolio-withdraw-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'portfolio-withdraw-modal') closePortfolioWithdrawModal();
+});
+document.getElementById('portfolio-withdraw-address')?.addEventListener('input', refreshPortfolioWithdrawModal);
+document.getElementById('portfolio-withdraw-amount')?.addEventListener('input', refreshPortfolioWithdrawModal);
+document.getElementById('portfolio-withdraw-max-btn')?.addEventListener('click', () => {
+    const amtEl = document.getElementById('portfolio-withdraw-amount');
+    if (!amtEl) return;
+    amtEl.value = PORTFOLIO_WITHDRAW_AVAILABLE > 0 ? String(PORTFOLIO_WITHDRAW_AVAILABLE) : '0.00';
+    refreshPortfolioWithdrawModal();
+});
+document.getElementById('portfolio-withdraw-submit')?.addEventListener('click', () => {
+    if (document.getElementById('portfolio-withdraw-submit')?.disabled) return;
+    closePortfolioWithdrawModal();
+});
+document.getElementById('portfolio-withdraw-network-btn')?.addEventListener('click', () => {
+    /* 原型：网络选择器占位 */
+});
+
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+        closePortfolioWithdrawModal();
         closeVipFeeModal();
         closeAllUnitDropdowns();
     }
