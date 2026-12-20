@@ -167,6 +167,17 @@
         .unit-option.is-active .unit-check {
             opacity: 1;
         }
+        .funding-token-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .funding-token-row:last-child {
+            border-bottom: none;
+        }
     </style>
 </head>
 <body>
@@ -208,8 +219,8 @@
         <header class="px-4 pt-3 pb-2.5 flex items-center justify-between shrink-0 bg-white">
             <div class="flex items-baseline gap-4" role="tablist">
                 <button type="button" class="top-acct-tab" data-acct-tab="overview">总览</button>
-                <button type="button" class="top-acct-tab" data-acct-tab="funding">资金账户</button>
-                <button type="button" class="top-acct-tab is-active" data-acct-tab="perp">合约账户</button>
+                <button type="button" class="top-acct-tab is-active" data-acct-tab="funding">资金账户</button>
+                <button type="button" class="top-acct-tab" data-acct-tab="perp">合约账户</button>
             </div>
             <a href="交易流水頁面.html" class="p-1 -mr-1 text-[#111827] hover:opacity-70 transition-opacity" aria-label="交易记录">
                 <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -224,6 +235,90 @@
 
         <!-- 主内容区 -->
         <main class="flex-1 flex flex-col overflow-y-auto no-scrollbar pb-[68px]">
+
+            <!-- 总览（占位） -->
+            <section class="hidden flex-1 flex flex-col items-center justify-center px-6 pb-24 text-center" data-acct-panel="overview">
+                <p class="text-[15px] font-semibold text-[#111827]">资产总览</p>
+                <p class="mt-2 text-[13px] text-[#9ca3af]">敬请期待</p>
+            </section>
+
+            <!-- 资金账户 -->
+            <div class="flex flex-col" data-acct-panel="funding">
+                <section class="px-4 pt-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[12px] text-[#8c929c] font-normal">账户余额</span>
+                        <button type="button" onclick="toggleEye()" class="text-[#8c929c] hover:text-[#4b5563] p-0.5 leading-none" aria-label="隐藏或显示资产">
+                            <svg class="w-3.5 h-3.5 funding-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="mt-1.5 flex items-center justify-between gap-3">
+                        <div class="inline-flex items-baseline gap-0.5 relative" data-unit-dropdown="funding">
+                            <span id="funding-balance" class="text-[31px] leading-none font-bold text-[#111827] tracking-tight tabular-nums" data-mask-val="0.00 JPY">0.00 JPY</span>
+                            <button type="button" class="unit-chevron-btn" data-unit-toggle aria-haspopup="listbox" aria-expanded="false" title="切换估值单位">
+                                <svg class="w-4 h-4 unit-chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M6 9l6 6 6-6"/>
+                                </svg>
+                            </button>
+                            <div class="unit-dropdown-menu hidden" data-unit-menu role="listbox">
+                                <div class="px-3 py-1.5 text-[11px] font-bold text-[#9ca3af] border-b border-[#f3f4f6]">估值单位</div>
+                                <button type="button" class="unit-option" data-unit-option="USD">
+                                    <span>USD 美元</span>
+                                    <svg class="w-3.5 h-3.5 unit-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </button>
+                                <button type="button" class="unit-option" data-unit-option="USDC">
+                                    <span>USD Coin</span>
+                                    <svg class="w-3.5 h-3.5 unit-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </button>
+                                <button type="button" class="unit-option is-active" data-unit-option="JPY">
+                                    <span>JPY 日元</span>
+                                    <svg class="w-3.5 h-3.5 unit-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <svg class="w-[128px] h-[22px] shrink-0" viewBox="0 0 128 22" fill="none" aria-hidden="true">
+                            <line x1="0" y1="14" x2="128" y2="14" stroke="#a64ac9" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </section>
+
+                <section class="px-4 mt-5 grid grid-cols-3 gap-2.5">
+                    <a href="充值.html" class="h-[34px] rounded-full bg-[#090a0c] text-white text-[13px] font-medium flex items-center justify-center active:opacity-85 transition-opacity">
+                        充值
+                    </a>
+                    <a href="提现.html" class="h-[34px] rounded-full bg-[#eaedf2] text-[#111827] text-[13px] font-medium flex items-center justify-center active:bg-[#dfe4ec] transition-colors">
+                        提现
+                    </a>
+                    <button type="button" onclick="showToast('划转功能原型')" class="h-[34px] rounded-full bg-[#eaedf2] text-[#111827] text-[13px] font-medium flex items-center justify-center active:bg-[#dfe4ec] transition-colors">
+                        划转
+                    </button>
+                </section>
+
+                <section class="px-4 mt-7 pb-6">
+                    <h2 class="text-[14px] font-bold text-[#111827] mb-1">代币列表</h2>
+                    <div class="funding-token-row">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <svg class="w-9 h-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                                <circle cx="16" cy="16" r="16" fill="#2775CA"/>
+                                <path fill="#fff" d="M20.5 18.2c0-2.1-1.3-2.8-3.9-3.1-1.9-.2-2.3-.6-2.3-1.4 0-.8.7-1.3 1.9-1.3 1.1 0 1.8.4 2 1.1h1.8c-.2-1.8-1.5-2.8-3.7-2.8-2.1 0-3.6 1.1-3.6 2.9 0 1.9 1.2 2.5 3.9 2.8 2.2.3 2.7.7 2.7 1.5 0 .9-.8 1.4-2.1 1.4-1.5 0-2.3-.6-2.5-1.5h-1.9c.2 2 1.7 3.1 4.4 3.1 2.4 0 4.1-1.2 4.1-3.1zM12.5 10.5h7v1.3h-7v-1.3zm0 10.7h7v1.3h-7v-1.3z"/>
+                            </svg>
+                            <div class="min-w-0">
+                                <p class="text-[15px] font-bold text-[#111827] leading-tight">USDC</p>
+                                <p class="text-[11px] text-[#9ca3af] leading-tight mt-0.5 truncate">USD Coin</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p id="funding-usdc-qty" class="text-[15px] font-semibold text-[#111827] tabular-nums leading-tight" data-mask-val="0.00">0.00</p>
+                            <p id="funding-usdc-approx" class="text-[11px] text-[#9ca3af] tabular-nums leading-tight mt-0.5" data-mask-val="≈ 0.00 JPY">≈ 0.00 JPY</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 合约账户 -->
+            <div class="hidden flex flex-col" data-acct-panel="perp">
 
             <!-- 账户权益 + 迷你紫线 -->
             <section class="px-4 pt-2.5">
@@ -374,6 +469,8 @@
                 <p class="mt-2.5 text-[13px] text-[#9ca3af] font-normal">暂无记录</p>
             </section>
 
+            </div><!-- /合约账户 -->
+
         </main>
 
         <!-- 底部 4-Tab 导航栏（首页 / 行情 / 永续合约 / 资产） -->
@@ -420,6 +517,8 @@
 let isMasked = false;
 
 const APP_DEMO = {
+    fundingBalanceUsd: 0,
+    fundingUsdcQty: 0,
     equityUsd: 0,
     todayPnlUsd: 12.23,
     availMarginUsd: 0,
@@ -428,7 +527,24 @@ const APP_DEMO = {
     usd1: { balanceUsd: 0, upnlUsd: 0, equityUsd: 0 },
 };
 
-const uiState = { valuationUnit: 'USD' };
+const uiState = { valuationUnit: 'JPY', acctTab: 'funding' };
+
+function formatJpySuffix(usdVal) {
+    const rate = ForxValuationUnit.getUnit('JPY').rate;
+    const val = Math.abs(Number(usdVal) || 0) * rate;
+    const absStr = val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `${absStr} JPY`;
+}
+
+function formatFundingHero(usdVal, unitCode) {
+    if (unitCode === 'JPY') return formatJpySuffix(usdVal);
+    return ForxValuationUnit.formatValuation(usdVal, unitCode);
+}
+
+function formatUsdcTokenQty(usdVal) {
+    const val = Math.abs(Number(usdVal) || 0);
+    return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 function setDisplayed(el, text) {
     if (!el) return;
@@ -439,6 +555,10 @@ function setDisplayed(el, text) {
 function applyValuationDisplay() {
     const u = uiState.valuationUnit;
     const FV = (usd, opts) => ForxValuationUnit.formatValuation(usd, u, opts);
+
+    setDisplayed(document.getElementById('funding-balance'), formatFundingHero(APP_DEMO.fundingBalanceUsd, u));
+    setDisplayed(document.getElementById('funding-usdc-qty'), formatUsdcTokenQty(APP_DEMO.fundingUsdcQty));
+    setDisplayed(document.getElementById('funding-usdc-approx'), `≈ ${formatJpySuffix(APP_DEMO.fundingUsdcQty)}`);
 
     setDisplayed(document.getElementById('hero-equity'), FV(APP_DEMO.equityUsd));
     setDisplayed(document.getElementById('today-pnl'), FV(APP_DEMO.todayPnlUsd, { signed: true }));
@@ -461,9 +581,10 @@ function applyValuationDisplay() {
 }
 
 function closeUnitDropdown() {
-    const wrap = document.querySelector('[data-unit-dropdown]');
-    wrap?.querySelector('[data-unit-menu]')?.classList.add('hidden');
-    wrap?.querySelector('[data-unit-toggle]')?.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
+        wrap.querySelector('[data-unit-menu]')?.classList.add('hidden');
+        wrap.querySelector('[data-unit-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
 }
 
 function setValuationUnit(unitCode) {
@@ -474,22 +595,40 @@ function setValuationUnit(unitCode) {
     showToast(`估值单位：${ForxValuationUnit.VALUATION_UNITS[unitCode].label}`);
 }
 
+const EYE_OPEN = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
+const EYE_CLOSED = '<path d="M17.94 17.94A10.94 10.94 0 0112 19c-7 0-11-7-11-7a21.77 21.77 0 015.06-5.94M9.9 4.24A10.94 10.94 0 0112 5c7 0 11 7 11 7a21.8 21.8 0 01-2.16 3.19M1 1l22 22"/>';
+
 function toggleEye() {
     isMasked = !isMasked;
-    const eye = document.getElementById('eye-icon');
+    document.querySelectorAll('#eye-icon, .funding-eye-icon').forEach(eye => {
+        eye.innerHTML = isMasked ? EYE_CLOSED : EYE_OPEN;
+    });
     document.querySelectorAll('[data-mask-val]').forEach(el => {
         el.textContent = isMasked ? '****' : el.dataset.maskVal;
     });
-    eye.innerHTML = isMasked
-        ? '<path d="M17.94 17.94A10.94 10.94 0 0112 19c-7 0-11-7-11-7a21.77 21.77 0 015.06-5.94M9.9 4.24A10.94 10.94 0 0112 5c7 0 11 7 11 7a21.8 21.8 0 01-2.16 3.19M1 1l22 22"/>'
-        : '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+function switchAcctTab(tab) {
+    if (!['overview', 'funding', 'perp'].includes(tab)) return;
+    uiState.acctTab = tab;
+    document.querySelectorAll('[data-acct-tab]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.acctTab === tab);
+    });
+    document.querySelectorAll('[data-acct-panel]').forEach(panel => {
+        const show = panel.dataset.acctPanel === tab;
+        panel.classList.toggle('hidden', !show);
+        if (show && tab !== 'overview') {
+            panel.classList.add('flex', 'flex-col');
+        }
+    });
+    const overviewPanel = document.querySelector('[data-acct-panel="overview"]');
+    if (overviewPanel) {
+        overviewPanel.classList.toggle('flex', tab === 'overview');
+    }
 }
 
 document.querySelectorAll('[data-acct-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-acct-tab]').forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-    });
+    btn.addEventListener('click', () => switchAcctTab(btn.dataset.acctTab));
 });
 
 document.querySelectorAll('[data-sub-tab]').forEach(btn => {
@@ -511,30 +650,36 @@ function showToast(msg) {
     window._toastTimer = setTimeout(() => t.classList.add('opacity-0'), 1800);
 }
 
-(function initValuationUnit() {
+(function initPage() {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get('unit');
     if (fromQuery && ForxValuationUnit.VALUATION_UNITS[fromQuery.toUpperCase()]) {
         uiState.valuationUnit = fromQuery.toUpperCase();
     }
+    const acctFromQuery = params.get('acct');
+    if (acctFromQuery && ['overview', 'funding', 'perp'].includes(acctFromQuery)) {
+        uiState.acctTab = acctFromQuery;
+    }
+    switchAcctTab(uiState.acctTab);
     applyValuationDisplay();
 
-    const wrap = document.querySelector('[data-unit-dropdown]');
-    const toggleBtn = wrap?.querySelector('[data-unit-toggle]');
-    const menu = wrap?.querySelector('[data-unit-menu]');
-    toggleBtn?.addEventListener('click', e => {
-        e.stopPropagation();
-        const willOpen = menu.classList.contains('hidden');
-        closeUnitDropdown();
-        if (willOpen) {
-            menu.classList.remove('hidden');
-            toggleBtn.setAttribute('aria-expanded', 'true');
-        }
-    });
-    wrap?.querySelectorAll('[data-unit-option]').forEach(opt => {
-        opt.addEventListener('click', e => {
+    document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
+        const toggleBtn = wrap.querySelector('[data-unit-toggle]');
+        const menu = wrap.querySelector('[data-unit-menu]');
+        toggleBtn?.addEventListener('click', e => {
             e.stopPropagation();
-            setValuationUnit(opt.dataset.unitOption);
+            const willOpen = menu.classList.contains('hidden');
+            closeUnitDropdown();
+            if (willOpen) {
+                menu.classList.remove('hidden');
+                toggleBtn.setAttribute('aria-expanded', 'true');
+            }
+        });
+        wrap.querySelectorAll('[data-unit-option]').forEach(opt => {
+            opt.addEventListener('click', e => {
+                e.stopPropagation();
+                setValuationUnit(opt.dataset.unitOption);
+            });
         });
     });
     document.addEventListener('click', e => {
