@@ -418,7 +418,7 @@
                 <button type="button" class="px-4 py-2 bg-orange-500 text-white rounded text-[11px] font-black hover:bg-orange-600 transition flex items-center gap-1.5 shadow-sm shadow-orange-500/20">
                     待处理<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-black leading-none ring-2 ring-white/90" id="pending-count-badge">5</span>
                 </button>
-                <button type="button" class="px-5 py-2 bg-gray-900 text-white rounded text-[11px] font-black hover:bg-black transition">划转</button>
+                <button type="button" id="portfolio-transfer-open-btn" class="px-5 py-2 bg-gray-900 text-white rounded text-[11px] font-black hover:bg-black transition">划转</button>
                 <button type="button" id="portfolio-withdraw-open-btn" class="px-5 py-2 border border-gray-200 bg-white text-gray-800 rounded text-[11px] font-black hover:bg-gray-50 transition">提现</button>
                 <button type="button" class="px-5 py-2 bg-blue-600 text-white rounded text-[11px] font-black hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition">充值</button>
             </div>
@@ -1016,6 +1016,119 @@
         </div>
     </div>
 </div>
+
+<!-- 资金划转弹窗（顶部划转按钮打开 · 原型演示） -->
+<div id="portfolio-transfer-modal" class="hidden fixed inset-0 z-[2100] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="portfolio-transfer-modal-title">
+    <div class="bg-white w-full max-w-[420px] max-h-[92vh] overflow-y-auto rounded-xl shadow-2xl border border-gray-100">
+        <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
+            <h2 id="portfolio-transfer-modal-title" class="text-[16px] font-black tracking-tight text-gray-900">资金划转</h2>
+            <button type="button" id="portfolio-transfer-modal-close" class="w-7 h-7 rounded-md flex items-center justify-center text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="关闭弹窗">✕</button>
+        </div>
+
+        <div class="px-5 py-5 space-y-5">
+            <!-- 资产 -->
+            <div class="space-y-2">
+                <p class="text-[12px] font-bold text-gray-500">资产</p>
+                <div class="relative" id="portfolio-transfer-asset-dropdown" data-portfolio-transfer-asset-dropdown>
+                    <select id="portfolio-transfer-asset" class="sr-only" tabindex="-1" aria-hidden="true">
+                        <option value="USDC" selected>USDC</option>
+                        <option value="USDT">USDT</option>
+                    </select>
+                    <button type="button" id="portfolio-transfer-asset-btn" class="w-full flex items-center gap-3 p-3.5 rounded-lg border border-gray-200 bg-gray-50/80 hover:bg-gray-50 transition text-left" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="portfolio-transfer-asset-logo" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden" aria-hidden="true"></span>
+                        <span class="flex-1 min-w-0">
+                            <span id="portfolio-transfer-asset-symbol" class="block text-[13px] font-black text-gray-900">USDC</span>
+                            <span id="portfolio-transfer-asset-fullname" class="block text-[11px] font-medium text-gray-500 mt-0.5">USD Coin</span>
+                        </span>
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                    <div id="portfolio-transfer-asset-menu" class="hidden absolute left-0 right-0 top-full mt-1 z-20 rounded-lg border border-gray-200 bg-white shadow-lg py-1" role="listbox" aria-label="选择划转资产">
+                        <button type="button" class="portfolio-transfer-asset-option w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-gray-50 transition" data-portfolio-transfer-asset-option="USDC" role="option" aria-selected="true">
+                            <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden portfolio-transfer-asset-option-logo" data-asset="USDC" aria-hidden="true"></span>
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-[13px] font-black text-gray-900">USDC</span>
+                                <span class="block text-[11px] font-medium text-gray-500 mt-0.5">USD Coin</span>
+                            </span>
+                        </button>
+                        <button type="button" class="portfolio-transfer-asset-option w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-gray-50 transition" data-portfolio-transfer-asset-option="USDT" role="option" aria-selected="false">
+                            <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden portfolio-transfer-asset-option-logo" data-asset="USDT" aria-hidden="true"></span>
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-[13px] font-black text-gray-900">USDT</span>
+                                <span class="block text-[11px] font-medium text-gray-500 mt-0.5">Tether USD</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 账户与方向 -->
+            <div class="rounded-xl bg-gray-50/90 border border-gray-100 p-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-semibold text-gray-400">转出账户</p>
+                        <p id="portfolio-transfer-from-name" class="text-[14px] font-black text-gray-900 mt-1">资金账户</p>
+                    </div>
+                    <div class="text-right min-w-0">
+                        <p class="text-[11px] font-semibold text-gray-400">可用余额</p>
+                        <p id="portfolio-transfer-from-balance" class="text-[13px] font-black font-mono text-gray-900 mt-1">0 USDC</p>
+                        <p class="text-[10px] font-medium text-gray-400 mt-1 whitespace-nowrap">划转后可用 <span id="portfolio-transfer-from-after" class="font-mono text-gray-500">--</span></p>
+                    </div>
+                </div>
+
+                <div class="flex justify-center py-2 relative z-10">
+                    <button type="button" id="portfolio-transfer-swap-btn" class="w-9 h-9 rounded-full bg-violet-100 border border-violet-200/80 text-violet-600 flex items-center justify-center shadow-sm hover:bg-violet-200/80 transition-colors" aria-label="切换划转方向" title="切换划转方向">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex items-start justify-between gap-3 pt-1">
+                    <div>
+                        <p class="text-[11px] font-semibold text-gray-400">转入账户</p>
+                        <p id="portfolio-transfer-to-name" class="text-[14px] font-black text-gray-900 mt-1">合约账户</p>
+                    </div>
+                    <div class="text-right min-w-0">
+                        <p class="text-[11px] font-semibold text-gray-400">当前余额</p>
+                        <p id="portfolio-transfer-to-balance" class="text-[13px] font-black font-mono text-gray-900 mt-1">957,524.642436 USDC</p>
+                        <p class="text-[10px] font-medium text-gray-400 mt-1 whitespace-nowrap">划转后可用 <span id="portfolio-transfer-to-after" class="font-mono text-gray-500">--</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 划转金额 -->
+            <div class="space-y-2.5">
+                <div class="flex items-end justify-between gap-2">
+                    <p class="text-[12px] font-bold text-gray-500">划转金额</p>
+                    <p id="portfolio-transfer-min-line" class="text-[11px] font-semibold text-gray-400 shrink-0">最低 0.000001 USDC</p>
+                </div>
+                <div class="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 focus-within:border-gray-400 focus-within:ring-2 focus-within:ring-gray-100 transition">
+                    <input type="text" inputmode="decimal" id="portfolio-transfer-amount" placeholder="请输入数量" class="flex-1 min-w-0 border-0 outline-none text-[15px] font-black font-mono text-gray-900 placeholder:text-gray-300 bg-transparent py-1.5">
+                    <span id="portfolio-transfer-amount-unit" class="text-[12px] font-black text-gray-700 shrink-0">USDC</span>
+                    <button type="button" id="portfolio-transfer-max-btn" class="text-[12px] font-black text-violet-600 hover:text-violet-700 shrink-0 px-1">最大</button>
+                </div>
+                <p class="text-[11px] font-semibold text-gray-500">
+                    可划转 <span id="portfolio-transfer-transferable" class="font-mono font-bold text-gray-800">0</span> <span id="portfolio-transfer-transferable-unit">USDC</span>
+                </p>
+                <div class="flex gap-2">
+                    <button type="button" class="portfolio-transfer-pct-btn flex-1 py-2 rounded-lg border border-gray-200 bg-white text-[11px] font-black text-gray-700 hover:bg-gray-50 transition" data-transfer-pct="0.25">25%</button>
+                    <button type="button" class="portfolio-transfer-pct-btn flex-1 py-2 rounded-lg border border-gray-200 bg-white text-[11px] font-black text-gray-700 hover:bg-gray-50 transition" data-transfer-pct="0.5">50%</button>
+                    <button type="button" class="portfolio-transfer-pct-btn flex-1 py-2 rounded-lg border border-gray-200 bg-white text-[11px] font-black text-gray-700 hover:bg-gray-50 transition" data-transfer-pct="0.75">75%</button>
+                    <button type="button" class="portfolio-transfer-pct-btn flex-1 py-2 rounded-lg border border-gray-200 bg-white text-[11px] font-black text-gray-700 hover:bg-gray-50 transition" data-transfer-pct="1">全部</button>
+                </div>
+            </div>
+
+            <p id="portfolio-transfer-fee-line" class="text-center text-[11px] font-semibold text-gray-500 py-1 rounded-lg bg-gray-50 border border-gray-100">手续费 0 USDC · 即时完成</p>
+
+            <div class="flex gap-3 pt-1">
+                <button type="button" id="portfolio-transfer-cancel-btn" class="flex-1 py-3 rounded-lg border border-gray-200 text-[13px] font-black text-gray-700 hover:bg-gray-50 transition">取消</button>
+                <button type="button" id="portfolio-transfer-submit" disabled class="flex-[1.6] py-3 rounded-lg text-[13px] font-black transition bg-gray-200 text-gray-400 cursor-not-allowed">确认划转</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="portfolio-proto-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[2200] px-4 py-2.5 rounded-lg bg-gray-900 text-white text-[12px] font-bold shadow-lg pointer-events-none" role="status" aria-live="polite"></div>
 
 <script src="shared/forx-vip-tier-api.js"></script>
 <script src="shared/forx-valuation-unit.js"></script>
@@ -1733,7 +1846,7 @@ const PORTFOLIO_WITHDRAW_ASSETS = {
     },
 };
 
-function portfolioWithdrawTokenLogoSvg(code) {
+function portfolioStableTokenLogoSvg(code) {
     if (code === 'USDT') {
         return `<svg class="w-full h-full" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <circle cx="16" cy="16" r="16" fill="#26A17B"/>
@@ -1759,7 +1872,7 @@ function syncPortfolioWithdrawAssetPickerRow() {
     const logoEl = document.getElementById('portfolio-withdraw-asset-logo');
     const symbolEl = document.getElementById('portfolio-withdraw-asset-symbol');
     const nameEl = document.getElementById('portfolio-withdraw-asset-fullname');
-    if (logoEl) logoEl.innerHTML = portfolioWithdrawTokenLogoSvg(cfg.code);
+    if (logoEl) logoEl.innerHTML = portfolioStableTokenLogoSvg(cfg.code);
     if (symbolEl) symbolEl.textContent = cfg.code;
     if (nameEl) nameEl.textContent = cfg.displayName || cfg.code;
     document.querySelectorAll('[data-portfolio-withdraw-asset-option]').forEach(opt => {
@@ -1772,7 +1885,7 @@ function syncPortfolioWithdrawAssetPickerRow() {
 function initPortfolioWithdrawAssetLogos() {
     document.querySelectorAll('.portfolio-withdraw-asset-option-logo').forEach(el => {
         const code = el.dataset.asset;
-        if (code) el.innerHTML = portfolioWithdrawTokenLogoSvg(code);
+        if (code) el.innerHTML = portfolioStableTokenLogoSvg(code);
     });
     syncPortfolioWithdrawAssetPickerRow();
 }
@@ -1898,6 +2011,226 @@ function closePortfolioWithdrawModal() {
     if (modal) modal.classList.add('hidden');
 }
 
+/* ==================== 资金划转弹窗（顶部划转入口 · 原型） ==================== */
+const PORTFOLIO_TRANSFER_ASSETS = {
+    USDC: {
+        displayName: 'USD Coin',
+        min: 0.000001,
+        fee: 0,
+        fundingAvailable: 0,
+        contractBalance: 957524.642436,
+    },
+    USDT: {
+        displayName: 'Tether USD',
+        min: 0.000001,
+        fee: 0,
+        fundingAvailable: 0,
+        contractBalance: 957524.642436,
+    },
+};
+
+const PORTFOLIO_TRANSFER_ACCOUNTS = {
+    funding: { label: '资金账户' },
+    contract: { label: '合约账户' },
+};
+
+let portfolioTransferFrom = 'funding';
+
+function showPortfolioProtoToast(message) {
+    const toast = document.getElementById('portfolio-proto-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(showPortfolioProtoToast._timer);
+    showPortfolioProtoToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+}
+
+function closePortfolioTransferAssetMenu() {
+    const menu = document.getElementById('portfolio-transfer-asset-menu');
+    const btn = document.getElementById('portfolio-transfer-asset-btn');
+    menu?.classList.add('hidden');
+    btn?.setAttribute('aria-expanded', 'false');
+}
+
+function getPortfolioTransferAssetConfig() {
+    const assetEl = document.getElementById('portfolio-transfer-asset');
+    const code = assetEl?.value === 'USDT' ? 'USDT' : 'USDC';
+    return { code, ...PORTFOLIO_TRANSFER_ASSETS[code] };
+}
+
+function formatPortfolioTransferQuantity(n, { trimZeros = true } = {}) {
+    if (!Number.isFinite(n)) return '--';
+    const s = trimZeros ? n.toFixed(6).replace(/\.?0+$/, '') : n.toFixed(6);
+    if (!s.includes('.')) return s;
+    const [intPart, fracPart] = s.split('.');
+    const intFmt = Number(intPart).toLocaleString('en-US');
+    return fracPart ? `${intFmt}.${fracPart}` : intFmt;
+}
+
+function parsePortfolioTransferAmount(raw) {
+    const t = String(raw || '').trim().replace(/,/g, '');
+    if (!t) return NaN;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : NaN;
+}
+
+function getPortfolioTransferBalances() {
+    const cfg = getPortfolioTransferAssetConfig();
+    const unit = cfg.code;
+    const funding = cfg.fundingAvailable;
+    const contract = cfg.contractBalance;
+    return {
+        unit,
+        funding,
+        contract,
+        fromAvailable: portfolioTransferFrom === 'funding' ? funding : contract,
+        toBalance: portfolioTransferFrom === 'funding' ? contract : funding,
+    };
+}
+
+function syncPortfolioTransferAssetPickerRow() {
+    const cfg = getPortfolioTransferAssetConfig();
+    const logoEl = document.getElementById('portfolio-transfer-asset-logo');
+    const symbolEl = document.getElementById('portfolio-transfer-asset-symbol');
+    const nameEl = document.getElementById('portfolio-transfer-asset-fullname');
+    if (logoEl) logoEl.innerHTML = portfolioStableTokenLogoSvg(cfg.code);
+    if (symbolEl) symbolEl.textContent = cfg.code;
+    if (nameEl) nameEl.textContent = cfg.displayName;
+    document.querySelectorAll('[data-portfolio-transfer-asset-option]').forEach(opt => {
+        const active = opt.dataset.portfolioTransferAssetOption === cfg.code;
+        opt.classList.toggle('bg-violet-50/80', active);
+        opt.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+}
+
+function initPortfolioTransferAssetLogos() {
+    document.querySelectorAll('.portfolio-transfer-asset-option-logo').forEach(el => {
+        const code = el.dataset.asset;
+        if (code) el.innerHTML = portfolioStableTokenLogoSvg(code);
+    });
+    syncPortfolioTransferAssetPickerRow();
+}
+
+function setPortfolioTransferAsset(code) {
+    const assetEl = document.getElementById('portfolio-transfer-asset');
+    if (!assetEl || !PORTFOLIO_TRANSFER_ASSETS[code]) return;
+    if (assetEl.value === code) {
+        closePortfolioTransferAssetMenu();
+        return;
+    }
+    assetEl.value = code;
+    closePortfolioTransferAssetMenu();
+    assetEl.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function applyPortfolioTransferAssetUi() {
+    const cfg = getPortfolioTransferAssetConfig();
+    const unit = cfg.code;
+    const minLine = document.getElementById('portfolio-transfer-min-line');
+    if (minLine) minLine.textContent = `最低 ${formatPortfolioTransferQuantity(cfg.min)} ${unit}`;
+
+    const amountUnit = document.getElementById('portfolio-transfer-amount-unit');
+    if (amountUnit) amountUnit.textContent = unit;
+
+    const transferableUnit = document.getElementById('portfolio-transfer-transferable-unit');
+    if (transferableUnit) transferableUnit.textContent = unit;
+
+    const feeLine = document.getElementById('portfolio-transfer-fee-line');
+    if (feeLine) feeLine.textContent = `手续费 ${cfg.fee} ${unit} · 即时完成`;
+
+    syncPortfolioTransferAssetPickerRow();
+    refreshPortfolioTransferModal();
+}
+
+function refreshPortfolioTransferModal() {
+    const cfg = getPortfolioTransferAssetConfig();
+    const unit = cfg.code;
+    const balances = getPortfolioTransferBalances();
+
+    const fromKey = portfolioTransferFrom;
+    const toKey = fromKey === 'funding' ? 'contract' : 'funding';
+
+    const fromName = document.getElementById('portfolio-transfer-from-name');
+    const toName = document.getElementById('portfolio-transfer-to-name');
+    if (fromName) fromName.textContent = PORTFOLIO_TRANSFER_ACCOUNTS[fromKey].label;
+    if (toName) toName.textContent = PORTFOLIO_TRANSFER_ACCOUNTS[toKey].label;
+
+    const fromBalEl = document.getElementById('portfolio-transfer-from-balance');
+    const toBalEl = document.getElementById('portfolio-transfer-to-balance');
+    const fromBal = fromKey === 'funding' ? balances.funding : balances.contract;
+    const toBal = toKey === 'funding' ? balances.funding : balances.contract;
+    if (fromBalEl) fromBalEl.textContent = `${formatPortfolioTransferQuantity(fromBal)} ${unit}`;
+    if (toBalEl) toBalEl.textContent = `${formatPortfolioTransferQuantity(toBal)} ${unit}`;
+
+    const transferableEl = document.getElementById('portfolio-transfer-transferable');
+    if (transferableEl) transferableEl.textContent = formatPortfolioTransferQuantity(balances.fromAvailable);
+
+    const amtEl = document.getElementById('portfolio-transfer-amount');
+    const amount = parsePortfolioTransferAmount(amtEl?.value);
+    const transferable = balances.fromAvailable;
+
+    const fromAfterEl = document.getElementById('portfolio-transfer-from-after');
+    const toAfterEl = document.getElementById('portfolio-transfer-to-after');
+    if (fromAfterEl) {
+        fromAfterEl.textContent = amount > 0 && amount <= transferable
+            ? `${formatPortfolioTransferQuantity(fromBal - amount)} ${unit}`
+            : '--';
+    }
+    if (toAfterEl) {
+        toAfterEl.textContent = amount > 0 && amount <= transferable
+            ? `${formatPortfolioTransferQuantity(toBal + amount)} ${unit}`
+            : '--';
+    }
+
+    const submitEl = document.getElementById('portfolio-transfer-submit');
+    if (!submitEl) return;
+
+    const canSubmit = amount >= cfg.min && amount <= transferable;
+    submitEl.disabled = !canSubmit;
+    submitEl.classList.toggle('bg-gray-200', !canSubmit);
+    submitEl.classList.toggle('text-gray-400', !canSubmit);
+    submitEl.classList.toggle('cursor-not-allowed', !canSubmit);
+    submitEl.classList.toggle('bg-gray-900', canSubmit);
+    submitEl.classList.toggle('text-white', canSubmit);
+    submitEl.classList.toggle('hover:bg-black', canSubmit);
+    submitEl.classList.toggle('shadow-sm', canSubmit);
+}
+
+function setPortfolioTransferAmountFromPct(pct) {
+    const transferable = getPortfolioTransferBalances().fromAvailable;
+    if (!Number.isFinite(transferable) || transferable <= 0) {
+        const amtEl = document.getElementById('portfolio-transfer-amount');
+        if (amtEl) amtEl.value = '';
+        refreshPortfolioTransferModal();
+        return;
+    }
+    const amt = transferable * pct;
+    const amtEl = document.getElementById('portfolio-transfer-amount');
+    if (amtEl) amtEl.value = amt.toFixed(6).replace(/\.?0+$/, '');
+    refreshPortfolioTransferModal();
+}
+
+function openPortfolioTransferModal() {
+    const modal = document.getElementById('portfolio-transfer-modal');
+    if (!modal) return;
+    portfolioTransferFrom = 'funding';
+    const amtEl = document.getElementById('portfolio-transfer-amount');
+    if (amtEl) amtEl.value = '';
+    modal.classList.remove('hidden');
+    applyPortfolioTransferAssetUi();
+}
+
+function closePortfolioTransferModal() {
+    closePortfolioTransferAssetMenu();
+    const modal = document.getElementById('portfolio-transfer-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function swapPortfolioTransferAccounts() {
+    portfolioTransferFrom = portfolioTransferFrom === 'funding' ? 'contract' : 'funding';
+    refreshPortfolioTransferModal();
+}
+
 // 估值单位下拉事件绑定（3 处互相同步联动）
 document.querySelectorAll('[data-unit-dropdown]').forEach(wrap => {
     const toggleBtn = wrap.querySelector('[data-unit-toggle]');
@@ -1928,6 +2261,9 @@ document.addEventListener('click', e => {
     }
     if (!e.target.closest('[data-portfolio-withdraw-asset-dropdown]')) {
         closePortfolioWithdrawAssetMenu();
+    }
+    if (!e.target.closest('[data-portfolio-transfer-asset-dropdown]')) {
+        closePortfolioTransferAssetMenu();
     }
     if (e.target.closest('[data-open-vip-modal]')) {
         openVipFeeModal();
@@ -1961,6 +2297,52 @@ document.querySelectorAll('[data-portfolio-withdraw-asset-option]').forEach(opt 
 });
 initPortfolioWithdrawAssetLogos();
 
+document.getElementById('portfolio-transfer-asset-btn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const menu = document.getElementById('portfolio-transfer-asset-menu');
+    const btn = document.getElementById('portfolio-transfer-asset-btn');
+    if (!menu || !btn) return;
+    const willOpen = menu.classList.contains('hidden');
+    closeAllUnitDropdowns();
+    closePortfolioWithdrawAssetMenu();
+    if (willOpen) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+    } else {
+        closePortfolioTransferAssetMenu();
+    }
+});
+document.querySelectorAll('[data-portfolio-transfer-asset-option]').forEach(opt => {
+    opt.addEventListener('click', e => {
+        e.stopPropagation();
+        setPortfolioTransferAsset(opt.dataset.portfolioTransferAssetOption);
+    });
+});
+initPortfolioTransferAssetLogos();
+
+document.getElementById('portfolio-transfer-open-btn')?.addEventListener('click', openPortfolioTransferModal);
+document.getElementById('portfolio-transfer-asset')?.addEventListener('change', applyPortfolioTransferAssetUi);
+document.getElementById('portfolio-transfer-modal-close')?.addEventListener('click', closePortfolioTransferModal);
+document.getElementById('portfolio-transfer-cancel-btn')?.addEventListener('click', closePortfolioTransferModal);
+document.getElementById('portfolio-transfer-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'portfolio-transfer-modal') closePortfolioTransferModal();
+});
+document.getElementById('portfolio-transfer-swap-btn')?.addEventListener('click', swapPortfolioTransferAccounts);
+document.getElementById('portfolio-transfer-amount')?.addEventListener('input', refreshPortfolioTransferModal);
+document.getElementById('portfolio-transfer-max-btn')?.addEventListener('click', () => setPortfolioTransferAmountFromPct(1));
+document.querySelectorAll('.portfolio-transfer-pct-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const pct = Number(btn.dataset.transferPct);
+        if (Number.isFinite(pct)) setPortfolioTransferAmountFromPct(pct);
+    });
+});
+document.getElementById('portfolio-transfer-submit')?.addEventListener('click', () => {
+    const submitEl = document.getElementById('portfolio-transfer-submit');
+    if (submitEl?.disabled) return;
+    closePortfolioTransferModal();
+    showPortfolioProtoToast('划转成功');
+});
+
 document.getElementById('portfolio-withdraw-open-btn')?.addEventListener('click', openPortfolioWithdrawModal);
 document.getElementById('portfolio-withdraw-asset')?.addEventListener('change', () => {
     applyPortfolioWithdrawAssetUi();
@@ -1989,9 +2371,19 @@ document.getElementById('portfolio-withdraw-network-btn')?.addEventListener('cli
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-        const assetMenu = document.getElementById('portfolio-withdraw-asset-menu');
-        if (assetMenu && !assetMenu.classList.contains('hidden')) {
+        const withdrawAssetMenu = document.getElementById('portfolio-withdraw-asset-menu');
+        if (withdrawAssetMenu && !withdrawAssetMenu.classList.contains('hidden')) {
             closePortfolioWithdrawAssetMenu();
+            return;
+        }
+        const transferAssetMenu = document.getElementById('portfolio-transfer-asset-menu');
+        if (transferAssetMenu && !transferAssetMenu.classList.contains('hidden')) {
+            closePortfolioTransferAssetMenu();
+            return;
+        }
+        const transferModal = document.getElementById('portfolio-transfer-modal');
+        if (transferModal && !transferModal.classList.contains('hidden')) {
+            closePortfolioTransferModal();
             return;
         }
         closePortfolioWithdrawModal();
