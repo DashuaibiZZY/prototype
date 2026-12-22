@@ -69,58 +69,12 @@ Executive summary for group leadership: product version scope, launch cadence, a
 
 ### Group coordination and launch flow (diagrams)
 
-How **engineering, market makers, business, wallets, and CDN/security** work together across the three environments.
+How **engineering, market makers, business, wallets, and CDN/security** work together across the three environments.  
+**For Lark / Feishu:** insert the image files below from `docs/集团汇报/assets/`; do not paste Mermaid code.
 
-```mermaid
-flowchart TB
-  subgraph Eng_QA
-    DEV[Engineering / QA]
-    TEST[(Test env<br/>from 1 Nov)]
-    DEV --> TEST
-    TEST -->|Fixes and sign-off| DEV
-  end
+![Group coordination and launch flow](./assets/group-launch-coordination-en.svg)
 
-  subgraph Pre_release
-    PRE[(Testnet pre-release<br/>12 Dec)]
-    MM[Market makers<br/>strategy and API]
-    OPS[Business / Ops<br/>production-like config]
-    TEST -->|Stable build| PRE
-    PRE --> MM
-    PRE --> OPS
-  end
-
-  subgraph Production
-    COBO[Cobo MPC wallet<br/>config from 4 Dec]
-    PRIVY[Privy production wallets]
-    CDN[CDN / security vendors<br/>payment and setup]
-    PROD[(Production<br/>deploy from ~25 Dec)]
-    LIVE[Public launch]
-    COBO --> PROD
-    PRIVY --> PROD
-    CDN --> PROD
-    PRE -->|Release candidate| PROD
-    PROD -->|Vendors ready + regression pass| LIVE
-  end
-
-  subgraph Versions
-    V20[V2.0 core<br/>launch-ready<br/>MM adaptation ongoing]
-    V21[V2.1 growth/ops<br/>target 25 Dec]
-    V20 -.-> V21
-  end
-```
-
-```mermaid
-timeline
-  title Launch timeline (group view)
-  section November
-    Test deploy and iteration : Engineering QA and fixes
-  section Early December
-    Production wallet and infra : Cobo Privy CDN vendors
-  section Mid December
-    Testnet pre-release : MM strategy validation business pre-config
-  section Late December
-    Production and go-live : Deploy and regression from 25 Dec vendors then launch
-```
+![Launch timeline (group view)](./assets/group-launch-timeline-en.svg)
 
 ---
 
