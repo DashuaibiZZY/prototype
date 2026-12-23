@@ -510,11 +510,11 @@
                 <!-- 策略 -->
                 <div id="strategy-panel" class="hidden">
                     <div class="px-4 py-2 flex justify-between items-center border-b border-gray-50">
-                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" class="w-3 h-3 accent-black"> 隐藏其他合约</span>
+                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" id="hide-other-strategy" class="w-3 h-3 accent-black" onchange="onHideOtherContractsChange('strategy')"> 隱藏其他合約</span>
                     </div>
                     <div class="px-4 pb-20">
                         <div id="strategy-cards" class="space-y-4 pt-2">
-                            <article id="strategy-card-twap-1" class="strategy-card space-y-3">
+                            <article id="strategy-card-twap-1" class="strategy-card space-y-3" data-contract="BTCUSDC">
                                 <div class="space-y-2">
                                     <h4 class="text-[13px] font-black text-gray-900 leading-snug">BTCUSDC 时间加权策略</h4>
                                     <div class="flex items-center flex-wrap gap-1.5">
@@ -562,12 +562,12 @@
                 <!-- 当前持仓 -->
                 <div id="positions-panel">
                     <div class="flex justify-between items-center px-4 mb-4">
-                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" class="w-3 h-3 accent-black"> 隱藏其他合約</span>
+                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" id="hide-other-positions" class="w-3 h-3 accent-black" onchange="onHideOtherContractsChange('positions')"> 隱藏其他合約</span>
                         <button id="btn-close-all" onclick="openModal('close-all-modal')" class="bg-gray-100 px-3 py-1.5 rounded text-[11px] font-bold">一鍵平倉</button>
                     </div>
                     <div class="px-4 pb-20">
                         <div id="positions-cards" class="space-y-4">
-                            <div id="positions-card-cross" class="border border-gray-100 rounded-lg p-4 space-y-4 shadow-sm">
+                            <div id="positions-card-cross" class="border border-gray-100 rounded-lg p-4 space-y-4 shadow-sm" data-contract="BTCUSDC">
                                 <div class="flex justify-between items-start">
                                     <div class="flex items-center flex-wrap gap-1.5">
                                         <span class="font-black text-[13px]">BTCUSDC</span>
@@ -629,7 +629,7 @@
                                     <button onclick="openMarketCloseConfirm('BTCUSDC', '多', '10x')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">市价全平</button>
                                 </div>
                             </div>
-                            <div id="positions-card-iso" class="border border-gray-100 rounded-lg p-4 space-y-4 shadow-sm">
+                            <div id="positions-card-iso" class="border border-gray-100 rounded-lg p-4 space-y-4 shadow-sm" data-contract="BNBUSDC">
                                 <div class="flex justify-between items-start">
                                     <div class="flex items-center flex-wrap gap-1.5">
                                         <span class="font-black text-[13px]">BNBUSDC</span>
@@ -713,11 +713,14 @@
                         </div>
                     </div>
                     <div id="order-filter-bar" class="px-4 py-2 flex justify-between items-center border-b border-gray-50">
-                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" class="w-3 h-3 accent-black"> 隱藏其他合約</span>
+                        <span class="text-[11px] font-bold text-gray-500"><input type="checkbox" id="hide-other-orders" class="w-3 h-3 accent-black" onchange="onHideOtherContractsChange('orders')"> 隱藏其他合約</span>
                         <button id="btn-all-cancel" onclick="openCancelFlow()" class="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-1 rounded-sm uppercase ml-2 shrink-0">全部取消</button>
                     </div>
                     <div id="order-list-container" class="pb-20">
                         <!-- JS 動態注入 -->
+                    </div>
+                    <div id="orders-empty" class="hidden py-16 text-center">
+                        <p class="text-[11px] font-bold text-gray-300">暫無委託</p>
                     </div>
                 </div>
             </div>
@@ -2553,7 +2556,7 @@
 
     const mockOrderData = {
         basic: `
-            <div class="order-card">
+            <div class="order-card" data-contract="BNBUSDC">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center flex-wrap gap-1.5 min-w-0">
                         <span class="font-black text-[13px]">BNBUSDC</span>
@@ -2587,7 +2590,7 @@
                     </div>
                 </div>
             </div>
-            <div class="order-card">
+            <div class="order-card" data-contract="ETHUSDC">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center flex-wrap gap-1.5 min-w-0">
                         <span class="font-black text-[13px]">ETHUSDC</span>
@@ -2614,7 +2617,7 @@
             </div>
         `,
         tpsl: `
-            <div class="order-card">
+            <div class="order-card" data-contract="BNBUSDC">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center space-x-2">
                         <span class="font-black text-[13px]">BNBUSDC</span>
@@ -2649,7 +2652,7 @@
                     <span class="font-black font-mono text-right">500</span>
                 </div>
             </div>
-            <div class="order-card">
+            <div class="order-card" data-contract="ETHUSDC">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center space-x-2">
                         <span class="font-black text-[13px]">ETHUSDC</span>
@@ -2686,7 +2689,7 @@
             </div>
         `,
         adv: `
-            <div class="order-card">
+            <div class="order-card" data-contract="BNBUSDC">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center flex-wrap gap-1.5 min-w-0">
                         <span class="font-black text-[13px]">BNBUSDC</span>
@@ -3170,6 +3173,7 @@
         } else if (tab === 'strategy') {
             if (tabStrat) tabStrat.className = positionTabActiveClass;
             stratPanel?.classList.remove('hidden');
+            applyHideOtherContractsFilter('strategy');
         } else {
             if (tabPos) tabPos.className = positionTabActiveClass;
             posPanel?.classList.remove('hidden');
@@ -3292,6 +3296,81 @@
         closeSheet('strategy-detail-sheet');
     }
 
+    const hideOtherCheckboxIds = {
+        orders: 'hide-other-orders',
+        strategy: 'hide-other-strategy',
+        positions: 'hide-other-positions'
+    };
+
+    function isHideOtherContractsEnabled(panel) {
+        const el = document.getElementById(hideOtherCheckboxIds[panel]);
+        return !!(el && el.checked);
+    }
+
+    function onHideOtherContractsChange(panel) {
+        applyHideOtherContractsFilter(panel);
+    }
+
+    function applyHideOtherContractsFilter(panel) {
+        const pair = currentPair;
+        const hideOther = isHideOtherContractsEnabled(panel);
+        if (panel === 'orders') {
+            const container = document.getElementById('order-list-container');
+            const empty = document.getElementById('orders-empty');
+            if (!container) return;
+            let visible = 0;
+            container.querySelectorAll('.order-card').forEach(function (card) {
+                const contract = card.getAttribute('data-contract');
+                const show = !hideOther || contract === pair;
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+            if (empty && !isGuestMode) {
+                empty.classList.toggle('hidden', visible > 0);
+                container.classList.toggle('hidden', visible === 0);
+            }
+            return;
+        }
+        if (panel === 'strategy') {
+            const cardsRoot = document.getElementById('strategy-cards');
+            const empty = document.getElementById('strategy-empty');
+            if (!cardsRoot) return;
+            let visible = 0;
+            cardsRoot.querySelectorAll('.strategy-card').forEach(function (card) {
+                const contract = card.getAttribute('data-contract');
+                const show = !hideOther || contract === pair;
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+            if (!isGuestMode && empty) {
+                empty.classList.toggle('hidden', visible > 0);
+            }
+            return;
+        }
+        if (panel === 'positions') {
+            const cardsRoot = document.getElementById('positions-cards');
+            const empty = document.getElementById('positions-empty');
+            if (!cardsRoot) return;
+            let visible = 0;
+            cardsRoot.querySelectorAll('[data-contract]').forEach(function (card) {
+                const contract = card.getAttribute('data-contract');
+                const show = !hideOther || contract === pair;
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+            if (!isGuestMode && empty) {
+                empty.classList.toggle('hidden', visible > 0);
+                cardsRoot.classList.toggle('hidden', visible === 0);
+            }
+        }
+    }
+
+    function applyAllHideOtherContractsFilters() {
+        applyHideOtherContractsFilter('orders');
+        applyHideOtherContractsFilter('strategy');
+        applyHideOtherContractsFilter('positions');
+    }
+
     function switchOrderSecondary(sub) {
         currentOrderSecondary = sub;
         document.getElementById('s-basic')?.classList.toggle('active', sub === 'basic');
@@ -3302,12 +3381,18 @@
 
     function renderOrderList() {
         const container = document.getElementById('order-list-container');
+        const empty = document.getElementById('orders-empty');
         if (!container) return;
         if (isGuestMode) {
             container.innerHTML = '<div class="py-16 text-center"><p class="text-[11px] font-bold text-gray-300">暫無委託</p></div>';
+            empty?.classList.add('hidden');
+            container.classList.remove('hidden');
             return;
         }
         container.innerHTML = mockOrderData[currentOrderSecondary] || '';
+        container.classList.remove('hidden');
+        empty?.classList.add('hidden');
+        applyHideOtherContractsFilter('orders');
     }
 
     function updatePositionTabLabels() {
@@ -3619,6 +3704,7 @@
         } else if (isPremarketMode) {
             togglePremarketMode();
         }
+        applyAllHideOtherContractsFilters();
     }
 
     function padCountdown(n) { return String(Math.max(0, n)).padStart(2, '0'); }
@@ -3664,6 +3750,7 @@
             if (btn) btn.textContent = '切换：待开盘';
             updateOpenStatsDisplay();
         }
+        applyAllHideOtherContractsFilters();
     }
 
     function togglePremarketMode() {
@@ -3755,6 +3842,11 @@
             setGuestText('liq-sheet-iso-price', s.posLiq);
             if (currentPositionTab === 'orders') renderOrderList();
             if (strategyEmpty) strategyEmpty.classList.add('hidden');
+            document.getElementById('positions-cards')?.classList.remove('hidden');
+            document.getElementById('order-list-container')?.classList.remove('hidden');
+            document.getElementById('orders-empty')?.classList.add('hidden');
+            document.getElementById('positions-empty')?.classList.add('hidden');
+            applyAllHideOtherContractsFilters();
         }
         updateTradeButtonsVisibility();
     }
@@ -4277,6 +4369,7 @@
     renderOrderBookDepth();
     setInterval(tickOrderBookDepth, 900);
     renderOrderList();
+    applyAllHideOtherContractsFilters();
     renderPairTagTabs();
     renderPairList();
     updateBestPriceChecks();
