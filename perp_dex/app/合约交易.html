@@ -187,6 +187,13 @@
         .strategy-detail-metric-value { font-size: 11px; font-weight: 800; color: #111827; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
         .strategy-detail-footer-btn { flex: 1; padding: 12px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; border: none; background: #f3f4f6; color: #111827; }
         .strategy-detail-footer-btn:active { opacity: 0.85; }
+        #modify-strategy-sheet-body { overflow: visible; }
+        #modify-strategy-sheet-body .twap-field-label { font-size: 8px; font-weight: 700; color: #9ca3af; }
+        #modify-strategy-sheet-body .twap-section-title { font-size: 8px; font-weight: 800; color: #6b7280; text-transform: uppercase; }
+        #modify-strategy-sheet-body .twap-price-mode-dropdown { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); z-index: 60; overflow: hidden; }
+        #modify-strategy-sheet-body .twap-price-mode-option { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: #111827; background: none; border: none; cursor: pointer; }
+        #modify-strategy-sheet-body .twap-price-mode-option:active { background: #f9fafb; }
+        #modify-strategy-sheet-body .twap-price-mode-option + .twap-price-mode-option { border-top: 1px solid #f3f4f6; }
     </style>
 </head>
 <body>
@@ -1609,6 +1616,78 @@
             </div>
         </div>
 
+        <!-- ===== 底部弹层：时间加权策略 · 修改订单 ===== -->
+        <div id="modify-strategy-sheet" class="hidden absolute inset-0 z-[58] flex items-end rounded-[38px] overflow-hidden">
+            <div class="absolute inset-0 bg-black/40" onclick="closeModifyStrategySheet()"></div>
+            <div class="relative w-full bg-white rounded-t-2xl shadow-2xl app-sheet max-h-[92%] overflow-y-auto no-scrollbar">
+                <div class="py-4 px-5 border-b border-gray-50 flex justify-between items-center sticky top-0 bg-white z-10">
+                    <h3 class="text-[13px] font-black text-gray-900">修改订单</h3>
+                    <button type="button" onclick="closeModifyStrategySheet()" class="text-gray-400 text-lg leading-none" aria-label="关闭">✕</button>
+                </div>
+                <div id="modify-strategy-sheet-body" class="p-5 space-y-2 pb-8">
+                    <p id="modify-strategy-subtitle" class="text-[11px] font-bold text-gray-500 leading-relaxed">BTCUSDC 永续 全仓 开多 20x</p>
+                    <div class="twap-section-title">价格区间</div>
+                    <div class="relative" id="modify-strategy-price-mode-wrap">
+                        <div class="input-box field-row flex items-center justify-between cursor-pointer py-2" onclick="toggleModifyStrategyPriceModeDropdown(event)">
+                            <span class="twap-field-label shrink-0 mr-1">下单模式</span>
+                            <span id="modify-strategy-price-mode-value" class="text-[11px] font-bold text-gray-900 flex-1 text-right">价距</span>
+                            <svg class="w-3 h-3 text-gray-400 shrink-0 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                        </div>
+                        <div id="modify-strategy-price-mode-dropdown" class="twap-price-mode-dropdown hidden">
+                            <button type="button" class="twap-price-mode-option" onclick="setModifyStrategyPriceMode('spread'); event.stopPropagation();">价距</button>
+                            <button type="button" class="twap-price-mode-option" onclick="setModifyStrategyPriceMode('ratio'); event.stopPropagation();">比例</button>
+                        </div>
+                    </div>
+                    <div class="input-box field-row flex items-center min-w-0 gap-1">
+                        <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[42%]" onclick="openTwapFieldHint('taker-better')">吃单价优于盘口</button>
+                        <input id="modify-strategy-taker-better-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right font-mono" autocomplete="off">
+                        <span id="modify-strategy-taker-better-suffix" class="text-[9px] text-gray-400 shrink-0">USDC</span>
+                    </div>
+                    <div class="input-box field-row flex items-center min-w-0 gap-1">
+                        <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[42%]" onclick="openTwapFieldHint('taker-limit')">吃单限制价</button>
+                        <input id="modify-strategy-taker-limit-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right font-mono" autocomplete="off">
+                        <span id="modify-strategy-taker-limit-suffix" class="text-[9px] text-gray-400 shrink-0">USDC</span>
+                    </div>
+                    <div class="twap-section-title pt-1">订单的时间间隔</div>
+                    <div class="input-box field-row flex items-center min-w-0 gap-1">
+                        <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('interval')">下单间隔</button>
+                        <input id="modify-strategy-interval-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right font-mono" autocomplete="off">
+                        <span class="text-[9px] text-gray-400 shrink-0">秒</span>
+                    </div>
+                    <div class="twap-section-title pt-1">挂单数量</div>
+                    <div class="input-box field-row flex items-center min-w-0 gap-1">
+                        <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('single-qty')">单笔委托量</button>
+                        <input id="modify-strategy-single-qty-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right font-mono" autocomplete="off">
+                        <span id="modify-strategy-base-unit-single" class="text-[9px] text-gray-400 shrink-0">BTC</span>
+                    </div>
+                    <div class="input-box field-row flex items-center min-w-0 gap-1">
+                        <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('total-qty')">委托数量</button>
+                        <input id="modify-strategy-total-qty-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right font-mono" autocomplete="off">
+                        <span id="modify-strategy-base-unit-total" class="text-[9px] text-gray-400 shrink-0">BTC</span>
+                    </div>
+                    <div class="qty-slider-wrap pt-2 px-1">
+                        <input type="range" id="modify-strategy-qty-slider" class="accent-green" min="0" max="100" step="25" value="0">
+                        <div class="slider-line">
+                            <div class="slider-dot" style="left: 0%"></div>
+                            <div class="slider-dot" style="left: 25%"></div>
+                            <div class="slider-dot" style="left: 50%"></div>
+                            <div class="slider-dot" style="left: 75%"></div>
+                            <div class="slider-dot" style="left: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-[10px] pt-2">
+                        <span class="text-gray-400 font-bold">可用</span>
+                        <span id="modify-strategy-available" class="font-bold text-gray-900 font-mono">12,450.00 USDC</span>
+                    </div>
+                    <div class="flex justify-between text-[10px]">
+                        <span id="modify-strategy-max-open-label" class="text-gray-400 font-bold">可开多</span>
+                        <span id="modify-strategy-max-open" class="font-bold text-gray-900 font-mono">1.55 BTC</span>
+                    </div>
+                    <button type="button" id="modify-strategy-submit-btn" onclick="confirmModifyStrategy()" class="twap-confirm-btn-submit twap-confirm-btn-submit--long w-full py-3.5 rounded-xl font-black text-[13px] mt-4">开多</button>
+                </div>
+            </div>
+        </div>
+
         <!-- ===== 底部弹层：修改基础单参数 ===== -->
         <div id="modify-base-order-sheet" class="hidden absolute inset-0 z-[56] flex items-end rounded-[38px] overflow-hidden">
             <div class="absolute inset-0 bg-black/40" onclick="closeSheet('modify-base-order-sheet')"></div>
@@ -1761,13 +1840,18 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center flex-wrap gap-x-2 gap-y-1 min-w-0">
                             <span class="text-[16px] font-black text-gray-900">BTCUSDC</span>
-                            <button type="button" onclick="showProtoToast('编辑策略名称（演示）')" class="p-0.5 text-gray-400 active:opacity-60 shrink-0" aria-label="编辑">
+                            <button type="button" onclick="showProtoToast('编辑策略名称（演示）')" class="p-0.5 text-gray-400 active:opacity-60 shrink-0" aria-label="编辑名称">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                             </button>
                         </div>
-                        <span class="strategy-detail-status-pill shrink-0 pt-0.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>运行中
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+                            <button type="button" onclick="openModifyStrategySheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="修改">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <span class="strategy-detail-status-pill">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>运行中
+                            </span>
+                        </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">时间加权策略</span>
@@ -1836,7 +1920,7 @@
             </div>
 
             <footer class="shrink-0 px-4 pb-8 pt-3 border-t border-gray-50 bg-white flex gap-3">
-                <button type="button" onclick="closeStrategyDetailSheet(); openModifyStrategySheet();" class="strategy-detail-footer-btn">修改</button>
+                <button type="button" onclick="openModifyStrategySheet()" class="strategy-detail-footer-btn">修改</button>
                 <button type="button" onclick="closeStrategyDetailSheet(); stopRunningStrategy();" class="strategy-detail-footer-btn">停止</button>
             </footer>
         </div>
@@ -3099,8 +3183,95 @@
         showProtoToast('策略已停止（演示）');
     }
 
+    const RUNNING_TWAP_STRATEGY = {
+        symbol: 'BTCUSDC',
+        base: 'BTC',
+        quote: 'USDC',
+        marginMode: '全仓',
+        side: 'long',
+        sideLabel: '开多',
+        leverage: '20x',
+        takerBetter: '0.1',
+        takerLimit: '80.20',
+        interval: '30',
+        singleQty: '0.10',
+        totalQty: '2.00',
+        available: '12,450.00 USDC',
+        maxOpenLong: '1.55 BTC',
+        maxOpenShort: '1.55 BTC',
+        qtySlider: 0
+    };
+
+    let modifyStrategyPriceMode = 'spread';
+
+    function applyModifyStrategyPriceModeUI() {
+        const betterSuffix = document.getElementById('modify-strategy-taker-better-suffix');
+        if (betterSuffix) betterSuffix.textContent = modifyStrategyPriceMode === 'ratio' ? '%' : (RUNNING_TWAP_STRATEGY.quote || 'USDC');
+    }
+
+    function toggleModifyStrategyPriceModeDropdown(e) {
+        if (e) e.stopPropagation();
+        document.getElementById('modify-strategy-price-mode-dropdown')?.classList.toggle('hidden');
+    }
+
+    function setModifyStrategyPriceMode(mode) {
+        modifyStrategyPriceMode = mode === 'ratio' ? 'ratio' : 'spread';
+        const valEl = document.getElementById('modify-strategy-price-mode-value');
+        if (valEl) valEl.textContent = modifyStrategyPriceMode === 'ratio' ? '比例' : '价距';
+        document.getElementById('modify-strategy-price-mode-dropdown')?.classList.add('hidden');
+        applyModifyStrategyPriceModeUI();
+    }
+
+    function populateModifyStrategySheet() {
+        const s = RUNNING_TWAP_STRATEGY;
+        const sub = document.getElementById('modify-strategy-subtitle');
+        if (sub) sub.textContent = s.symbol + ' 永续 ' + s.marginMode + ' ' + s.sideLabel + ' ' + s.leverage;
+        modifyStrategyPriceMode = 'spread';
+        setModifyStrategyPriceMode('spread');
+        const setVal = function (id, v) {
+            const el = document.getElementById(id);
+            if (el) el.value = v;
+        };
+        setVal('modify-strategy-taker-better-input', s.takerBetter);
+        setVal('modify-strategy-taker-limit-input', s.takerLimit);
+        setVal('modify-strategy-interval-input', s.interval);
+        setVal('modify-strategy-single-qty-input', s.singleQty);
+        setVal('modify-strategy-total-qty-input', s.totalQty);
+        const unitSingle = document.getElementById('modify-strategy-base-unit-single');
+        const unitTotal = document.getElementById('modify-strategy-base-unit-total');
+        if (unitSingle) unitSingle.textContent = s.base;
+        if (unitTotal) unitTotal.textContent = s.base;
+        const limitSuffix = document.getElementById('modify-strategy-taker-limit-suffix');
+        if (limitSuffix) limitSuffix.textContent = s.quote;
+        const avail = document.getElementById('modify-strategy-available');
+        if (avail) avail.textContent = s.available;
+        const maxLbl = document.getElementById('modify-strategy-max-open-label');
+        const maxVal = document.getElementById('modify-strategy-max-open');
+        const isLong = s.side !== 'short';
+        if (maxLbl) maxLbl.textContent = isLong ? '可开多' : '可开空';
+        if (maxVal) maxVal.textContent = isLong ? s.maxOpenLong : s.maxOpenShort;
+        const submitBtn = document.getElementById('modify-strategy-submit-btn');
+        if (submitBtn) {
+            submitBtn.textContent = s.sideLabel;
+            submitBtn.className = 'twap-confirm-btn-submit w-full py-3.5 rounded-xl font-black text-[13px] mt-4 ' + (isLong ? 'twap-confirm-btn-submit--long' : 'twap-confirm-btn-submit--short');
+        }
+        const slider = document.getElementById('modify-strategy-qty-slider');
+        if (slider) slider.value = String(s.qtySlider ?? 0);
+    }
+
     function openModifyStrategySheet() {
-        showProtoToast('修改策略参数（演示）');
+        populateModifyStrategySheet();
+        openSheet('modify-strategy-sheet');
+    }
+
+    function closeModifyStrategySheet() {
+        closeSheet('modify-strategy-sheet');
+        document.getElementById('modify-strategy-price-mode-dropdown')?.classList.add('hidden');
+    }
+
+    function confirmModifyStrategy() {
+        closeModifyStrategySheet();
+        showProtoToast('策略参数已修改（演示）');
     }
 
     let currentStrategyDetailTab = 'info';
