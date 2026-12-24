@@ -200,13 +200,34 @@
         #modify-strategy-sheet-body .twap-price-mode-option { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: #111827; background: none; border: none; cursor: pointer; }
         #modify-strategy-sheet-body .twap-price-mode-option:active { background: #f9fafb; }
         #modify-strategy-sheet-body .twap-price-mode-option + .twap-price-mode-option { border-top: 1px solid #f3f4f6; }
+
+        #twap-strategy-page { z-index: 57; }
+        #twap-strategy-page .twap-page-section-title { font-size: 12px; font-weight: 800; color: #111827; }
+        #twap-strategy-page .twap-page-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        #twap-strategy-page .twap-field-label { font-size: 11px; font-weight: 700; color: #6b7280; }
+        #twap-strategy-page .twap-section-title { font-size: 10px; font-weight: 800; color: #6b7280; }
+        #twap-strategy-page .twap-price-mode-dropdown { position: absolute; top: 100%; right: 0; margin-top: 4px; min-width: 88px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); z-index: 60; overflow: hidden; }
+        #twap-strategy-page .twap-price-mode-option { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: #111827; background: none; border: none; cursor: pointer; }
+        #twap-strategy-page .twap-price-mode-option:active { background: #f9fafb; }
+        #twap-strategy-page .twap-chart-placeholder { height: 140px; background: linear-gradient(180deg, #fafafa 0%, #f3f4f6 100%); border-radius: 8px; position: relative; overflow: hidden; }
+        #twap-strategy-page .twap-chart-candles { position: absolute; inset: 12px 8px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; }
+        #twap-strategy-page .twap-candle { flex: 1; max-width: 10px; border-radius: 2px; background: #22c55e; opacity: 0.85; }
+        #twap-strategy-page .twap-candle.down { background: #ef4444; }
+        #twap-strategy-page .twap-timeframe-tab { font-size: 10px; font-weight: 700; color: #9ca3af; padding: 4px 8px; border-radius: 4px; border: none; background: transparent; }
+        #twap-strategy-page .twap-timeframe-tab.active { color: #111827; background: #f3f4f6; }
+        #twap-strategy-page .twap-action-pill { flex: 1; border: none; border-radius: 999px; padding: 14px 8px; font-size: 15px; font-weight: 900; color: #fff; }
+        #twap-strategy-page .twap-action-pill--long { background: #22c55e; }
+        #twap-strategy-page .twap-action-pill--short { background: #f472b6; }
+        #twap-strategy-page .input-box { background: #f9fafb; border: 1px solid transparent; border-radius: 8px; }
     </style>
+    <link rel="stylesheet" href="../shared/twap-field-validation.css">
 </head>
 <body>
 
 <div class="proto-controls">
     <button id="btn-toggle-premarket" class="proto-btn warn" onclick="togglePremarketMode()">切换：待开盘</button>
     <button id="btn-toggle-guest" class="proto-btn alt" onclick="toggleGuestMode()">未登录状态</button>
+    <button class="proto-btn alt" onclick="openTwapStrategyPage(true)">打开：时间加权</button>
 </div>
 
 <div class="phone-shell" id="phone-shell">
@@ -332,56 +353,6 @@
                             </div>
                         </div>
                         <button id="btn-bbo" onclick="toggleBestPriceMode()" class="bg-gray-100 px-2 py-2.5 rounded text-[10px] font-bold shrink-0">最优价</button>
-                    </div>
-
-                    <!-- 止盈止损下单区 -->
-                    <!-- 时间加权策略 (TWAP) -->
-                    <div id="twap-order-container" class="hidden space-y-2 min-w-0 overflow-hidden">
-                        <div class="twap-section-title">价格区间</div>
-                        <div class="relative" id="twap-price-mode-dropdown-wrap">
-                            <div class="input-box field-row flex items-center justify-between cursor-pointer py-2" onclick="toggleTwapPriceModeDropdown(event)">
-                                <span class="twap-field-label shrink-0 mr-1">下单模式</span>
-                                <span id="twap-price-mode-value" class="text-[11px] font-bold text-gray-900 flex-1 text-right">价距</span>
-                                <svg class="w-3 h-3 text-gray-400 shrink-0 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
-                            </div>
-                            <div id="twap-price-mode-dropdown" class="twap-price-mode-dropdown hidden">
-                                <button type="button" class="twap-price-mode-option" onclick="setTwapPriceMode('spread'); event.stopPropagation();">价距</button>
-                                <button type="button" class="twap-price-mode-option" onclick="setTwapPriceMode('ratio'); event.stopPropagation();">比例</button>
-                            </div>
-                        </div>
-                        <div class="input-box field-row flex items-center min-w-0 gap-1">
-                            <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[42%]" onclick="openTwapFieldHint('taker-better')">吃单价优于盘口</button>
-                            <div class="flex-1 relative min-w-0">
-                                <input id="twap-taker-better-input" type="text" class="bg-transparent text-[11px] font-bold w-full outline-none text-right" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
-                                <span id="twap-taker-better-recommend-hint" class="terminal-field-recommend hidden" aria-hidden="true"></span>
-                            </div>
-                            <span id="twap-taker-better-suffix" class="text-[9px] text-gray-400 shrink-0">USDC</span>
-                        </div>
-                        <div class="input-box field-row flex items-center min-w-0 gap-1">
-                            <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[42%]" onclick="openTwapFieldHint('taker-limit')">吃单限制价</button>
-                            <input id="twap-taker-limit-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
-                            <span id="twap-taker-limit-suffix" class="text-[9px] text-gray-400 shrink-0">USDC</span>
-                        </div>
-                        <div class="twap-section-title pt-1">订单的时间间隔</div>
-                        <div class="input-box field-row flex items-center min-w-0 gap-1">
-                            <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('interval')">下单间隔</button>
-                            <div class="flex-1 relative min-w-0">
-                                <input id="twap-interval-input" type="text" class="bg-transparent text-[11px] font-bold w-full outline-none text-right" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
-                                <span id="twap-interval-recommend-hint" class="terminal-field-recommend">推荐 30</span>
-                            </div>
-                            <span class="text-[9px] text-gray-400 shrink-0">秒</span>
-                        </div>
-                        <div class="twap-section-title pt-1">挂单数量</div>
-                        <div class="input-box field-row flex items-center min-w-0 gap-1">
-                            <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('single-qty')">单笔委托量</button>
-                            <input id="twap-single-qty-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
-                            <span id="twap-base-unit-single" class="text-[9px] text-gray-400 shrink-0">BTC</span>
-                        </div>
-                        <div class="input-box field-row flex items-center min-w-0 gap-1">
-                            <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('total-qty')">委托总量</button>
-                            <input id="twap-total-qty-input" type="text" class="bg-transparent text-[11px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
-                            <span id="twap-base-unit-total" class="text-[9px] text-gray-400 shrink-0">BTC</span>
-                        </div>
                     </div>
 
                     <div id="tpsl-order-container" class="hidden space-y-2 min-w-0 overflow-hidden">
@@ -1832,6 +1803,153 @@
             </div>
         </div>
 
+        <!-- ===== 全屏：时间加权策略 ===== -->
+        <div id="twap-strategy-page" class="hidden absolute inset-0 z-[57] flex flex-col bg-white rounded-[38px] overflow-hidden">
+            <header class="pt-12 pb-2 px-4 flex items-center justify-between border-b border-gray-50 shrink-0">
+                <button type="button" onclick="closeTwapStrategyPage()" class="w-9 h-9 -ml-1 flex items-center justify-center text-gray-900 active:opacity-60" aria-label="返回">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" onclick="openSheet('order-type-sheet')" class="flex items-center gap-1 min-w-0 active:opacity-70">
+                    <span class="text-[15px] font-black text-gray-900 truncate">时间加权策略</span>
+                    <svg class="w-4 h-4 text-gray-900 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="showProtoToast('策略说明')" class="w-9 h-9 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="说明">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </button>
+                    <button type="button" onclick="updateMoreMenuFavoriteUI(); openSheet('more-menu-sheet')" class="w-9 h-9 -mr-1 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="更多">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4">
+                <div class="py-3 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="twap-page-pair" class="text-[17px] font-black text-gray-900">BTCUSDT 永续</span>
+                        </div>
+                        <p id="twap-page-last-price" class="text-[20px] font-black text-green-500 mt-1 font-mono">72,305.9</p>
+                    </div>
+                    <button type="button" id="twap-chart-toggle" onclick="toggleTwapPageChart()" class="text-[10px] font-bold text-gray-400 flex items-center gap-0.5 shrink-0 pt-1">
+                        <span id="twap-chart-toggle-label">收起</span>
+                        <svg id="twap-chart-toggle-icon" class="w-3 h-3 transition-transform" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                    </button>
+                </div>
+
+                <div id="twap-page-chart-block" class="space-y-2 mb-4">
+                    <div class="twap-chart-placeholder">
+                        <div class="twap-chart-candles" aria-hidden="true">
+                            <span class="twap-candle" style="height:42%"></span><span class="twap-candle down" style="height:58%"></span><span class="twap-candle" style="height:36%"></span><span class="twap-candle" style="height:52%"></span><span class="twap-candle down" style="height:48%"></span><span class="twap-candle" style="height:64%"></span><span class="twap-candle down" style="height:40%"></span><span class="twap-candle" style="height:55%"></span><span class="twap-candle" style="height:38%"></span><span class="twap-candle down" style="height:50%"></span><span class="twap-candle" style="height:46%"></span><span class="twap-candle down" style="height:60%"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                        <button type="button" class="twap-timeframe-tab" onclick="setTwapPageTimeframe(this)">15m</button>
+                        <button type="button" class="twap-timeframe-tab active" onclick="setTwapPageTimeframe(this)">1h</button>
+                        <button type="button" class="twap-timeframe-tab" onclick="setTwapPageTimeframe(this)">4h</button>
+                        <button type="button" class="twap-timeframe-tab" onclick="setTwapPageTimeframe(this)">1d</button>
+                        <button type="button" class="twap-timeframe-tab" onclick="setTwapPageTimeframe(this)">1w</button>
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-0.5 rounded-lg flex mb-3">
+                    <button type="button" id="twap-page-btn-open" onclick="twapPageSwitchSide('open')" class="flex-1 bg-white shadow-sm rounded-md py-2 text-[12px] font-black text-gray-900">开仓</button>
+                    <button type="button" id="twap-page-btn-close" onclick="twapPageSwitchSide('close')" class="flex-1 py-2 text-[12px] font-bold text-gray-400">平仓</button>
+                </div>
+
+                <div class="flex gap-2 mb-4">
+                    <button type="button" id="twap-page-margin-btn" onclick="openSheet('margin-sheet')" class="flex-1 bg-gray-100 py-2 rounded-lg text-[12px] font-bold text-gray-900">全仓</button>
+                    <button type="button" id="twap-page-lev-btn" onclick="openSheet('leverage-sheet')" class="flex-1 bg-gray-100 py-2 rounded-lg text-[12px] font-bold text-gray-900 flex items-center justify-center gap-1">
+                        <span id="twap-page-lev-long" class="text-green-500">1x</span>
+                    </button>
+                </div>
+
+                <div id="twap-order-container" class="space-y-3 min-w-0 overflow-visible pb-2">
+                    <div class="twap-page-section-head">
+                        <div class="twap-page-section-title">价格区间</div>
+                        <div class="relative" id="twap-price-mode-dropdown-wrap">
+                            <button type="button" class="text-[11px] font-bold text-gray-900 flex items-center gap-0.5" onclick="toggleTwapPriceModeDropdown(event)">
+                                <span id="twap-price-mode-value">价距</span>
+                                <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                            </button>
+                            <div id="twap-price-mode-dropdown" class="twap-price-mode-dropdown hidden">
+                                <button type="button" class="twap-price-mode-option" onclick="setTwapPriceMode('spread'); event.stopPropagation();">价距</button>
+                                <button type="button" class="twap-price-mode-option" onclick="setTwapPriceMode('ratio'); event.stopPropagation();">比例</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field-wrap">
+                        <div class="input-box field-row flex items-center min-w-0 gap-2 py-2.5">
+                            <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[46%]" onclick="openTwapFieldHint('taker-better')">吃单价优于盘口</button>
+                            <div class="flex-1 relative min-w-0">
+                                <input id="twap-taker-better-input" type="text" class="bg-transparent text-[12px] font-bold w-full outline-none text-right" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
+                                <span id="twap-taker-better-recommend-hint" class="terminal-field-recommend hidden" aria-hidden="true"></span>
+                            </div>
+                            <span id="twap-taker-better-suffix" class="text-[10px] text-gray-400 shrink-0">USDT</span>
+                        </div>
+                    </div>
+                    <div class="field-wrap">
+                        <div class="input-box field-row flex items-center min-w-0 gap-2 py-2.5">
+                            <button type="button" class="twap-field-label dashed-underline shrink-0 text-left max-w-[46%]" onclick="openTwapFieldHint('taker-limit')">吃单限制价</button>
+                            <input id="twap-taker-limit-input" type="text" class="bg-transparent text-[12px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
+                            <span id="twap-taker-limit-suffix" class="text-[10px] text-gray-400 shrink-0">USDT</span>
+                        </div>
+                    </div>
+
+                    <div class="twap-page-section-title pt-1">订单的时间间隔</div>
+                    <div class="field-wrap">
+                        <div class="input-box field-row flex items-center min-w-0 gap-2 py-2.5">
+                            <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('interval')">下单间隔</button>
+                            <div class="flex-1 relative min-w-0">
+                                <input id="twap-interval-input" type="text" class="bg-transparent text-[12px] font-bold w-full outline-none text-right" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
+                                <span id="twap-interval-recommend-hint" class="terminal-field-recommend">推荐 30</span>
+                            </div>
+                            <span class="text-[10px] text-gray-400 shrink-0">秒</span>
+                        </div>
+                        <p id="twap-interval-error" class="field-error-msg" role="alert"></p>
+                    </div>
+
+                    <div class="twap-page-section-title pt-1">挂单数量</div>
+                    <div class="field-wrap">
+                        <div class="input-box field-row flex items-center min-w-0 gap-2 py-2.5">
+                            <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('single-qty')">单笔委托量</button>
+                            <input id="twap-single-qty-input" type="text" class="bg-transparent text-[12px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
+                            <span id="twap-base-unit-single" class="text-[10px] text-gray-400 shrink-0">BTC</span>
+                        </div>
+                        <p id="twap-single-qty-error" class="field-error-msg" role="alert"></p>
+                    </div>
+                    <div class="field-wrap">
+                        <div class="input-box field-row flex items-center min-w-0 gap-2 py-2.5">
+                            <button type="button" class="twap-field-label dashed-underline shrink-0" onclick="openTwapFieldHint('total-qty')">委托数量</button>
+                            <input id="twap-total-qty-input" type="text" class="bg-transparent text-[12px] font-bold flex-1 min-w-0 outline-none text-right" autocomplete="off">
+                            <span id="twap-base-unit-total" class="text-[10px] text-gray-400 shrink-0">BTC</span>
+                        </div>
+                        <p id="twap-total-qty-error" class="field-error-msg" role="alert"></p>
+                    </div>
+
+                    <div class="slider-container px-1 pt-1">
+                        <div class="slider-line">
+                            <div class="slider-dot" style="left: 0%"></div>
+                            <div class="slider-dot" style="left: 25%"></div>
+                            <div class="slider-dot" style="left: 50%"></div>
+                            <div class="slider-dot" style="left: 75%"></div>
+                            <div class="slider-dot" style="left: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 text-[11px] pt-1">
+                        <div class="flex justify-between"><span class="text-gray-400 font-bold">可用</span><span id="twap-page-available" class="font-black text-gray-900">12,450.00 USDT</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400 font-bold">可开多</span><span id="twap-page-max-long" class="font-black text-gray-900">0.02 BTC</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400 font-bold">可开空</span><span id="twap-page-max-short" class="font-black text-gray-900">0.02 BTC</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="shrink-0 px-4 pb-8 pt-2 border-t border-gray-50 bg-white flex gap-3">
+                <button type="button" onclick="twapPageSubmitOrder('long')" class="twap-action-pill twap-action-pill--long">开多</button>
+                <button type="button" onclick="twapPageSubmitOrder('short')" class="twap-action-pill twap-action-pill--short">开空</button>
+            </footer>
+        </div>
+
         <!-- ===== 全屏：策略详情 ===== -->
         <div id="strategy-detail-sheet" class="hidden absolute inset-0 z-[56] flex flex-col bg-white rounded-[38px] overflow-hidden">
             <header class="pt-12 pb-3 px-4 flex items-center justify-between border-b border-gray-50 shrink-0">
@@ -1944,11 +2062,15 @@
 </div>
 
 <script src="../shared/pnl-share-poster.js?v=20260920-poster-templates"></script>
+<script src="../shared/twap-field-validation.js"></script>
 <script src="app-position-tpsl.js"></script>
 <script>
     let currentSide = 'open';
     let currentOrderMode = 'limit';
     let currentTwapPriceMode = 'spread'; // spread（价距）| ratio（比例）
+    let orderModeBeforeTwap = 'limit';
+    let twapPageSide = 'open';
+    let twapChartCollapsed = false;
     let currentTPSLMode = '单向委托';
     const triggerTypeMap = { 'attach-tp': 'latest', 'attach-sl': 'latest', tp: 'latest', sl: 'latest', 'app-pos-tp': 'latest', 'app-pos-sl': 'latest', 'order-att-tp': 'mark', 'order-att-sl': 'mark' };
     const orderDelegateMap = { 'tp-order': 'market', 'sl-order': 'market' };
@@ -2118,8 +2240,12 @@
         });
     }
 
+    function getTwapPageQuoteCurrency() {
+        return 'USDT';
+    }
+
     function applyTwapPriceModeUI() {
-        const quote = getTerminalQuoteCurrency();
+        const quote = getTwapPageQuoteCurrency();
         const betterSuffix = document.getElementById('twap-taker-better-suffix');
         const betterHint = document.getElementById('twap-taker-better-recommend-hint');
         const limitSuffix = document.getElementById('twap-taker-limit-suffix');
@@ -2182,7 +2308,7 @@
             'taker-limit': '吃单限制价',
             interval: '下单间隔',
             'single-qty': '单笔委托量',
-            'total-qty': '委托总量',
+            'total-qty': '委托数量',
         };
         openTerminalHintModal(titles[key] || '说明', TWAP_FIELD_HINTS[key] || '');
     }
@@ -2208,8 +2334,101 @@
         return lev.endsWith('x') ? lev : lev + 'x';
     }
 
+    function syncTwapPageChrome() {
+        const last = document.getElementById('ob-last-price')?.textContent?.trim();
+        const priceEl = document.getElementById('twap-page-last-price');
+        if (priceEl && last) priceEl.textContent = last;
+        const marginBtn = document.getElementById('twap-page-margin-btn');
+        const mainMargin = document.getElementById('btn-margin')?.textContent?.trim() || '全仓';
+        if (marginBtn) marginBtn.textContent = mainMargin;
+        const avail = document.getElementById('available-balance')?.textContent?.trim();
+        const availEl = document.getElementById('twap-page-available');
+        if (availEl && avail) availEl.textContent = avail.replace(/USDC/g, 'USDT');
+        const base = 'BTC';
+        const longMax = document.getElementById('stat-max-open-long')?.textContent?.trim() || '—';
+        const shortMax = document.getElementById('stat-max-open-short')?.textContent?.trim() || '—';
+        const longEl = document.getElementById('twap-page-max-long');
+        const shortEl = document.getElementById('twap-page-max-short');
+        if (longEl) longEl.textContent = longMax.includes(base) ? longMax : longMax;
+        if (shortEl) shortEl.textContent = shortMax.includes(base) ? shortMax : shortMax;
+        const levLong = document.getElementById('twap-page-lev-long');
+        if (levLong) levLong.textContent = (document.getElementById('display-long-lev')?.textContent || '1x').replace(/\d+x/, '1x');
+    }
+
+    function twapPageSwitchSide(side) {
+        twapPageSide = side === 'close' ? 'close' : 'open';
+        const btnOpen = document.getElementById('twap-page-btn-open');
+        const btnClose = document.getElementById('twap-page-btn-close');
+        if (twapPageSide === 'open') {
+            btnOpen?.classList.add('bg-white', 'shadow-sm', 'font-black', 'text-gray-900');
+            btnOpen?.classList.remove('text-gray-400', 'font-bold');
+            btnClose?.classList.remove('bg-white', 'shadow-sm', 'font-black', 'text-gray-900');
+            btnClose?.classList.add('text-gray-400', 'font-bold');
+        } else {
+            btnClose?.classList.add('bg-white', 'shadow-sm', 'font-black', 'text-gray-900');
+            btnClose?.classList.remove('text-gray-400', 'font-bold');
+            btnOpen?.classList.remove('bg-white', 'shadow-sm', 'font-black', 'text-gray-900');
+            btnOpen?.classList.add('text-gray-400', 'font-bold');
+        }
+        switchPositionSide(twapPageSide);
+    }
+
+    function toggleTwapPageChart() {
+        twapChartCollapsed = !twapChartCollapsed;
+        const block = document.getElementById('twap-page-chart-block');
+        const label = document.getElementById('twap-chart-toggle-label');
+        const icon = document.getElementById('twap-chart-toggle-icon');
+        block?.classList.toggle('hidden', twapChartCollapsed);
+        if (label) label.textContent = twapChartCollapsed ? '展开' : '收起';
+        icon?.classList.toggle('rotate-180', twapChartCollapsed);
+    }
+
+    function setTwapPageTimeframe(btn) {
+        btn?.parentElement?.querySelectorAll('.twap-timeframe-tab').forEach(function (el) {
+            el.classList.remove('active');
+        });
+        btn?.classList.add('active');
+    }
+
+    function openTwapStrategyPage(showDemoErrors) {
+        if (currentOrderMode !== 'time-weighted') orderModeBeforeTwap = currentOrderMode;
+        currentOrderMode = 'time-weighted';
+        document.getElementById('order-type-label').innerText = orderTypeLabels['time-weighted'];
+        applyOrderModeUI();
+        syncTwapFormUnits();
+        syncTwapPageChrome();
+        twapPageSwitchSide(currentSide === 'close' ? 'close' : 'open');
+        document.getElementById('twap-strategy-page')?.classList.remove('hidden');
+        const root = document.getElementById('twap-strategy-page');
+        if (window.ForxTwapValidation) {
+            ForxTwapValidation.bindTwapValidation(root);
+            if (showDemoErrors) ForxTwapValidation.fillDemoInvalidValues(root);
+        }
+    }
+
+    function closeTwapStrategyPage() {
+        document.getElementById('twap-strategy-page')?.classList.add('hidden');
+        if (currentOrderMode === 'time-weighted') {
+            currentOrderMode = orderModeBeforeTwap || 'limit';
+            document.getElementById('order-type-label').innerText = orderTypeLabels[currentOrderMode] || orderTypeLabels.limit;
+            applyOrderModeUI();
+        }
+    }
+
+    function twapPageSubmitOrder(direction) {
+        const root = document.getElementById('twap-strategy-page');
+        if (window.ForxTwapValidation && !ForxTwapValidation.validateAll(root)) return;
+        if (twapPageSide === 'close') {
+            openOrderConfirm(direction === 'long' ? 'close-long' : 'close-short');
+            return;
+        }
+        openTwapOrderConfirm(direction);
+    }
+
     function openTwapOrderConfirm(direction) {
         if (direction !== 'long' && direction !== 'short') return;
+        const root = document.getElementById('twap-strategy-page');
+        if (root && !root.classList.contains('hidden') && window.ForxTwapValidation && !ForxTwapValidation.validateAll(root)) return;
         pendingOrderDirection = direction;
         const pair = formatTwapConfirmPairLabel(document.getElementById('header-pair-name')?.textContent?.trim());
         const quote = getTerminalQuoteCurrency();
@@ -3587,9 +3806,14 @@
     }
 
     function selectOrderMode(mode) {
+        closeSheet('order-type-sheet');
+        if (mode === 'time-weighted') {
+            if (currentOrderMode !== 'time-weighted') orderModeBeforeTwap = currentOrderMode;
+            openTwapStrategyPage(false);
+            return;
+        }
         currentOrderMode = mode;
         document.getElementById('order-type-label').innerText = orderTypeLabels[mode];
-        closeSheet('order-type-sheet');
         applyOrderModeUI();
     }
 
@@ -3604,7 +3828,6 @@
 
         if (currentOrderMode === 'time-weighted') {
             resetBestPriceMode();
-            twapContainer?.classList.remove('hidden');
             priceContainer.classList.add('hidden');
             tpslContainer.classList.add('hidden');
             attachTpsl.classList.add('hidden');
@@ -3617,8 +3840,6 @@
             syncOrderBookDepthRows();
             return;
         }
-
-        twapContainer?.classList.add('hidden');
         stdQtyBlock?.classList.remove('hidden');
         updateTerminalEstLiqRowVisibility();
         syncTerminalMaxOpenDisplay();
@@ -4258,6 +4479,7 @@
     function confirmLeverage() {
         document.getElementById('display-long-lev').innerText = longLeverage + 'x';
         document.getElementById('display-short-lev').innerText = shortLeverage + 'x';
+        syncTwapPageChrome();
         closeSheet('leverage-sheet');
     }
 
@@ -4368,6 +4590,7 @@
 
     function confirmMarginMode() {
         document.getElementById('btn-margin').innerText = currentMarginMode === 'cross' ? '全仓' : '逐仓';
+        syncTwapPageChrome();
         closeSheet('margin-sheet');
     }
 

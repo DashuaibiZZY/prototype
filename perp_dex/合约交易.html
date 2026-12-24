@@ -98,6 +98,15 @@
         #twap-order-container .market-hint-wrap.dashed-hint {
             border-bottom-color: #d1d5db;
         }
+        #twap-order-container .twap-web-field {
+            height: 2rem;
+            background: #f9fafb;
+            border: 1px solid #f3f4f6;
+        }
+        #twap-order-container .field-wrap + .field-wrap,
+        #twap-order-container .field-wrap + .text-\[9px\] {
+            margin-top: 0;
+        }
         .twap-confirm-pill {
             display: inline-flex;
             align-items: center;
@@ -546,6 +555,7 @@
         .pos-tpsl-est-row .neg { color: #dc2626; }
 
     </style>
+    <link rel="stylesheet" href="shared/twap-field-validation.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1433,30 +1443,39 @@
                         <span id="twap-taker-limit-suffix" class="text-[9px] text-gray-400 ml-1 shrink-0">USDC</span>
                     </div>
                     <div class="text-[9px] font-bold text-gray-500 pt-1">订单的时间间隔</div>
-                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">下单间隔
-                            <div class="market-hint-tip twap-field-tip">连续委托订单之间的下单时间差</div>
-                        </span>
-                        <div class="flex-1 relative min-w-0">
-                            <input id="twap-interval-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
-                            <span id="twap-interval-recommend-hint" class="terminal-field-recommend">推荐 30</span>
+                    <div class="field-wrap">
+                        <div class="twap-web-field flex items-center px-2">
+                            <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">下单间隔
+                                <div class="market-hint-tip twap-field-tip">连续委托订单之间的下单时间差</div>
+                            </span>
+                            <div class="flex-1 relative min-w-0">
+                                <input id="twap-interval-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off" oninput="syncTwapRecommendHintVisibility()">
+                                <span id="twap-interval-recommend-hint" class="terminal-field-recommend">推荐 30</span>
+                            </div>
+                            <span class="text-[9px] text-gray-400 ml-1 shrink-0">秒</span>
                         </div>
-                        <span class="text-[9px] text-gray-400 ml-1 shrink-0">秒</span>
+                        <p id="twap-interval-error" class="field-error-msg" role="alert"></p>
                     </div>
                     <div class="text-[9px] font-bold text-gray-500 pt-1">挂单数量</div>
-                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">单笔委托量
-                            <div class="market-hint-tip twap-field-tip">每个订单中的数字货币数量</div>
-                        </span>
-                        <input id="twap-single-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
-                        <span id="twap-base-unit-single" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
+                    <div class="field-wrap">
+                        <div class="twap-web-field flex items-center px-2">
+                            <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">单笔委托量
+                                <div class="market-hint-tip twap-field-tip">每个订单中的数字货币数量</div>
+                            </span>
+                            <input id="twap-single-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                            <span id="twap-base-unit-single" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
+                        </div>
+                        <p id="twap-single-qty-error" class="field-error-msg" role="alert"></p>
                     </div>
-                    <div class="h-8 bg-gray-50 border border-gray-100 flex items-center px-2">
-                        <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">委托总量
-                            <div class="market-hint-tip twap-field-tip">您希望此时间加权策略在结束时按订单执行的数字货币的总量</div>
-                        </span>
-                        <input id="twap-total-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
-                        <span id="twap-base-unit-total" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
+                    <div class="field-wrap">
+                        <div class="twap-web-field flex items-center px-2">
+                            <span class="market-hint-wrap dashed-hint text-[9px] text-gray-400 mr-2 shrink-0 whitespace-nowrap">委托数量
+                                <div class="market-hint-tip twap-field-tip">您希望此时间加权策略在结束时按订单执行的数字货币的总量</div>
+                            </span>
+                            <input id="twap-total-qty-input" type="text" class="w-full min-w-0 bg-transparent font-bold outline-none text-[11px]" placeholder="" autocomplete="off">
+                            <span id="twap-base-unit-total" class="text-[9px] text-gray-400 ml-1 shrink-0">BTC</span>
+                        </div>
+                        <p id="twap-total-qty-error" class="field-error-msg" role="alert"></p>
                     </div>
                 </div>
 
@@ -4018,6 +4037,7 @@
     </div>
 </div>
 
+<script src="shared/twap-field-validation.js"></script>
 <script src="shared/pnl-share-poster.js?v=20260920-poster-templates"></script>
 <script src="shared/forx-vip-tier-api.js?v=20260919-vip-config-v2"></script>
 <script src="position-flow-module.js?v=20261002-hist-pos-id-left"></script>
@@ -5504,6 +5524,8 @@
 
     function openTwapOrderConfirm(direction) {
         if (direction !== 'long' && direction !== 'short') return;
+        const twapRoot = document.getElementById('twap-order-container');
+        if (window.ForxTwapValidation && twapRoot && !ForxTwapValidation.validateAll(twapRoot)) return;
         currentOpenDirection = direction;
         const pair = document.getElementById('market-pair-name')?.textContent?.trim() || 'BTCUSDC';
         const quote = getTerminalQuoteCurrency();
@@ -7637,6 +7659,9 @@
         }
         updateContractAssetIntro('BTCUSDC');
         if (typeof syncTwapRecommendHintVisibility === 'function') syncTwapRecommendHintVisibility();
+        if (window.ForxTwapValidation) {
+            ForxTwapValidation.bindTwapValidation(document.getElementById('twap-order-container'));
+        }
         if (typeof updateTerminalEstLiqRowVisibility === 'function') updateTerminalEstLiqRowVisibility();
         if (typeof PositionClose !== 'undefined') {
             PositionClose.refreshCloseQtyDisplay();
