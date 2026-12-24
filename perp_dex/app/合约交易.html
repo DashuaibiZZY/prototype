@@ -178,6 +178,14 @@
         .strategy-detail-kv-label { color: #9ca3af; font-weight: 700; flex-shrink: 0; }
         .strategy-detail-kv-value { color: #111827; font-weight: 800; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
         .strategy-detail-status-pill { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; color: #16a34a; }
+        .strategy-detail-status-pill--stopped { color: #6b7280; }
+        .strategy-detail-status-pill--amber { color: #d97706; }
+        .strategy-detail-status-pill--amber .strategy-status-dot { background: #f59e0b; }
+        .strategy-status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: #22c55e; }
+        .strategy-runtime--failed { color: #d97706; }
+        .strategy-runtime--failed::before { background: #f59e0b; }
+        .strategy-card-status-failed { font-size: 10px; font-weight: 800; color: #6b7280; }
+        .strategy-card-status-failed::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; margin-right: 5px; vertical-align: middle; }
         .strategy-detail-tag-pill { display: inline-flex; align-items: center; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; line-height: 1.2; }
         .strategy-detail-tag-pill--muted { background: #f3f4f6; color: #6b7280; }
         .strategy-detail-tag-pill--long { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
@@ -502,7 +510,7 @@
                     <div class="flex space-x-5 overflow-x-auto no-scrollbar min-w-0">
                         <button id="tab-positions" onclick="switchPositionTab('positions')" class="tab-active text-[13px] pb-1 shrink-0 whitespace-nowrap">当前持仓(2)</button>
                         <button id="tab-orders" onclick="switchPositionTab('orders')" class="text-gray-400 font-bold text-[13px] pb-1 shrink-0 whitespace-nowrap">当前委托(5)</button>
-                        <button id="tab-strategy" onclick="switchPositionTab('strategy')" class="text-gray-400 font-bold text-[13px] pb-1 shrink-0 whitespace-nowrap">策略(1)</button>
+                        <button id="tab-strategy" onclick="switchPositionTab('strategy')" class="text-gray-400 font-bold text-[13px] pb-1 shrink-0 whitespace-nowrap">策略(2)</button>
                     </div>
                     <a href="交易流水页面.html"><svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg></a>
                 </div>
@@ -550,6 +558,45 @@
                                     <button type="button" onclick="stopRunningStrategy()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold text-gray-900">停止</button>
                                     <button type="button" onclick="openModifyStrategySheet()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">修改</button>
                                     <button type="button" onclick="openStrategyDetailSheet()" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">详情</button>
+                                </div>
+                            </article>
+                            <article id="strategy-card-twap-failed" class="strategy-card space-y-3" data-contract="BTCUSDT">
+                                <div class="space-y-2">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h4 class="text-[13px] font-black text-gray-900 leading-snug min-w-0">BTCUSDT 永续 时间加权策略</h4>
+                                        <span class="strategy-card-status-failed shrink-0">委托失败</span>
+                                    </div>
+                                    <div class="flex items-center flex-wrap gap-1.5">
+                                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">全仓</span>
+                                        <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
+                                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">1x</span>
+                                    </div>
+                                    <p class="text-[10px] font-bold text-amber-600">委托失败 · 运行时长 49秒</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-x-4 gap-y-3 py-2 border-t border-gray-50 text-[11px]">
+                                    <div class="space-y-0.5">
+                                        <p class="text-gray-400 text-[9px] font-bold">优于盘口价差(USDT)</p>
+                                        <p class="font-black font-mono text-[11px]">0.1</p>
+                                    </div>
+                                    <div class="space-y-0.5 text-right">
+                                        <p class="text-gray-400 text-[9px] font-bold">吃单限制价(USDT)</p>
+                                        <p class="font-black font-mono text-[11px]">82</p>
+                                    </div>
+                                    <div class="space-y-0.5">
+                                        <p class="text-gray-400 text-[9px] font-bold">时间间隔(秒)</p>
+                                        <p class="font-black font-mono text-[11px]">5</p>
+                                    </div>
+                                    <div class="space-y-0.5 text-right">
+                                        <p class="text-gray-400 text-[9px] font-bold">单笔委托量(BTC)</p>
+                                        <p class="font-black font-mono text-[11px]">0.02</p>
+                                    </div>
+                                    <div class="col-span-2 space-y-0.5 pt-1 border-t border-gray-50">
+                                        <p class="text-gray-400 text-[9px] font-bold">已成交/委托总量</p>
+                                        <p class="font-black font-mono text-[11px]">0.12 / 0.15 BTC</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 pt-1">
+                                    <button type="button" onclick="openStrategyDetailSheet('orderFailed')" class="flex-1 bg-gray-100 py-2 rounded text-[11px] font-bold">详情</button>
                                 </div>
                             </article>
                         </div>
@@ -1842,14 +1889,14 @@
                 <div class="px-4 pt-4 pb-3 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center flex-wrap gap-x-2 gap-y-1 min-w-0">
-                            <span class="text-[16px] font-black text-gray-900">BTCUSDC</span>
+                            <span id="strategy-detail-symbol" class="text-[16px] font-black text-gray-900">BTCUSDC</span>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
-                            <button type="button" onclick="openModifyStrategySheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="修改">
+                        <div id="strategy-detail-header-actions" class="flex items-center gap-1.5 shrink-0 pt-0.5">
+                            <button type="button" id="strategy-detail-edit-btn" onclick="openModifyStrategySheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="修改">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             </button>
-                            <span class="strategy-detail-status-pill">
-                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>运行中
+                            <span id="strategy-detail-status-pill" class="strategy-detail-status-pill">
+                                <span class="strategy-status-dot"></span>运行中
                             </span>
                         </div>
                     </div>
@@ -1857,12 +1904,12 @@
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">时间加权策略</span>
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">全仓</span>
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--long">开多</span>
-                        <span class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
+                        <span id="strategy-detail-lev" class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
                     </div>
                     <p class="text-[10px] font-bold text-gray-400 leading-relaxed">
-                        <span class="strategy-runtime">已运行 0日0时5分</span>
+                        <span id="strategy-detail-runtime" class="strategy-runtime">已运行 0日0时5分</span>
                         <span class="text-gray-300 mx-1.5">·</span>
-                        <span>创建于 2026/12/16 13:20:58</span>
+                        <span id="strategy-detail-created">创建于 2026/12/16 13:20:58</span>
                     </p>
                 </div>
 
@@ -1873,13 +1920,13 @@
                 </div>
 
                 <div id="strategy-detail-panel-info" class="px-4 py-1 pb-24">
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">优于盘口价差</span><span class="strategy-detail-kv-value">0.1 USDC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">吃单限制价</span><span class="strategy-detail-kv-value">80.20 USDC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">时间间隔</span><span class="strategy-detail-kv-value">30秒</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">单笔委托量</span><span class="strategy-detail-kv-value">0.10 BTC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">已成交量</span><span class="strategy-detail-kv-value">0.15 BTC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">委托数量</span><span class="strategy-detail-kv-value">2.00 BTC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">状态</span><span class="strategy-detail-kv-value text-green-600">运行中</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">优于盘口价差</span><span id="strategy-detail-kv-spread" class="strategy-detail-kv-value">0.1 USDC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">吃单限制价</span><span id="strategy-detail-kv-limit" class="strategy-detail-kv-value">80.20 USDC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">时间间隔</span><span id="strategy-detail-kv-interval" class="strategy-detail-kv-value">30秒</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">单笔委托量</span><span id="strategy-detail-kv-single" class="strategy-detail-kv-value">0.10 BTC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">已成交量</span><span id="strategy-detail-kv-filled" class="strategy-detail-kv-value">0.15 BTC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">委托数量</span><span id="strategy-detail-kv-total" class="strategy-detail-kv-value">2.00 BTC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">状态</span><span id="strategy-detail-kv-status" class="strategy-detail-kv-value text-green-600">运行中</span></div>
                 </div>
 
                 <div id="strategy-detail-panel-position" class="hidden px-4 py-4 pb-24">
@@ -1919,9 +1966,9 @@
                 </div>
             </div>
 
-            <footer class="shrink-0 px-4 pb-8 pt-3 border-t border-gray-50 bg-white flex gap-3">
-                <button type="button" onclick="openModifyStrategySheet()" class="strategy-detail-footer-btn">修改</button>
-                <button type="button" onclick="closeStrategyDetailSheet(); stopRunningStrategy();" class="strategy-detail-footer-btn">停止</button>
+            <footer id="strategy-detail-footer" class="shrink-0 px-4 pb-8 pt-3 border-t border-gray-50 bg-white flex gap-3">
+                <button type="button" id="strategy-detail-footer-modify" onclick="openModifyStrategySheet()" class="strategy-detail-footer-btn">修改</button>
+                <button type="button" id="strategy-detail-footer-stop" onclick="closeStrategyDetailSheet(); stopRunningStrategy();" class="strategy-detail-footer-btn">停止</button>
             </footer>
         </div>
 
@@ -3287,7 +3334,83 @@
         });
     }
 
-    function openStrategyDetailSheet() {
+    const STRATEGY_DETAIL_PRESETS = {
+        running: {
+            symbol: 'BTCUSDC',
+            statusPillHtml: '<span class="strategy-status-dot"></span>运行中',
+            statusPillClass: 'strategy-detail-status-pill',
+            showEdit: true,
+            showFooter: true,
+            lev: '20x',
+            runtime: '已运行 0日0时5分',
+            runtimeClass: 'strategy-runtime',
+            created: '创建于 2026/12/16 13:20:58',
+            spread: '0.1 USDC',
+            limit: '80.20 USDC',
+            interval: '30秒',
+            single: '0.10 BTC',
+            filled: '0.15 BTC',
+            total: '2.00 BTC',
+            statusKv: '运行中',
+            statusKvClass: 'strategy-detail-kv-value text-green-600'
+        },
+        orderFailed: {
+            symbol: 'BTCUSDT 永续',
+            statusPillHtml: '<span class="strategy-status-dot"></span>委托失败',
+            statusPillClass: 'strategy-detail-status-pill strategy-detail-status-pill--amber',
+            showEdit: false,
+            showFooter: false,
+            lev: '1x',
+            runtime: '委托失败 · 运行时长 49秒',
+            runtimeClass: 'strategy-runtime strategy-runtime--failed',
+            created: '创建于 2026/12/24 13:13:02',
+            spread: '0.1 USDT',
+            limit: '82 USDT',
+            interval: '5秒',
+            single: '0.02 BTC',
+            filled: '0.12 BTC',
+            total: '0.15 BTC',
+            statusKv: '委托失败',
+            statusKvClass: 'strategy-detail-kv-value text-gray-500'
+        }
+    };
+
+    function applyStrategyDetailPreset(presetKey) {
+        const p = STRATEGY_DETAIL_PRESETS[presetKey] || STRATEGY_DETAIL_PRESETS.running;
+        const set = function (id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+        set('strategy-detail-symbol', p.symbol);
+        set('strategy-detail-lev', p.lev);
+        const runtimeEl = document.getElementById('strategy-detail-runtime');
+        if (runtimeEl) {
+            runtimeEl.textContent = p.runtime;
+            runtimeEl.className = p.runtimeClass;
+        }
+        set('strategy-detail-created', p.created);
+        const pill = document.getElementById('strategy-detail-status-pill');
+        if (pill) {
+            pill.className = p.statusPillClass;
+            pill.innerHTML = p.statusPillHtml;
+        }
+        document.getElementById('strategy-detail-edit-btn')?.classList.toggle('hidden', !p.showEdit);
+        document.getElementById('strategy-detail-footer')?.classList.toggle('hidden', !p.showFooter);
+        set('strategy-detail-kv-spread', p.spread);
+        set('strategy-detail-kv-limit', p.limit);
+        set('strategy-detail-kv-interval', p.interval);
+        set('strategy-detail-kv-single', p.single);
+        set('strategy-detail-kv-filled', p.filled);
+        set('strategy-detail-kv-total', p.total);
+        const statusKv = document.getElementById('strategy-detail-kv-status');
+        if (statusKv) {
+            statusKv.textContent = p.statusKv;
+            statusKv.className = p.statusKvClass;
+        }
+    }
+
+    function openStrategyDetailSheet(presetKey) {
+        applyStrategyDetailPreset(presetKey === 'orderFailed' ? 'orderFailed' : 'running');
         switchStrategyDetailTab('info');
         openSheet('strategy-detail-sheet');
     }
