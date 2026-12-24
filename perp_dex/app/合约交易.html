@@ -219,6 +219,34 @@
         #twap-strategy-page .twap-action-pill--long { background: #22c55e; }
         #twap-strategy-page .twap-action-pill--short { background: #f472b6; }
         #twap-strategy-page .input-box { background: #f9fafb; border: 1px solid transparent; border-radius: 8px; }
+
+        #twap-strategy-help-sheet { z-index: 59; }
+        #twap-strategy-help-sheet .twap-help-panel { display: flex; flex-direction: column; max-height: min(88vh, 720px); }
+        #twap-strategy-help-sheet .twap-help-progress { display: flex; gap: 6px; align-items: center; }
+        #twap-strategy-help-sheet .twap-help-progress-seg { flex: 1; height: 3px; border-radius: 999px; background: #e5e7eb; transition: background 0.2s ease; }
+        #twap-strategy-help-sheet .twap-help-progress-seg.is-active { background: #111827; }
+        #twap-strategy-help-sheet .twap-help-slide { display: none; flex: 1; flex-direction: column; min-height: 0; }
+        #twap-strategy-help-sheet .twap-help-slide.is-active { display: flex; }
+        #twap-strategy-help-sheet .twap-help-slide-body { flex: 1; overflow-y: auto; }
+        #twap-strategy-help-sheet .twap-help-side-toggle { display: flex; background: #f3f4f6; border-radius: 999px; padding: 3px; }
+        #twap-strategy-help-sheet .twap-help-side-btn { flex: 1; border: none; border-radius: 999px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #9ca3af; background: transparent; cursor: pointer; transition: all 0.15s ease; }
+        #twap-strategy-help-sheet .twap-help-side-btn.is-buy { background: #22c55e; color: #fff; box-shadow: 0 1px 3px rgba(34, 197, 94, 0.35); }
+        #twap-strategy-help-sheet .twap-help-side-btn.is-sell-active { background: #9ca3af; color: #fff; }
+        #twap-strategy-help-sheet .twap-help-field-label { font-size: 13px; font-weight: 700; color: #6b7280; margin-bottom: 8px; }
+        #twap-strategy-help-sheet .twap-help-field-box { background: #f9fafb; border-radius: 10px; padding: 14px 16px; }
+        #twap-strategy-help-sheet .twap-help-field-box input { width: 100%; background: transparent; border: none; outline: none; font-size: 15px; font-weight: 700; color: #111827; }
+        #twap-strategy-help-sheet .twap-help-desc { font-size: 13px; font-weight: 500; color: #6b7280; line-height: 1.65; }
+        #twap-strategy-help-sheet .twap-help-chart-wrap { background: #fafafa; border-radius: 12px; padding: 12px 8px 8px; border: 1px solid #f3f4f6; }
+        #twap-strategy-help-sheet .twap-help-mock-card { border: 1px solid #f3f4f6; border-radius: 12px; padding: 14px; background: #fafafa; }
+        #twap-strategy-help-sheet .twap-help-skel { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 50%, #e5e7eb 100%); }
+        #twap-strategy-help-sheet .twap-help-stop-btn-mock { width: 100%; margin-top: 14px; padding: 11px; border-radius: 8px; border: 1px solid #fff; background: #fff; font-size: 13px; font-weight: 800; color: #111827; box-shadow: 0 0 0 1px #e5e7eb; }
+        #twap-strategy-help-sheet .twap-help-link { font-size: 13px; font-weight: 700; color: #16a34a; }
+        #twap-strategy-help-sheet .twap-help-footer { display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid #f3f4f6; shrink: 0; }
+        #twap-strategy-help-sheet .twap-help-btn-next { flex: 1; border: none; border-radius: 999px; padding: 14px 16px; font-size: 15px; font-weight: 900; color: #fff; background: #16a34a; cursor: pointer; }
+        #twap-strategy-help-sheet .twap-help-btn-next:active { background: #15803d; }
+        #twap-strategy-help-sheet .twap-help-btn-prev { flex: 1; border: none; border-radius: 999px; padding: 14px 16px; font-size: 15px; font-weight: 900; color: #16a34a; background: #dcfce7; cursor: pointer; }
+        #twap-strategy-help-sheet .twap-help-btn-prev:active { background: #bbf7d0; }
+        #twap-strategy-help-sheet .twap-help-btn-next--solo { width: 100%; }
     </style>
     <link rel="stylesheet" href="../shared/twap-field-validation.css">
 </head>
@@ -1814,7 +1842,7 @@
                     <svg class="w-4 h-4 text-gray-900 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
                 </button>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="showProtoToast('策略说明')" class="w-9 h-9 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="说明">
+                    <button type="button" onclick="openTwapStrategyHelpSheet()" class="w-9 h-9 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="说明">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </button>
                     <button type="button" onclick="updateMoreMenuFavoriteUI(); openSheet('more-menu-sheet')" class="w-9 h-9 -mr-1 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="更多">
@@ -1948,6 +1976,110 @@
                 <button type="button" onclick="twapPageSubmitOrder('long')" class="twap-action-pill twap-action-pill--long">开多</button>
                 <button type="button" onclick="twapPageSubmitOrder('short')" class="twap-action-pill twap-action-pill--short">开空</button>
             </footer>
+        </div>
+
+        <!-- ===== 底部弹层：时间加权 · 策略说明（三步引导） ===== -->
+        <div id="twap-strategy-help-sheet" class="hidden absolute inset-0 flex items-end rounded-[38px] overflow-hidden">
+            <div class="absolute inset-0 bg-black/40" onclick="closeTwapStrategyHelpSheet()"></div>
+            <div class="relative w-full bg-white rounded-t-[20px] shadow-2xl app-sheet twap-help-panel">
+                <div class="px-5 pt-5 pb-3 shrink-0">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div id="twap-help-progress" class="twap-help-progress flex-1" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+                            <span class="twap-help-progress-seg is-active" data-idx="0"></span>
+                            <span class="twap-help-progress-seg" data-idx="1"></span>
+                            <span class="twap-help-progress-seg" data-idx="2"></span>
+                        </div>
+                        <button type="button" onclick="closeTwapStrategyHelpSheet()" class="w-8 h-8 flex items-center justify-center text-gray-400 text-xl leading-none shrink-0" aria-label="关闭">✕</button>
+                    </div>
+                </div>
+
+                <div class="twap-help-slide is-active px-5 pb-5" id="twap-help-slide-1" data-step="1">
+                    <div class="twap-help-slide-body space-y-5">
+                        <h2 class="text-[22px] font-black text-gray-900 leading-tight">设置参数</h2>
+                        <div class="twap-help-side-toggle" role="tablist" aria-label="买卖方向">
+                            <button type="button" id="twap-help-side-buy" class="twap-help-side-btn is-buy" onclick="setTwapHelpSide('buy')">买入</button>
+                            <button type="button" id="twap-help-side-sell" class="twap-help-side-btn" onclick="setTwapHelpSide('sell')">卖出</button>
+                        </div>
+                        <div>
+                            <p class="twap-help-field-label">价格区间</p>
+                            <div class="twap-help-field-box">
+                                <input type="text" inputmode="decimal" value="888" aria-label="价格区间" readonly tabindex="-1">
+                            </div>
+                        </div>
+                        <div>
+                            <p class="twap-help-field-label">订单时间间隔</p>
+                            <div class="twap-help-field-box">
+                                <input type="text" inputmode="numeric" placeholder="" aria-label="订单时间间隔" readonly tabindex="-1">
+                            </div>
+                        </div>
+                        <p class="twap-help-desc">帮您把大额订单拆分成小额订单，分批吃单。此策略对市场造成较小波动，不易产生滑点。</p>
+                    </div>
+                    <footer class="twap-help-footer">
+                        <button type="button" class="twap-help-btn-next twap-help-btn-next--solo" onclick="twapStrategyHelpGo(2)">下一步</button>
+                    </footer>
+                </div>
+
+                <div class="twap-help-slide px-5 pb-5" id="twap-help-slide-2" data-step="2">
+                    <div class="twap-help-slide-body space-y-5">
+                        <h2 class="text-[22px] font-black text-gray-900 leading-tight">运行策略</h2>
+                        <div class="twap-help-chart-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 320 160" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="40" y1="12" x2="40" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+                                <line x1="100" y1="12" x2="100" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+                                <line x1="160" y1="12" x2="160" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+                                <line x1="220" y1="12" x2="220" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+                                <line x1="280" y1="12" x2="280" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+                                <path d="M28 118 C55 108, 72 95, 100 88 C128 80, 145 72, 160 65 C175 58, 192 48, 220 38" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M220 38 C248 30, 265 28, 292 26" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>
+                                <circle cx="100" cy="88" r="4" fill="#111827"/>
+                                <text x="88" y="78" fill="#374151" font-size="10" font-weight="700" font-family="Inter, sans-serif">订单 #1</text>
+                                <circle cx="140" cy="76" r="4" fill="#111827"/>
+                                <text x="128" y="66" fill="#374151" font-size="10" font-weight="700" font-family="Inter, sans-serif">订单 #2</text>
+                                <circle cx="180" cy="62" r="4" fill="#111827"/>
+                                <text x="168" y="52" fill="#374151" font-size="10" font-weight="700" font-family="Inter, sans-serif">订单 #3</text>
+                                <circle cx="220" cy="38" r="4" fill="#111827"/>
+                                <text x="208" y="28" fill="#374151" font-size="10" font-weight="700" font-family="Inter, sans-serif">订单 #4</text>
+                            </svg>
+                        </div>
+                        <p class="twap-help-desc">通过简单设置价格区间、下单间隔，策略将大单委托自动拆为多笔委托，并按照您设置的间隔时间来触发委托。</p>
+                    </div>
+                    <footer class="twap-help-footer">
+                        <button type="button" class="twap-help-btn-prev" onclick="twapStrategyHelpGo(1)">上一步</button>
+                        <button type="button" class="twap-help-btn-next" onclick="twapStrategyHelpGo(3)">下一步</button>
+                    </footer>
+                </div>
+
+                <div class="twap-help-slide px-5 pb-5" id="twap-help-slide-3" data-step="3">
+                    <div class="twap-help-slide-body space-y-4">
+                        <h2 class="text-[22px] font-black text-gray-900 leading-tight">停止策略</h2>
+                        <div class="flex items-center flex-wrap gap-2">
+                            <span class="text-[15px] font-black text-gray-900">BTC/USDT</span>
+                            <span class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-md">时间加权策略</span>
+                        </div>
+                        <div class="twap-help-mock-card">
+                            <div class="space-y-2">
+                                <div class="twap-help-skel w-3/5"></div>
+                                <div class="twap-help-skel w-full"></div>
+                                <div class="twap-help-skel w-4/5"></div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <div class="twap-help-skel w-full h-6"></div>
+                                    <div class="twap-help-skel w-full h-6"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="twap-help-stop-btn-mock" tabindex="-1">停止策略</button>
+                        </div>
+                        <div class="space-y-3 twap-help-desc">
+                            <p>策略启动后，您可在合约页「策略」Tab 查看运行进度与每笔成交明细。</p>
+                            <p>若想提前结束，点击「停止策略」将撤销未成交委托并停止后续拆单，已成交部分不受影响。</p>
+                        </div>
+                        <button type="button" class="twap-help-link" onclick="showProtoToast('了解更多')">了解更多 &gt;</button>
+                    </div>
+                    <footer class="twap-help-footer pb-2">
+                        <button type="button" class="twap-help-btn-prev" onclick="twapStrategyHelpGo(2)">上一步</button>
+                        <button type="button" class="twap-help-btn-next" onclick="closeTwapStrategyHelpSheet()">开始交易</button>
+                    </footer>
+                </div>
+            </div>
         </div>
 
         <!-- ===== 全屏：策略详情 ===== -->
@@ -2388,6 +2520,54 @@
             el.classList.remove('active');
         });
         btn?.classList.add('active');
+    }
+
+    let twapStrategyHelpStep = 1;
+
+    function renderTwapHelpProgress(step) {
+        const root = document.getElementById('twap-help-progress');
+        if (!root) return;
+        const segmentCount = step === 3 ? 4 : 3;
+        const activeCount = step === 1 ? 1 : step === 2 ? 2 : 3;
+        root.innerHTML = '';
+        root.setAttribute('aria-valuemax', String(segmentCount));
+        root.setAttribute('aria-valuenow', String(activeCount));
+        for (let i = 0; i < segmentCount; i++) {
+            const seg = document.createElement('span');
+            seg.className = 'twap-help-progress-seg' + (i < activeCount ? ' is-active' : '');
+            seg.dataset.idx = String(i);
+            root.appendChild(seg);
+        }
+    }
+
+    function twapStrategyHelpGo(step) {
+        const next = Math.min(3, Math.max(1, step));
+        twapStrategyHelpStep = next;
+        document.querySelectorAll('#twap-strategy-help-sheet .twap-help-slide').forEach(function (el) {
+            const s = Number(el.dataset.step);
+            el.classList.toggle('is-active', s === next);
+        });
+        renderTwapHelpProgress(next);
+    }
+
+    function openTwapStrategyHelpSheet() {
+        twapStrategyHelpStep = 1;
+        twapStrategyHelpGo(1);
+        setTwapHelpSide('buy');
+        document.getElementById('twap-strategy-help-sheet')?.classList.remove('hidden');
+    }
+
+    function closeTwapStrategyHelpSheet() {
+        document.getElementById('twap-strategy-help-sheet')?.classList.add('hidden');
+        twapStrategyHelpStep = 1;
+    }
+
+    function setTwapHelpSide(side) {
+        const buyBtn = document.getElementById('twap-help-side-buy');
+        const sellBtn = document.getElementById('twap-help-side-sell');
+        const isBuy = side !== 'sell';
+        buyBtn?.classList.toggle('is-buy', isBuy);
+        sellBtn?.classList.toggle('is-sell-active', !isBuy);
     }
 
     function openTwapStrategyPage(showDemoErrors) {
