@@ -114,6 +114,25 @@
         .strategy-card { border: 1px solid #f3f4f6; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
         .strategy-runtime { font-size: 10px; font-weight: 700; color: #16a34a; }
         .strategy-runtime::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; margin-right: 6px; vertical-align: middle; }
+        #history-strategy-detail-sheet { animation: strategyDetailIn .2s ease-out; }
+        @keyframes strategyDetailIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+        .strategy-detail-tab { color: #9ca3af; font-weight: 700; font-size: 13px; padding-bottom: 10px; position: relative; white-space: nowrap; background: none; border: none; flex-shrink: 0; }
+        .strategy-detail-tab.active { color: #111827; font-weight: 800; }
+        .strategy-detail-tab.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111827; border-radius: 1px; }
+        .strategy-detail-kv-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f9fafb; font-size: 11px; }
+        .strategy-detail-kv-row:last-child { border-bottom: none; }
+        .strategy-detail-kv-label { color: #9ca3af; font-weight: 700; flex-shrink: 0; }
+        .strategy-detail-kv-value { color: #111827; font-weight: 800; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .strategy-detail-status-pill { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; color: #6b7280; }
+        .strategy-detail-tag-pill { display: inline-flex; align-items: center; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; line-height: 1.2; }
+        .strategy-detail-tag-pill--muted { background: #f3f4f6; color: #6b7280; }
+        .strategy-detail-tag-pill--long { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .strategy-detail-tag-pill--lev { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .strategy-detail-metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+        .strategy-detail-metric-label { font-size: 9px; font-weight: 700; color: #9ca3af; margin-bottom: 4px; }
+        .strategy-detail-metric-value { font-size: 11px; font-weight: 800; color: #111827; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .history-strategy-detail-btn { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; border: none; background: #f3f4f6; color: #111827; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .history-strategy-detail-btn:active { opacity: 0.85; }
     </style>
 </head>
 <body>
@@ -151,6 +170,7 @@
             <button onclick="switchPrimary('current')" id="p-current" class="tab-primary active">當前委託 (5)</button>
             <button onclick="switchPrimary('strategy')" id="p-strategy" class="tab-primary">当前策略 (1)</button>
             <button onclick="switchPrimary('history')" id="p-history" class="tab-primary">歷史委託</button>
+            <button onclick="switchPrimary('historyStrategy')" id="p-historyStrategy" class="tab-primary">历史策略</button>
             <button onclick="switchPrimary('position')" id="p-position" class="tab-primary">持倉歷史</button>
             <button onclick="switchPrimary('tradeBill')" id="p-tradeBill" class="tab-primary">交易賬單</button>
             <button onclick="switchPrimary('trialFundBill')" id="p-trialFundBill" class="tab-primary">体验金账单</button>
@@ -570,6 +590,93 @@
                 </div>
                 <div id="realized-pnl-sheet-body" class="px-5 py-4 space-y-3 text-[12px]"></div>
                 <div class="p-4"><button onclick="closeRealizedPnlSheet()" class="w-full py-3 text-[13px] font-bold text-gray-400 bg-gray-50 rounded-xl">關閉</button></div>
+            </div>
+        </div>
+
+        <!-- 历史策略 · 策略详情 -->
+        <div id="history-strategy-detail-sheet" class="hidden absolute inset-0 z-[56] flex flex-col bg-white rounded-[38px] overflow-hidden">
+            <header class="pt-12 pb-3 px-4 flex items-center justify-between border-b border-gray-50 shrink-0">
+                <button type="button" onclick="closeHistoryStrategyDetail()" class="w-9 h-9 -ml-1 flex items-center justify-center text-gray-900 active:opacity-60" aria-label="返回">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h3 class="text-[15px] font-black text-gray-900">策略详情</h3>
+                <button type="button" onclick="showProtoToast('联系客服')" class="w-9 h-9 -mr-1 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="客服">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-6a9 9 0 0118 0v6M3 18a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H5a2 2 0 00-2 2v3a2 2 0 002 2zm12 0a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2h-1a2 2 0 00-2 2v3a2 2 0 002 2z"/></svg>
+                </button>
+            </header>
+
+            <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar">
+                <div class="px-4 pt-4 pb-3 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[16px] font-black text-gray-900">OKBUSDT 永续</span>
+                        <span class="strategy-detail-status-pill shrink-0 pt-0.5">已手动停止</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">时间加权策略</span>
+                        <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">全仓</span>
+                        <span class="strategy-detail-tag-pill strategy-detail-tag-pill--long">开多</span>
+                        <span class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-gray-400 leading-relaxed">
+                        <span>运行时长 0日0时6分</span>
+                        <span class="text-gray-300 mx-1.5">·</span>
+                        <span>创建于 2026/12/17 10:28:58</span>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-6 px-4 border-b border-gray-100 overflow-x-auto no-scrollbar">
+                    <button type="button" id="hist-strategy-detail-tab-info" class="strategy-detail-tab active" onclick="switchHistoryStrategyDetailTab('info')">策略信息</button>
+                    <button type="button" id="hist-strategy-detail-tab-position" class="strategy-detail-tab" onclick="switchHistoryStrategyDetailTab('position')">仓位</button>
+                    <button type="button" id="hist-strategy-detail-tab-fills" class="strategy-detail-tab" onclick="switchHistoryStrategyDetailTab('fills')">成交记录</button>
+                </div>
+
+                <div id="hist-strategy-detail-panel-info" class="px-4 py-1 pb-24">
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">优于盘口价差</span><span class="strategy-detail-kv-value">0.1 USDT</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">吃单限制价</span><span class="strategy-detail-kv-value">45.20 USDT</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">时间间隔</span><span class="strategy-detail-kv-value">30秒</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">单笔委托量</span><span class="strategy-detail-kv-value">0.10 OKB</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">已成交量</span><span class="strategy-detail-kv-value">0.15 OKB</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">委托数量</span><span class="strategy-detail-kv-value">2.00 OKB</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">状态</span><span class="strategy-detail-kv-value text-gray-500">已撤单</span></div>
+                </div>
+
+                <div id="hist-strategy-detail-panel-position" class="hidden px-4 py-10 pb-24">
+                    <div class="flex flex-col items-center justify-center text-center">
+                        <svg class="w-14 h-14 mb-3" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="16" y="8" width="28" height="36" rx="3" fill="#f3f4f6"/>
+                            <rect x="21" y="15" width="16" height="2.4" rx="1.2" fill="#d1d5db"/>
+                            <rect x="21" y="21" width="18" height="2.4" rx="1.2" fill="#d1d5db"/>
+                            <rect x="21" y="27" width="12" height="2.4" rx="1.2" fill="#d1d5db"/>
+                            <circle cx="22.5" cy="34.5" r="7.5" fill="#ffffff" stroke="#9ca3af" stroke-width="2.2"/>
+                            <line x1="17" y1="40" x2="11.5" y2="45.5" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                        <p class="text-[12px] font-bold text-gray-400">策略已停止，无相关信息</p>
+                    </div>
+                </div>
+
+                <div id="hist-strategy-detail-panel-fills" class="hidden px-4 py-4 pb-24 space-y-3">
+                    <article class="border border-gray-100 rounded-xl p-4 space-y-3 bg-white shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-[13px] font-black text-gray-900">OKBUSDT 永续</p>
+                                <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                                    <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">全仓</span>
+                                    <span class="strategy-detail-tag-pill strategy-detail-tag-pill--long">开多</span>
+                                    <span class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-400 shrink-0">2026/12/17 10:30:15</span>
+                        </div>
+                        <div class="strategy-detail-metric-grid pt-1 border-t border-gray-50">
+                            <div><p class="strategy-detail-metric-label">成交均价</p><p class="strategy-detail-metric-value">45.12 USDT</p></div>
+                            <div><p class="strategy-detail-metric-label">委托价格</p><p class="strategy-detail-metric-value">45.15 USDT</p></div>
+                            <div><p class="strategy-detail-metric-label">已成交</p><p class="strategy-detail-metric-value">0.05 OKB</p></div>
+                            <div><p class="strategy-detail-metric-label">委托总量</p><p class="strategy-detail-metric-value">0.10 OKB</p></div>
+                            <div><p class="strategy-detail-metric-label">收益额</p><p class="strategy-detail-metric-value text-red-500">-0.01 USDT</p></div>
+                            <div><p class="strategy-detail-metric-label">手续费</p><p class="strategy-detail-metric-value">0.0024 USDT</p></div>
+                        </div>
+                    </article>
+                </div>
             </div>
         </div>
 
@@ -1673,6 +1780,116 @@
         updateCurrentFilters();
     }
 
+    function updateHistoryStrategyFilters(funnelBtn) {
+        const triangle = `<svg class="w-2 h-2 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M5 7l5 5 5-5z"/></svg>`;
+        const fb = funnelBtn || getFunnelBtnHtml();
+        document.getElementById('filter-group').innerHTML = `
+        <div class="flex items-center flex-1 overflow-x-auto no-scrollbar space-x-2">
+            <button type="button" onclick="openFilterModal('contract')" class="filter-btn">全部永续 ${triangle}</button>
+            <button type="button" onclick="openFilterModal('strategyType')" class="filter-btn text-gray-900">时间加权策略 ${triangle}</button>
+        </div>
+        ${fb}`;
+    }
+
+    const HISTORY_STRATEGY_DOC_ICON = `<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`;
+
+    function renderHistoryStrategyCard(opts) {
+        const o = opts;
+        return `
+            <article class="strategy-card space-y-3" data-contract="${o.contract}">
+                <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="text-[13px] font-black text-gray-900 leading-snug min-w-0">${o.title}</h4>
+                        <span class="text-[10px] font-black text-gray-400 shrink-0">已停止</span>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-1.5">
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">全仓</span>
+                        <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">20x</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-x-2 gap-y-3 py-2 border-t border-gray-50 text-[10px]">
+                    <div class="space-y-0.5">
+                        <p class="text-gray-400 text-[8px] font-bold leading-tight">优于盘口价差 (USDT)</p>
+                        <p class="font-black font-mono text-[10px]">${o.spread}</p>
+                    </div>
+                    <div class="space-y-0.5 text-center">
+                        <p class="text-gray-400 text-[8px] font-bold leading-tight">吃单限制价 (USDT)</p>
+                        <p class="font-black font-mono text-[10px]">${o.limitPrice}</p>
+                    </div>
+                    <div class="space-y-0.5 text-right">
+                        <p class="text-gray-400 text-[8px] font-bold leading-tight">时间间隔 (秒)</p>
+                        <p class="font-black font-mono text-[10px]">${o.interval}</p>
+                    </div>
+                    <div class="space-y-0.5">
+                        <p class="text-gray-400 text-[8px] font-bold leading-tight">单笔委托量 (OKB)</p>
+                        <p class="font-black font-mono text-[10px]">${o.singleQty}</p>
+                    </div>
+                    <div class="space-y-0.5 text-center">
+                        <p class="text-gray-400 text-[8px] font-bold leading-tight">已成交/委托总量 (OKB)</p>
+                        <p class="font-black font-mono text-[10px]">${o.filledTotal}</p>
+                    </div>
+                    <div class="space-y-0.5 text-right">
+                        <p class="text-gray-400 text-[8px] font-bold leading-tight">委托时间</p>
+                        <p class="font-black font-mono text-[9px] leading-snug">${o.orderTime}</p>
+                    </div>
+                </div>
+                <div class="pt-1 border-t border-gray-50 space-y-2">
+                    <p class="text-[9px] font-bold text-gray-400">停止时间 <span class="text-gray-600 font-mono">${o.stopTime}</span></p>
+                    <button type="button" onclick="openHistoryStrategyDetail()" class="history-strategy-detail-btn">${HISTORY_STRATEGY_DOC_ICON}详情</button>
+                </div>
+            </article>`;
+    }
+
+    function renderHistoryStrategyList() {
+        return `
+        <div class="px-5 pb-8 pt-2 space-y-4">
+            ${renderHistoryStrategyCard({
+                contract: 'OKBUSDT',
+                title: 'OKBUSDT 永续 时间加权策略',
+                spread: '0.1',
+                limitPrice: '45.20',
+                interval: '30',
+                singleQty: '0.10',
+                filledTotal: '0.15 / 2.00',
+                orderTime: '<span class="block">2026/12/17</span><span class="block">10:30:00</span>',
+                stopTime: '2026/12/17 10:35:22'
+            })}
+            ${renderHistoryStrategyCard({
+                contract: 'OKBUSDT',
+                title: 'OKBUSDT 永续 时间加权策略',
+                spread: '0.1',
+                limitPrice: '44.80',
+                interval: '30',
+                singleQty: '0.10',
+                filledTotal: '0.05 / 1.00',
+                orderTime: '<span class="block">2026/12/16</span><span class="block">18:12:40</span>',
+                stopTime: '2026/12/16 18:18:05'
+            })}
+        </div>`;
+    }
+
+    let currentHistoryStrategyDetailTab = 'info';
+
+    function switchHistoryStrategyDetailTab(tab) {
+        currentHistoryStrategyDetailTab = tab === 'position' ? 'position' : (tab === 'fills' ? 'fills' : 'info');
+        const tabs = { info: 'hist-strategy-detail-tab-info', position: 'hist-strategy-detail-tab-position', fills: 'hist-strategy-detail-tab-fills' };
+        const panels = { info: 'hist-strategy-detail-panel-info', position: 'hist-strategy-detail-panel-position', fills: 'hist-strategy-detail-panel-fills' };
+        Object.keys(tabs).forEach(function (key) {
+            document.getElementById(tabs[key])?.classList.toggle('active', key === currentHistoryStrategyDetailTab);
+            document.getElementById(panels[key])?.classList.toggle('hidden', key !== currentHistoryStrategyDetailTab);
+        });
+    }
+
+    function openHistoryStrategyDetail() {
+        switchHistoryStrategyDetailTab('info');
+        openSheet('history-strategy-detail-sheet');
+    }
+
+    function closeHistoryStrategyDetail() {
+        closeSheet('history-strategy-detail-sheet');
+    }
+
     function renderStrategyList() {
         return `
         <div class="px-5 pb-8 pt-2 space-y-4">
@@ -1722,7 +1939,7 @@
         currentPrimary = tab;
 
         // 1. 更新主 Tab 樣式
-        const tabs = ['current', 'strategy', 'history', 'position', 'tradeBill', 'trialFundBill', 'fundBill', 'funding'];
+        const tabs = ['current', 'strategy', 'history', 'historyStrategy', 'position', 'tradeBill', 'trialFundBill', 'fundBill', 'funding'];
         tabs.forEach(t => {
             const el = document.getElementById('p-' + t);
             if (el) el.classList.toggle('active', t === tab);
@@ -1764,6 +1981,10 @@
             secondaryBar.style.display = 'none';
             btnCancel.style.display = 'none';
             updateStrategyFilters();
+        } else if (tab === 'historyStrategy') {
+            secondaryBar.style.display = 'none';
+            btnCancel.style.display = 'none';
+            updateHistoryStrategyFilters(funnelBtn);
         } else {
             secondaryBar.style.display = 'none'; // 隱藏二級標籤
             btnCancel.style.display = 'none';
@@ -1829,6 +2050,8 @@
             container.innerHTML = renderFundBillList();
         } else if (currentPrimary === 'strategy') {
             container.innerHTML = renderStrategyList();
+        } else if (currentPrimary === 'historyStrategy') {
+            container.innerHTML = renderHistoryStrategyList();
         } else if (currentPrimary === 'current' || currentPrimary === 'history') {
             container.innerHTML = mockData[currentPrimary][currentSecondary] || '<div class="py-20 text-center text-gray-300 font-bold text-[10px]">暫無數據</div>';
         } else {
@@ -1896,17 +2119,25 @@
                     <button onclick="closeFilterModal()" class="flex-1 py-3 bg-black text-white rounded-xl font-black text-xs uppercase shadow-lg">確認</button>
                 </div>
             `;
+            case 'strategyType':
+                return `
+                <h3 class="text-center font-black text-sm mb-8 tracking-wide">策略类型</h3>
+                <div class="grid grid-cols-2 gap-3 pb-10">
+                    <div class="filter-option-btn active" onclick="closeFilterModal()">时间加权策略</div>
+                    <div class="filter-option-btn opacity-50 pointer-events-none">冰山策略</div>
+                </div>
+            `;
             case 'contract': // 2. 合約篩選
                 return `
                 <div class="relative mb-6">
                     <input type="text" placeholder="搜索幣對" class="w-full bg-gray-100 rounded-xl py-3 pl-10 pr-4 text-xs outline-none focus:ring-1 focus:ring-black">
                     <svg class="w-4 h-4 absolute left-3 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2.5"/></svg>
                 </div>
-                <p class="text-[10px] font-black text-gray-400 uppercase mb-3">當前合約</p>
-                <div class="inline-block bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-black text-xs mb-6 uppercase">BNBUSDT</div>
+                <p class="text-[10px] font-black text-gray-400 uppercase mb-3">${currentPrimary === 'historyStrategy' ? '合约筛选' : '當前合約'}</p>
+                <div class="inline-block bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-black text-xs mb-6 uppercase">${currentPrimary === 'historyStrategy' ? '全部永续' : 'BNBUSDT'}</div>
                 <div class="space-y-1">
                     <div class="flex justify-between items-center py-3 border-b border-gray-50 font-black text-xs">
-                        <span>全部</span><svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3"/></svg>
+                        <span>${currentPrimary === 'historyStrategy' ? '全部永续' : '全部'}</span><svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3"/></svg>
                     </div>
                     ${['BTCUSDT','BNBUSDT','ETHUSDT','BCHUSDT','XRPUSDT','EOSUSDT'].map(c => `
                         <div class="py-3 font-bold text-gray-500 text-xs">${c}</div>
