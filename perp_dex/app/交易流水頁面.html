@@ -124,6 +124,12 @@
         .strategy-detail-kv-label { color: #9ca3af; font-weight: 700; flex-shrink: 0; }
         .strategy-detail-kv-value { color: #111827; font-weight: 800; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
         .strategy-detail-status-pill { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; color: #6b7280; }
+        .strategy-detail-status-pill--amber { color: #d97706; }
+        .strategy-detail-status-pill--amber .strategy-status-dot { background: #f59e0b; }
+        .strategy-status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: #9ca3af; }
+        .strategy-card-status { font-size: 10px; font-weight: 800; color: #9ca3af; }
+        .strategy-card-status--failed { color: #6b7280; }
+        .strategy-card-status--failed::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; margin-right: 5px; vertical-align: middle; }
         .strategy-detail-tag-pill { display: inline-flex; align-items: center; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; line-height: 1.2; }
         .strategy-detail-tag-pill--muted { background: #f3f4f6; color: #6b7280; }
         .strategy-detail-tag-pill--long { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
@@ -608,19 +614,19 @@
             <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar">
                 <div class="px-4 pt-4 pb-3 space-y-3">
                     <div class="flex items-start justify-between gap-2">
-                        <span class="text-[16px] font-black text-gray-900">BTCUSDT 永续</span>
-                        <span class="strategy-detail-status-pill shrink-0 pt-0.5">已手动停止</span>
+                        <span id="hist-strategy-detail-symbol" class="text-[16px] font-black text-gray-900">BTCUSDT 永续</span>
+                        <span id="hist-strategy-detail-status-pill" class="strategy-detail-status-pill shrink-0 pt-0.5">已手动停止</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">时间加权策略</span>
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--muted">全仓</span>
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--long">开多</span>
-                        <span class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
+                        <span id="hist-strategy-detail-lev" class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
                     </div>
                     <p class="text-[10px] font-bold text-gray-400 leading-relaxed">
-                        <span>运行时长 0日0时6分</span>
+                        <span id="hist-strategy-detail-runtime">运行时长 0日0时6分</span>
                         <span class="text-gray-300 mx-1.5">·</span>
-                        <span>创建于 2026/12/17 10:28:58</span>
+                        <span id="hist-strategy-detail-created">创建于 2026/12/17 10:28:58</span>
                     </p>
                 </div>
 
@@ -631,13 +637,13 @@
                 </div>
 
                 <div id="hist-strategy-detail-panel-info" class="px-4 py-1 pb-24">
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">优于盘口价差</span><span class="strategy-detail-kv-value">0.1 USDT</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">吃单限制价</span><span class="strategy-detail-kv-value">45.20 USDT</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">时间间隔</span><span class="strategy-detail-kv-value">30秒</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">单笔委托量</span><span class="strategy-detail-kv-value">0.10 BTC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">已成交量</span><span class="strategy-detail-kv-value">0.15 BTC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">委托数量</span><span class="strategy-detail-kv-value">2.00 BTC</span></div>
-                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">状态</span><span class="strategy-detail-kv-value text-gray-500">已撤单</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">优于盘口价差</span><span id="hist-strategy-kv-spread" class="strategy-detail-kv-value">0.1 USDT</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">吃单限制价</span><span id="hist-strategy-kv-limit" class="strategy-detail-kv-value">45.20 USDT</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">时间间隔</span><span id="hist-strategy-kv-interval" class="strategy-detail-kv-value">30秒</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">单笔委托量</span><span id="hist-strategy-kv-single" class="strategy-detail-kv-value">0.10 BTC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">已成交量</span><span id="hist-strategy-kv-filled" class="strategy-detail-kv-value">0.15 BTC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">委托数量</span><span id="hist-strategy-kv-total" class="strategy-detail-kv-value">2.00 BTC</span></div>
+                    <div class="strategy-detail-kv-row"><span class="strategy-detail-kv-label">状态</span><span id="hist-strategy-kv-status" class="strategy-detail-kv-value text-gray-500">已撤单</span></div>
                 </div>
 
                 <div id="hist-strategy-detail-panel-position" class="hidden px-4 py-10 pb-24">
@@ -1799,12 +1805,12 @@
                 <div class="space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <h4 class="text-[13px] font-black text-gray-900 leading-snug min-w-0">${o.title}</h4>
-                        <span class="text-[10px] font-black text-gray-400 shrink-0">已停止</span>
+                        <span class="strategy-card-status${o.statusClass ? ' ' + o.statusClass : ''} shrink-0">${o.statusLabel || '已停止'}</span>
                     </div>
                     <div class="flex items-center flex-wrap gap-1.5">
                         <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">全仓</span>
                         <span class="bg-green-100 text-green-600 text-[10px] px-1 font-black rounded-sm">开多</span>
-                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">20x</span>
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">${o.leverage || '20x'}</span>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-x-2 gap-y-3 py-2 border-t border-gray-50 text-[10px]">
@@ -1835,14 +1841,92 @@
                 </div>
                 <div class="pt-1 border-t border-gray-50 space-y-2">
                     <p class="text-[9px] font-bold text-gray-400">停止时间 <span class="text-gray-600 font-mono">${o.stopTime}</span></p>
-                    <button type="button" onclick="openHistoryStrategyDetail()" class="history-strategy-detail-btn">${HISTORY_STRATEGY_DOC_ICON}详情</button>
+                    <button type="button" onclick="openHistoryStrategyDetail('${o.detailPreset || 'manual'}')" class="history-strategy-detail-btn">${HISTORY_STRATEGY_DOC_ICON}详情</button>
                 </div>
             </article>`;
+    }
+
+    const HISTORY_STRATEGY_DETAIL_PRESETS = {
+        manual: {
+            symbol: 'BTCUSDT 永续',
+            statusPillHtml: '已手动停止',
+            statusPillClass: 'strategy-detail-status-pill shrink-0 pt-0.5',
+            lev: '20x',
+            runtime: '运行时长 0日0时6分',
+            created: '创建于 2026/12/17 10:28:58',
+            spread: '0.1 USDT',
+            limit: '45.20 USDT',
+            interval: '30秒',
+            single: '0.10 BTC',
+            filled: '0.15 BTC',
+            total: '2.00 BTC',
+            statusKv: '已撤单',
+            statusKvClass: 'strategy-detail-kv-value text-gray-500'
+        },
+        orderFailed: {
+            symbol: 'BTCUSDT 永续',
+            statusPillHtml: '<span class="strategy-status-dot"></span>委托失败',
+            statusPillClass: 'strategy-detail-status-pill strategy-detail-status-pill--amber shrink-0 pt-0.5',
+            lev: '1x',
+            runtime: '运行时长 49秒',
+            created: '创建于 2026/12/24 13:13:02',
+            spread: '0.1 USDT',
+            limit: '82 USDT',
+            interval: '5秒',
+            single: '0.02 BTC',
+            filled: '0.12 BTC',
+            total: '0.15 BTC',
+            statusKv: '委托失败',
+            statusKvClass: 'strategy-detail-kv-value text-gray-500'
+        }
+    };
+
+    function applyHistoryStrategyDetailPreset(presetKey) {
+        const p = HISTORY_STRATEGY_DETAIL_PRESETS[presetKey] || HISTORY_STRATEGY_DETAIL_PRESETS.manual;
+        const pill = document.getElementById('hist-strategy-detail-status-pill');
+        if (pill) {
+            pill.className = p.statusPillClass;
+            pill.innerHTML = p.statusPillHtml;
+        }
+        const set = function (id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+        set('hist-strategy-detail-symbol', p.symbol);
+        set('hist-strategy-detail-lev', p.lev);
+        set('hist-strategy-detail-runtime', p.runtime);
+        set('hist-strategy-detail-created', p.created);
+        set('hist-strategy-kv-spread', p.spread);
+        set('hist-strategy-kv-limit', p.limit);
+        set('hist-strategy-kv-interval', p.interval);
+        set('hist-strategy-kv-single', p.single);
+        set('hist-strategy-kv-filled', p.filled);
+        set('hist-strategy-kv-total', p.total);
+        const statusKv = document.getElementById('hist-strategy-kv-status');
+        if (statusKv) {
+            statusKv.textContent = p.statusKv;
+            statusKv.className = p.statusKvClass;
+        }
     }
 
     function renderHistoryStrategyList() {
         return `
         <div class="px-5 pb-8 pt-2 space-y-4">
+            ${renderHistoryStrategyCard({
+                contract: 'BTCUSDT',
+                title: 'BTCUSDT 永续 时间加权策略',
+                spread: '0.1',
+                limitPrice: '82',
+                interval: '5',
+                singleQty: '0.02',
+                filledTotal: '0.12 / 0.15',
+                orderTime: '<span class="block">2026/12/24</span><span class="block">13:13:02</span>',
+                stopTime: '2026/12/24 13:13:51',
+                statusLabel: '委托失败',
+                statusClass: 'strategy-card-status--failed',
+                leverage: '1x',
+                detailPreset: 'orderFailed'
+            })}
             ${renderHistoryStrategyCard({
                 contract: 'BTCUSDT',
                 title: 'BTCUSDT 永续 时间加权策略',
@@ -1880,7 +1964,8 @@
         });
     }
 
-    function openHistoryStrategyDetail() {
+    function openHistoryStrategyDetail(presetKey) {
+        applyHistoryStrategyDetailPreset(presetKey === 'orderFailed' ? 'orderFailed' : 'manual');
         switchHistoryStrategyDetailTab('info');
         openSheet('history-strategy-detail-sheet');
     }

@@ -3412,7 +3412,7 @@
                             <span id="strategy-drawer-runtime">运行时长 42秒</span>
                         </div>
                         <span class="pos-side-pill long">开多</span>
-                        <span class="inline-flex items-center text-[9px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded-[2px] border border-green-100">20x</span>
+                        <span id="strategy-drawer-leverage-badge" class="inline-flex items-center text-[9px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded-[2px] border border-green-100">20x</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -3432,13 +3432,13 @@
             </div>
             <div id="strategy-panel-detail" class="strategy-drawer-section strategy-drawer-panel p-5">
                 <div class="strategy-detail-kv-grid">
-                    <div><p class="strategy-detail-kv-label">委托时间</p><p class="strategy-detail-kv-value">2026/12/16 13:21:03</p></div>
-                    <div><p class="strategy-detail-kv-label">吃单价优于盘口</p><p class="strategy-detail-kv-value">0.1 USDC</p></div>
-                    <div><p class="strategy-detail-kv-label">吃单限制价</p><p class="strategy-detail-kv-value">80.20 USDC</p></div>
-                    <div><p class="strategy-detail-kv-label">时间间隔</p><p class="strategy-detail-kv-value">30秒</p></div>
-                    <div><p class="strategy-detail-kv-label">单笔数量</p><p class="strategy-detail-kv-value">0.10 BTC</p></div>
-                    <div><p class="strategy-detail-kv-label">已成交|委托总量</p><p class="strategy-detail-kv-value">0.15|2.00 BTC</p></div>
-                    <div><p class="strategy-detail-kv-label">平均成交价格</p><p class="strategy-detail-kv-value">80.12 USDC</p></div>
+                    <div><p class="strategy-detail-kv-label">委托时间</p><p id="strategy-drawer-order-time" class="strategy-detail-kv-value">2026/12/16 13:21:03</p></div>
+                    <div><p class="strategy-detail-kv-label">吃单价优于盘口</p><p id="strategy-drawer-taker-better" class="strategy-detail-kv-value">0.1 USDC</p></div>
+                    <div><p class="strategy-detail-kv-label">吃单限制价</p><p id="strategy-drawer-taker-limit" class="strategy-detail-kv-value">80.20 USDC</p></div>
+                    <div><p class="strategy-detail-kv-label">时间间隔</p><p id="strategy-drawer-interval" class="strategy-detail-kv-value">30秒</p></div>
+                    <div><p class="strategy-detail-kv-label">单笔数量</p><p id="strategy-drawer-single-qty" class="strategy-detail-kv-value">0.10 BTC</p></div>
+                    <div><p class="strategy-detail-kv-label">已成交|委托总量</p><p id="strategy-drawer-filled-total" class="strategy-detail-kv-value">0.15|2.00 BTC</p></div>
+                    <div><p class="strategy-detail-kv-label">平均成交价格</p><p id="strategy-drawer-avg-price" class="strategy-detail-kv-value">80.12 USDC</p></div>
                     <div><p class="strategy-detail-kv-label">状态</p><p id="strategy-drawer-detail-status" class="strategy-detail-kv-value text-amber-600">部分生效</p></div>
                 </div>
                 <div class="mt-6 pt-5 border-t border-gray-100">
@@ -3455,7 +3455,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[9px] font-bold text-gray-400">创建时间</span>
-                            <span class="text-[10px] font-bold text-gray-900">2026/12/16 13:20:58</span>
+                            <span id="strategy-drawer-created-time" class="text-[10px] font-bold text-gray-900">2026/12/16 13:20:58</span>
                         </div>
                         <div id="strategy-drawer-stop-time-row" class="flex items-center justify-between gap-3 hidden">
                             <span class="text-[9px] font-bold text-gray-400">停止时间</span>
@@ -5797,7 +5797,54 @@
     })();
 
     function strategyStoppedStatusLabel(stopReason) {
-        return stopReason === 'finished' ? '运行结束' : '已手动停止';
+        if (stopReason === 'order_failed') return '委托失败';
+        if (stopReason === 'finished') return '运行结束';
+        return '已手动停止';
+    }
+
+    var STRATEGY_ORDER_FAILED_DRAWER_DEMO = {
+        symbol: 'BTCUSDT',
+        quote: 'USDT',
+        leverage: '1x',
+        runtimeLabel: '运行时长 49秒',
+        orderTime: '2026/12/24 13:13:02',
+        takerBetter: '0.1 USDT',
+        takerLimit: '82 USDT',
+        interval: '5秒',
+        singleQty: '0.02 BTC',
+        filledTotal: '0.12|0.15 BTC',
+        avgPrice: '—',
+        created: '2026/12/24 13:13:02',
+        stopTime: '2026/12/24 13:13:51',
+        strategyId: '4190816474275172896'
+    };
+
+    function applyStrategyDrawerOrderFailedDemo(active) {
+        var d = STRATEGY_ORDER_FAILED_DRAWER_DEMO;
+        var symbolEl = document.getElementById('strategy-drawer-symbol');
+        if (symbolEl) symbolEl.textContent = active ? d.symbol : 'BTCUSDC';
+        var sidePill = document.querySelector('#strategy-drawer-status-row .pos-side-pill');
+        if (sidePill) {
+            sidePill.textContent = '开多';
+            sidePill.className = 'pos-side-pill long';
+        }
+        var levBadge = document.getElementById('strategy-drawer-leverage-badge');
+        if (levBadge) levBadge.textContent = active ? d.leverage : '20x';
+        var setKv = function (id, runningVal, failedVal) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = active ? failedVal : runningVal;
+        };
+        setKv('strategy-drawer-order-time', '2026/12/16 13:21:03', d.orderTime);
+        setKv('strategy-drawer-taker-better', '0.1 USDC', d.takerBetter);
+        setKv('strategy-drawer-taker-limit', '80.20 USDC', d.takerLimit);
+        setKv('strategy-drawer-interval', '30秒', d.interval);
+        setKv('strategy-drawer-single-qty', '0.10 BTC', d.singleQty);
+        setKv('strategy-drawer-filled-total', '0.15|2.00 BTC', d.filledTotal);
+        setKv('strategy-drawer-avg-price', '80.12 USDC', d.avgPrice);
+        var idEl = document.getElementById('strategy-drawer-id');
+        if (idEl) idEl.textContent = active ? d.strategyId : '4190816474275172352';
+        var createdEl = document.getElementById('strategy-drawer-created-time');
+        if (createdEl) createdEl.textContent = active ? d.created : '2026/12/16 13:20:58';
     }
 
     function openStrategyDetailDrawerFromRow(btn) {
@@ -5809,33 +5856,50 @@
         openStrategyDetailDrawer(
             row.getAttribute('data-strategy-status') || 'running',
             row.getAttribute('data-strategy-stop-reason') || '',
-            row.getAttribute('data-strategy-stop-time') || ''
+            row.getAttribute('data-strategy-stop-time') || '',
+            row.getAttribute('data-strategy-runtime') || ''
         );
     }
 
-    function openStrategyDetailDrawer(status, stopReason, stopTime) {
+    function openStrategyDetailDrawer(status, stopReason, stopTime, runtimeText) {
         var drawer = document.getElementById('strategy-detail-drawer');
         var overlay = document.getElementById('strategy-detail-drawer-overlay');
         var panel = document.getElementById('strategy-detail-drawer-panel');
         if (!drawer || !overlay || !panel) return;
         var isRunning = status !== 'stopped';
+        var isOrderFailed = stopReason === 'order_failed';
         var stoppedLabel = strategyStoppedStatusLabel(stopReason);
+        applyStrategyDrawerOrderFailedDemo(isOrderFailed);
         var runtimeEl = document.getElementById('strategy-drawer-runtime');
         var stopBtn = document.getElementById('strategy-drawer-btn-stop');
         var modifyBtn = document.getElementById('strategy-drawer-btn-modify');
         var editBtn = document.getElementById('strategy-drawer-btn-edit');
         if (runtimeEl) {
-            runtimeEl.textContent = isRunning ? '运行时长 42秒' : stoppedLabel;
+            if (isRunning) {
+                runtimeEl.textContent = '运行时长 42秒';
+            } else if (isOrderFailed) {
+                runtimeEl.textContent = '委托失败 · ' + (runtimeText || STRATEGY_ORDER_FAILED_DRAWER_DEMO.runtimeLabel);
+            } else {
+                runtimeEl.textContent = stoppedLabel;
+            }
             var dotParent = runtimeEl.parentElement;
             if (dotParent) {
-                dotParent.className = isRunning
-                    ? 'flex items-center gap-1.5 text-green-600 font-bold text-[10px]'
-                    : 'flex items-center gap-1.5 text-gray-500 font-bold text-[10px]';
+                if (isRunning) {
+                    dotParent.className = 'flex items-center gap-1.5 text-green-600 font-bold text-[10px]';
+                } else if (isOrderFailed) {
+                    dotParent.className = 'flex items-center gap-1.5 text-amber-600 font-bold text-[10px]';
+                } else {
+                    dotParent.className = 'flex items-center gap-1.5 text-gray-500 font-bold text-[10px]';
+                }
                 var dot = dotParent.querySelector('span.rounded-full');
                 if (dot) {
-                    dot.className = isRunning
-                        ? 'w-1.5 h-1.5 rounded-full bg-green-500 shrink-0'
-                        : 'w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0';
+                    if (isRunning) {
+                        dot.className = 'w-1.5 h-1.5 rounded-full bg-green-500 shrink-0';
+                    } else if (isOrderFailed) {
+                        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
+                    } else {
+                        dot.className = 'w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0';
+                    }
                 }
             }
         }
@@ -5844,6 +5908,9 @@
             if (isRunning) {
                 detailStatus.textContent = '部分生效';
                 detailStatus.className = 'strategy-detail-kv-value text-amber-600';
+            } else if (isOrderFailed) {
+                detailStatus.textContent = '委托失败';
+                detailStatus.className = 'strategy-detail-kv-value text-gray-500';
             } else {
                 detailStatus.textContent = stoppedLabel;
                 detailStatus.className = 'strategy-detail-kv-value text-gray-600';
@@ -5853,7 +5920,7 @@
         var stopTimeEl = document.getElementById('strategy-drawer-stop-time');
         if (stopTimeRow) stopTimeRow.classList.toggle('hidden', isRunning);
         if (stopTimeEl && !isRunning) {
-            stopTimeEl.textContent = stopTime || '2026/12/16 13:22:20';
+            stopTimeEl.textContent = stopTime || (isOrderFailed ? STRATEGY_ORDER_FAILED_DRAWER_DEMO.stopTime : '2026/12/16 13:22:20');
         }
         if (stopBtn) stopBtn.classList.toggle('hidden', !isRunning);
         if (modifyBtn) modifyBtn.classList.toggle('hidden', !isRunning);
@@ -5987,13 +6054,30 @@
                     <div>${endLine}</div>
                 </td>`;
         };
-        const stoppedStatusCell = function (label) {
-            return `<td class="px-3 py-2.5 whitespace-nowrap">
-                    <div class="text-gray-600 font-bold text-[10px]">${label}</div>
-                </td>`;
+        const stoppedStatusCell = function (label, withGrayDot) {
+            const dot = withGrayDot
+                ? '<span class="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span>'
+                : '';
+            const inner = withGrayDot
+                ? `<div class="flex items-center gap-1.5 text-gray-600 font-bold text-[10px]">${dot}<span>${label}</span></div>`
+                : `<div class="text-gray-600 font-bold text-[10px]">${label}</div>`;
+            return `<td class="px-3 py-2.5 whitespace-nowrap">${inner}</td>`;
         };
         if (mode === 'stopped') {
             b.innerHTML = `
+            <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-strategy-stop-reason="order_failed" data-strategy-stop-time="2026/12/24 13:13:51" data-strategy-runtime="运行时长 49秒">
+                ${nameCell('BTCUSDT', 'long', '开多', '1x')}
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">0.15 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.02 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">—</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.12 BTC</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.1 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">82 USDT</td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">5 秒</td>
+                ${stoppedStatusCell('委托失败', true)}
+                ${runtimeCell('2026/12/24 13:13-', '02–13:13:51')}
+                ${opsCell(false)}
+            </tr>
             <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-strategy-stop-reason="manual" data-strategy-stop-time="2026/12/16 13:22:20">
                 ${nameCell('BTCUSDC', 'short', '开空', '10x')}
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">0.50 BTC</td>
