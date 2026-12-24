@@ -1878,6 +1878,22 @@
             total: '0.15 BTC',
             statusKv: '委托失败',
             statusKvClass: 'strategy-detail-kv-value text-gray-500'
+        },
+        runtimeEnded: {
+            symbol: 'BTCUSDT 永续',
+            statusPillHtml: '运行结束',
+            statusPillClass: 'strategy-detail-status-pill shrink-0 pt-0.5',
+            lev: '20x',
+            runtime: '运行时长 0日0时5分',
+            created: '创建于 2026/12/16 18:12:40',
+            spread: '0.1 USDT',
+            limit: '44.80 USDT',
+            interval: '30秒',
+            single: '0.10 BTC',
+            filled: '0.05 BTC',
+            total: '1.00 BTC',
+            statusKv: '运行结束',
+            statusKvClass: 'strategy-detail-kv-value text-gray-500'
         }
     };
 
@@ -1936,7 +1952,9 @@
                 singleQty: '0.10',
                 filledTotal: '0.15 / 2.00',
                 orderTime: '<span class="block">2026/12/17</span><span class="block">10:30:00</span>',
-                stopTime: '2026/12/17 10:35:22'
+                stopTime: '2026/12/17 10:35:22',
+                statusLabel: '已手动停止',
+                detailPreset: 'manual'
             })}
             ${renderHistoryStrategyCard({
                 contract: 'BTCUSDT',
@@ -1947,7 +1965,9 @@
                 singleQty: '0.10',
                 filledTotal: '0.05 / 1.00',
                 orderTime: '<span class="block">2026/12/16</span><span class="block">18:12:40</span>',
-                stopTime: '2026/12/16 18:18:05'
+                stopTime: '2026/12/16 18:18:05',
+                statusLabel: '运行结束',
+                detailPreset: 'runtimeEnded'
             })}
         </div>`;
     }
@@ -1965,7 +1985,7 @@
     }
 
     function openHistoryStrategyDetail(presetKey) {
-        applyHistoryStrategyDetailPreset(presetKey === 'orderFailed' ? 'orderFailed' : 'manual');
+        applyHistoryStrategyDetailPreset(HISTORY_STRATEGY_DETAIL_PRESETS[presetKey] ? presetKey : 'manual');
         switchHistoryStrategyDetailTab('info');
         openSheet('history-strategy-detail-sheet');
     }
