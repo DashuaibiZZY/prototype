@@ -372,7 +372,7 @@
             const qty = formatCloseQtyWithUnit(DEMO_POS.closableUsdc * pct / 100);
             const isMarket = price === '市价';
             if (typeof openOrderConfirm === 'function') {
-                if (isMarket) openOrderConfirm('close-long-market', { price: '市價', qty: qty });
+                if (isMarket) openOrderConfirm('close-long-market', { price: '市价', qty: qty });
                 else openOrderConfirm('close-long-limit', { price: price, qty: qty });
             }
         },

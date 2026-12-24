@@ -1,6 +1,6 @@
 /**
  * App 持仓 · 多条止盈止损（列表 / 空态 / 表单子弹窗）
- * 供 合约交易.html、交易流水頁面.html 共用
+ * 供 合约交易.html、交易流水页面.html 共用
  */
 (function (global) {
     const ORDERS_DEMO = [
