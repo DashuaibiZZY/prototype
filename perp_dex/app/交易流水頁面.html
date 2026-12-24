@@ -13,7 +13,7 @@
         .screen { width: 100%; height: 100%; background: #fff; border-radius: 38px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
 
-        /* 標籤樣式 */
+        /* 标签样式 */
         .tab-primary { color: #9ca3af; font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; font-size: 13px; }
         .tab-primary.active { color: #000; border-color: #000; font-weight: 900; }
 
@@ -27,10 +27,10 @@
         .tif-tag { background-color: #dbeafe; color: #2563eb; font-size: 8px; padding: 2px 4px; font-weight: 800; border-radius: 2px; line-height: 1.2; white-space: nowrap; }
         .picker-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #6b7280; }
 
-        /* 篩選按鈕 */
+        /* 筛选按钮 */
         .filter-btn { display: flex; items-center; background: #f3f4f6; border-radius: 4px; padding: 4px 8px; font-size: 10px; font-weight: 800; color: #6b7280; }
 
-        /* 底部抽屜基礎樣式 */
+        /* 底部抽屉基础样式 */
         .bottom-sheet {
             position: absolute;
             bottom: 0;
@@ -44,7 +44,7 @@
         }
         .bottom-sheet.active { transform: translateY(0); }
 
-        /* 模擬日期滾輪 */
+        /* 模拟日期滚轮 */
         .picker-wheel {
             height: 120px;
             overflow: hidden;
@@ -52,7 +52,7 @@
             mask-image: linear-gradient(to bottom, transparent, black, transparent);
         }
 
-        /* 選項按鈕狀態 */
+        /* 选项按钮状态 */
         .filter-option-btn {
             border: 1px solid #f3f4f6;
             border-radius: 8px;
@@ -69,7 +69,7 @@
             background-color: #f9fafb;
         }
 
-        /* 多選角標 */
+        /* 多选角标 */
         .check-badge {
             position: absolute;
             top: -4px;
@@ -140,7 +140,7 @@
 <div class="phone-shell">
     <div class="screen">
 
-        <!-- 1. 頂部狀態欄 -->
+        <!-- 1. 顶部状态栏 -->
         <div class="px-6 pt-4 pb-2 flex justify-between items-center text-[11px] font-bold text-gray-900 shrink-0">
             <div class="flex items-center space-x-1">
                 <span>18:58</span>
@@ -152,7 +152,7 @@
             </div>
         </div>
 
-        <!-- 2. 導航欄 -->
+        <!-- 2. 导航栏 -->
         <header class="flex items-center px-4 h-12 shrink-0">
             <button onclick="window.history.back()" class="p-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg></button>
             <div class="flex-1 text-center">
@@ -161,60 +161,60 @@
                 </div>
             </div>
             <div id="nav-actions" class="flex items-center space-x-2 w-10 justify-end">
-                <!-- 動態注入導出圖標 -->
+                <!-- 动态注入导出图标 -->
             </div>
         </header>
 
-        <!-- 3. 一級標籤欄 (支持橫向滾動) -->
+        <!-- 3. 一级标签栏 (支持横向滚动) -->
         <div class="flex space-x-6 px-5 border-b border-gray-50 overflow-x-auto no-scrollbar shrink-0 mt-2">
-            <button onclick="switchPrimary('current')" id="p-current" class="tab-primary active">當前委託 (5)</button>
+            <button onclick="switchPrimary('current')" id="p-current" class="tab-primary active">当前委托 (5)</button>
             <button onclick="switchPrimary('strategy')" id="p-strategy" class="tab-primary">当前策略 (1)</button>
-            <button onclick="switchPrimary('history')" id="p-history" class="tab-primary">歷史委託</button>
+            <button onclick="switchPrimary('history')" id="p-history" class="tab-primary">历史委托</button>
             <button onclick="switchPrimary('historyStrategy')" id="p-historyStrategy" class="tab-primary">历史策略</button>
-            <button onclick="switchPrimary('position')" id="p-position" class="tab-primary">持倉歷史</button>
-            <button onclick="switchPrimary('tradeBill')" id="p-tradeBill" class="tab-primary">交易賬單</button>
+            <button onclick="switchPrimary('position')" id="p-position" class="tab-primary">持仓历史</button>
+            <button onclick="switchPrimary('tradeBill')" id="p-tradeBill" class="tab-primary">交易账单</button>
             <button onclick="switchPrimary('trialFundBill')" id="p-trialFundBill" class="tab-primary">体验金账单</button>
-            <button onclick="switchPrimary('fundBill')" id="p-fundBill" class="tab-primary">資金賬單</button>
-            <button onclick="switchPrimary('funding')" id="p-funding" class="tab-primary">資金費率</button>
+            <button onclick="switchPrimary('fundBill')" id="p-fundBill" class="tab-primary">资金账单</button>
+            <button onclick="switchPrimary('funding')" id="p-funding" class="tab-primary">资金费率</button>
         </div>
 
-        <!-- 4. 二級標籤欄 (僅部分頁面顯示) -->
+        <!-- 4. 二级标签栏 (仅部分页面显示) -->
         <div id="secondary-tabs" class="flex items-center justify-between px-5 py-3 shrink-0">
             <div class="flex space-x-4 overflow-x-auto no-scrollbar">
-                <button onclick="switchSecondary('basic')" id="s-basic" class="tab-secondary active shrink-0 text-[11px]">限價｜市價 (2)</button>
-                <button onclick="switchSecondary('tpsl')" id="s-tpsl" class="tab-secondary shrink-0 text-[11px]">止盈止損單 (2)</button>
+                <button onclick="switchSecondary('basic')" id="s-basic" class="tab-secondary active shrink-0 text-[11px]">限价｜市价 (2)</button>
+                <button onclick="switchSecondary('tpsl')" id="s-tpsl" class="tab-secondary shrink-0 text-[11px]">止盈止损单 (2)</button>
                 <button onclick="switchSecondary('adv')" id="s-adv" class="tab-secondary shrink-0 text-[11px]">高级限价 (1)</button>
             </div>
         </div>
 
-        <!-- 5. 篩選欄 -->
+        <!-- 5. 筛选栏 -->
         <div id="filter-bar" class="px-5 py-2 flex justify-between items-center bg-white shrink-0 border-b border-gray-50">
-            <!-- 漏斗圖標會被 JS 注入到 filter-group 的最前方 -->
+            <!-- 漏斗图标会被 JS 注入到 filter-group 的最前方 -->
             <div class="flex items-center flex-1 overflow-x-auto no-scrollbar" id="filter-group">
-                <!-- JS 動態注入內容 -->
+                <!-- JS 动态注入内容 -->
             </div>
             <button id="btn-all-cancel" onclick="openCancelFlow()" class="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-1 rounded-sm uppercase ml-2 shrink-0">全部取消</button>
         </div>
 
-        <!-- 6. 列表主體 -->
+        <!-- 6. 列表主体 -->
         <div id="list-container" class="flex-1 overflow-y-auto no-scrollbar bg-white">
-            <!-- 數據將由 JS 動態注入 -->
+            <!-- 数据将由 JS 动态注入 -->
         </div>
 
-        <!-- 全局篩選彈窗容器 -->
+        <!-- 全局筛选弹窗容器 -->
         <div id="filter-modal-overlay" class="hidden absolute inset-0 z-[100] bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0">
             <div onclick="closeFilterModal()" class="absolute inset-0"></div>
             <div id="filter-sheet" class="bottom-sheet flex flex-col max-h-[85%]">
-                <!-- 頂部拖拽條 -->
+                <!-- 顶部拖拽条 -->
                 <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mt-3 shrink-0"></div>
-                <!-- 動態內容區域 -->
+                <!-- 动态内容区域 -->
                 <div id="filter-content" class="p-6 overflow-y-auto no-scrollbar">
-                    <!-- 具體彈窗內容由 JS 注入 -->
+                    <!-- 具体弹窗内容由 JS 注入 -->
                 </div>
             </div>
         </div>
 
-        <!-- 交易盈虧分享彈窗 (Poster) -->
+        <!-- 交易盈亏分享弹窗 (Poster) -->
         <div id="modal-share-pnl" class="hidden absolute inset-0 z-[150] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-[340px] rounded-2xl overflow-hidden shadow-2xl animate-in zoom-in duration-300 flex flex-col max-h-[92%]">
                 <div class="px-3 pt-3 pb-2 border-b border-gray-100 shrink-0">
@@ -222,41 +222,41 @@
                     <div class="grid grid-cols-4 gap-1.5" data-pnl-template-picker></div>
                 </div>
                 <div class="overflow-y-auto min-h-0">
-                <!-- 海報內容區 (模擬截圖區域) -->
+                <!-- 海报内容区 (模拟截图区域) -->
                 <div id="pnl-poster" class="pnl-poster--classic bg-white p-8 space-y-8 relative">
-                    <!-- 1. 頂部品牌區 -->
+                    <!-- 1. 顶部品牌区 -->
                     <div class="flex items-center space-x-2">
                         <div class="w-6 h-6 bg-black rounded flex items-center justify-center text-white font-black text-xs italic">F</div>
                         <span class="font-black text-base tracking-tighter">ForX</span>
                     </div>
 
-                    <!-- 2. 交易信息區 -->
+                    <!-- 2. 交易信息区 -->
                     <div class="flex justify-between items-start">
                         <div class="space-y-1">
                             <h3 class="text-xl font-black text-gray-900">BNB/USDT</h3>
-                            <p class="text-[10px] font-black text-green-500 uppercase italic">開多 (Buy/Long)</p>
+                            <p class="text-[10px] font-black text-green-500 uppercase italic">开多 (Buy/Long)</p>
                         </div>
-                        <!-- 裝飾硬幣圖標 -->
+                        <!-- 装饰硬币图标 -->
                         <div class="w-12 h-12 bg-yellow-50 rounded-full flex items-center justify-center">
                             <span class="text-2xl">💰</span>
                         </div>
                     </div>
 
-                    <!-- 3. 盈虧百分比區 -->
+                    <!-- 3. 盈亏百分比区 -->
                     <div class="py-4 text-center">
                         <p class="text-5xl font-black text-red-500 tracking-tighter">-143.68%</p>
                         <p class="text-[10px] text-gray-400 font-bold uppercase mt-2 tracking-widest text-red-500/50">Return on Equity</p>
                     </div>
 
-                    <!-- 4. 數據卡片區 -->
+                    <!-- 4. 数据卡片区 -->
                     <div class="bg-gray-50 rounded-xl p-5 space-y-4">
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-1">
-                                <p class="text-[9px] text-gray-400 font-bold uppercase">開倉均價</p>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase">开仓均价</p>
                                 <p class="text-[13px] font-black text-gray-900 font-mono">765.25</p>
                             </div>
                             <div class="space-y-1 text-right">
-                                <p class="text-[9px] text-gray-400 font-bold uppercase">平倉均價</p>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase">平仓均价</p>
                                 <p class="text-[13px] font-black text-gray-900 font-mono">655.29</p>
                             </div>
                         </div>
@@ -268,11 +268,11 @@
 
                     <div class="flex items-center justify-between gap-4 pt-2 border-t border-gray-100">
                         <div class="flex-1 min-w-0">
-                            <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">我的邀請碼</p>
+                            <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">我的邀请码</p>
                             <p class="text-lg font-black text-gray-900 font-mono tracking-wider mt-0.5">E6DL28GX</p>
-                            <p class="text-[8px] text-gray-400 mt-1 truncate">掃碼註冊，一起交易</p>
+                            <p class="text-[8px] text-gray-400 mt-1 truncate">扫码注册，一起交易</p>
                         </div>
-                        <div class="w-[72px] h-[72px] bg-white border border-gray-200 rounded-lg p-1.5 shrink-0 flex items-center justify-center shadow-sm" title="邀請註冊二維碼">
+                        <div class="w-[72px] h-[72px] bg-white border border-gray-200 rounded-lg p-1.5 shrink-0 flex items-center justify-center shadow-sm" title="邀请注册二维码">
                             <svg class="w-full h-full text-gray-800" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
                                 <rect x="2" y="2" width="14" height="14" rx="1"/><rect x="6" y="6" width="6" height="6" fill="#fff"/>
                                 <rect x="34" y="2" width="14" height="14" rx="1"/><rect x="38" y="6" width="6" height="6" fill="#fff"/>
@@ -287,15 +287,15 @@
 
                     <div class="text-center pt-1">
                         <p class="font-black text-sm tracking-tighter">ForX</p>
-                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">鏈上交易加密貨幣、黃金和股票</p>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">链上交易加密货币、黄金和股票</p>
                     </div>
                 </div>
                 </div>
 
-                <!-- 6. 操作按鈕區 -->
+                <!-- 6. 操作按钮区 -->
                 <div class="p-4 bg-gray-50 flex space-x-3 border-t border-gray-100 shrink-0">
                     <button onclick="closeSharePnl()" class="flex-1 py-3 border border-gray-200 bg-white rounded-xl font-black text-xs text-gray-400 uppercase">取消</button>
-                    <button onclick="alert('海報已保存至相冊')" class="flex-1 py-3 bg-black text-white rounded-xl font-black text-xs shadow-lg uppercase active:scale-95 transition-all">分享海報</button>
+                    <button onclick="alert('海报已保存至相册')" class="flex-1 py-3 bg-black text-white rounded-xl font-black text-xs shadow-lg uppercase active:scale-95 transition-all">分享海报</button>
                 </div>
             </div>
         </div>
@@ -356,7 +356,7 @@
             <div class="absolute inset-0 bg-black/40" onclick="closeSheet('order-attach-tpsl-sheet')"></div>
             <div class="relative w-full bg-white rounded-t-2xl shadow-2xl max-h-[90%] overflow-y-auto">
                 <div class="py-4 px-5 border-b border-gray-50 flex justify-between items-center sticky top-0 bg-white z-10">
-                    <h3 class="text-[13px] font-black text-gray-900">止盈止損設置</h3>
+                    <h3 class="text-[13px] font-black text-gray-900">止盈止损设置</h3>
                     <button type="button" onclick="closeSheet('order-attach-tpsl-sheet')" class="text-gray-400 text-lg leading-none">✕</button>
                 </div>
                 <div class="p-5 space-y-5 pb-8">
@@ -366,22 +366,22 @@
                     </div>
                     <div class="grid grid-cols-2 gap-4 text-[10px] font-bold text-gray-400 border-b border-gray-50 pb-4">
                         <div>
-                            <p class="mb-1">數量 (USDC / BNB)</p>
+                            <p class="mb-1">数量 (USDC / BNB)</p>
                             <p class="text-[13px] font-black text-gray-900 font-mono">620 / 1</p>
                         </div>
                         <div class="text-right">
-                            <p class="mb-1">委託價格</p>
+                            <p class="mb-1">委托价格</p>
                             <p class="text-[13px] font-black text-gray-900 font-mono">620.00</p>
                         </div>
                     </div>
-                    <p class="text-[10px] text-gray-400 leading-relaxed bg-gray-50 rounded-lg p-3 border border-gray-100">温馨提示：主訂單完全成交後，系統將自動按以下觸發價格掛出相應的止盈止損單。</p>
+                    <p class="text-[10px] text-gray-400 leading-relaxed bg-gray-50 rounded-lg p-3 border border-gray-100">温馨提示：主订单完全成交后，系统将自动按以下触发价格挂出相应的止盈止损单。</p>
                     <div class="space-y-3">
-                        <p class="text-[11px] font-black text-gray-700">市價止盈平多</p>
-                        <input type="number" placeholder="止盈觸發價格" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[12px] font-bold outline-none font-mono" value="500">
+                        <p class="text-[11px] font-black text-gray-700">市价止盈平多</p>
+                        <input type="number" placeholder="止盈触发价格" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[12px] font-bold outline-none font-mono" value="500">
                     </div>
                     <div class="space-y-3">
-                        <p class="text-[11px] font-black text-gray-700">市價止損平多</p>
-                        <input type="number" placeholder="止損觸發價格" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[12px] font-bold outline-none font-mono" value="600">
+                        <p class="text-[11px] font-black text-gray-700">市价止损平多</p>
+                        <input type="number" placeholder="止损触发价格" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[12px] font-bold outline-none font-mono" value="600">
                     </div>
                     <button type="button" onclick="confirmOrderAttachTPSL()" class="w-full bg-black text-white py-3 rounded-xl text-[13px] font-black">设置</button>
                 </div>
@@ -394,31 +394,31 @@
             <div class="relative w-full bg-white rounded-t-2xl shadow-2xl app-sheet max-h-[90%] overflow-y-auto">
                 <div class="py-4 px-5 border-b border-gray-50 flex justify-between items-start gap-3 sticky top-0 bg-white z-10">
                     <div class="min-w-0">
-                        <h3 class="text-[13px] font-black text-gray-900">止盈止損設置</h3>
+                        <h3 class="text-[13px] font-black text-gray-900">止盈止损设置</h3>
                         <div class="flex flex-wrap items-center gap-1 mt-2">
                             <span id="pos-tpsl-pair-tag" class="text-[9px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-bold">BNBUSDT</span>
-                            <span id="pos-tpsl-margin-tag" class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-bold">逐倉</span>
+                            <span id="pos-tpsl-margin-tag" class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-bold">逐仓</span>
                             <span id="pos-tpsl-lev-tag" class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-bold">20X</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
-                        <button type="button" onclick="AppPositionTpsl.setDemoState('list')" class="text-[9px] text-gray-300 underline">模擬已設置</button>
-                        <button type="button" onclick="AppPositionTpsl.setDemoState('empty')" class="text-[9px] text-gray-300 underline">模擬未設置</button>
+                        <button type="button" onclick="AppPositionTpsl.setDemoState('list')" class="text-[9px] text-gray-300 underline">模拟已设置</button>
+                        <button type="button" onclick="AppPositionTpsl.setDemoState('empty')" class="text-[9px] text-gray-300 underline">模拟未设置</button>
                         <button type="button" onclick="closeSheet('position-tpsl-sheet')" class="text-gray-400 text-lg leading-none">✕</button>
                     </div>
                 </div>
                 <div class="p-5 space-y-5 pb-8">
                     <div class="grid grid-cols-3 gap-3 text-center border-b border-gray-50 pb-4">
                         <div class="space-y-1">
-                            <p class="text-[9px] text-gray-400 font-bold">開倉均價</p>
+                            <p class="text-[9px] text-gray-400 font-bold">开仓均价</p>
                             <p id="pos-tpsl-open-price" class="text-[12px] font-black text-gray-900">579.61</p>
                         </div>
                         <div class="space-y-1">
-                            <p class="text-[9px] text-gray-400 font-bold">當前標記價</p>
+                            <p class="text-[9px] text-gray-400 font-bold">当前标记价</p>
                             <p id="pos-tpsl-mark-price" class="text-[12px] font-black text-blue-600">579.773</p>
                         </div>
                         <div class="space-y-1">
-                            <p class="text-[9px] text-gray-400 font-bold">持倉數量</p>
+                            <p class="text-[9px] text-gray-400 font-bold">持仓数量</p>
                             <p id="pos-tpsl-qty" class="text-[12px] font-black text-gray-900">1245.80 USDT</p>
                         </div>
                     </div>
@@ -451,52 +451,52 @@
                             <div class="flex justify-between items-center">
                                 <label class="text-[11px] font-black text-gray-500 flex items-center"><span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>止盈</label>
                                 <div class="tpsl-type-toggle">
-                                    <button type="button" id="app-pos-tp-btn-market" class="active" onclick="switchPositionTPSLType('tp', 'market', 'app-pos-')">市價</button>
-                                    <button type="button" id="app-pos-tp-btn-limit" onclick="switchPositionTPSLType('tp', 'limit', 'app-pos-')">限價</button>
+                                    <button type="button" id="app-pos-tp-btn-market" class="active" onclick="switchPositionTPSLType('tp', 'market', 'app-pos-')">市价</button>
+                                    <button type="button" id="app-pos-tp-btn-limit" onclick="switchPositionTPSLType('tp', 'limit', 'app-pos-')">限价</button>
                                 </div>
                             </div>
                             <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
-                                <input id="app-pos-tpsl-tp-trigger" type="number" placeholder="止盈觸發價格" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none font-mono min-w-0">
+                                <input id="app-pos-tpsl-tp-trigger" type="number" placeholder="止盈触发价格" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none font-mono min-w-0">
                                 <button type="button" onclick="openPickerSheet('trigger-type', 'app-pos-tp')" class="picker-chip shrink-0 border-l border-gray-100 px-3 py-2.5">
                                     <span id="app-pos-tp-trigger-label">最新价格</span>
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
                                 </button>
                             </div>
                             <div id="app-pos-tp-limit-input" class="hidden">
-                                <input id="app-pos-tpsl-tp-limit" type="number" placeholder="限價成交價格" class="w-full border border-green-100 bg-green-50/40 px-3 py-2.5 text-[12px] font-bold rounded-lg outline-none">
+                                <input id="app-pos-tpsl-tp-limit" type="number" placeholder="限价成交价格" class="w-full border border-green-100 bg-green-50/40 px-3 py-2.5 text-[12px] font-bold rounded-lg outline-none">
                             </div>
                             <div class="flex justify-between text-[10px] px-1">
-                                <span class="text-gray-400 font-bold">預估收益</span>
+                                <span class="text-gray-400 font-bold">预估收益</span>
                                 <span class="text-green-500 font-black font-mono">+0.00 USDT</span>
                             </div>
                         </div>
                         <div class="space-y-3">
                             <div class="flex justify-between items-center">
-                                <label class="text-[11px] font-black text-gray-500 flex items-center"><span class="w-1.5 h-1.5 bg-red-500 rounded-full mr-1.5"></span>止損</label>
+                                <label class="text-[11px] font-black text-gray-500 flex items-center"><span class="w-1.5 h-1.5 bg-red-500 rounded-full mr-1.5"></span>止损</label>
                                 <div class="tpsl-type-toggle">
-                                    <button type="button" id="app-pos-sl-btn-market" class="active" onclick="switchPositionTPSLType('sl', 'market', 'app-pos-')">市價</button>
-                                    <button type="button" id="app-pos-sl-btn-limit" onclick="switchPositionTPSLType('sl', 'limit', 'app-pos-')">限價</button>
+                                    <button type="button" id="app-pos-sl-btn-market" class="active" onclick="switchPositionTPSLType('sl', 'market', 'app-pos-')">市价</button>
+                                    <button type="button" id="app-pos-sl-btn-limit" onclick="switchPositionTPSLType('sl', 'limit', 'app-pos-')">限价</button>
                                 </div>
                             </div>
                             <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
-                                <input id="app-pos-tpsl-sl-trigger" type="number" placeholder="止損觸發價格" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none font-mono min-w-0">
+                                <input id="app-pos-tpsl-sl-trigger" type="number" placeholder="止损触发价格" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none font-mono min-w-0">
                                 <button type="button" onclick="openPickerSheet('trigger-type', 'app-pos-sl')" class="picker-chip shrink-0 border-l border-gray-100 px-3 py-2.5">
                                     <span id="app-pos-sl-trigger-label">最新价格</span>
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
                                 </button>
                             </div>
                             <div id="app-pos-sl-limit-input" class="hidden">
-                                <input id="app-pos-tpsl-sl-limit" type="number" placeholder="限價成交價格" class="w-full border border-red-100 bg-red-50/40 px-3 py-2.5 text-[12px] font-bold rounded-lg outline-none">
+                                <input id="app-pos-tpsl-sl-limit" type="number" placeholder="限价成交价格" class="w-full border border-red-100 bg-red-50/40 px-3 py-2.5 text-[12px] font-bold rounded-lg outline-none">
                             </div>
                             <div class="flex justify-between text-[10px] px-1">
-                                <span class="text-gray-400 font-bold">預估收益</span>
+                                <span class="text-gray-400 font-bold">预估收益</span>
                                 <span class="text-red-500 font-black font-mono">-0.00 USDT</span>
                             </div>
                         </div>
                         <div class="space-y-3 pt-2 border-t border-gray-50">
                             <div class="flex justify-between items-end">
-                                <label class="text-[11px] font-black text-gray-500">數量</label>
-                                <p class="text-[10px] font-bold text-gray-400">倉位數量 <span id="app-pos-tpsl-qty-hint" class="text-gray-900 font-mono">1245.80 USDT</span></p>
+                                <label class="text-[11px] font-black text-gray-500">数量</label>
+                                <p class="text-[10px] font-bold text-gray-400">仓位数量 <span id="app-pos-tpsl-qty-hint" class="text-gray-900 font-mono">1245.80 USDT</span></p>
                             </div>
                             <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white">
                                 <input id="app-pos-tpsl-qty-input" type="number" value="1245.80" class="flex-1 px-3 py-2.5 text-[12px] font-bold outline-none font-mono min-w-0">
@@ -513,7 +513,7 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="button" onclick="openPositionTPSLConfirm()" class="w-full bg-black text-white py-3.5 rounded-xl text-[12px] font-black">確認設置</button>
+                        <button type="button" onclick="openPositionTPSLConfirm()" class="w-full bg-black text-white py-3.5 rounded-xl text-[12px] font-black">确认设置</button>
                     </div>
                 </div>
             </div>
@@ -525,49 +525,49 @@
             <div class="relative w-full bg-white rounded-2xl shadow-2xl app-modal overflow-hidden max-h-[85%] overflow-y-auto">
                 <div class="px-5 py-4 border-b border-gray-50 flex justify-between items-center bg-gray-50">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-[13px] font-black">止盈止損確認</h3>
-                        <span id="pos-tpsl-confirm-side" class="text-[9px] bg-green-500 text-white px-1.5 py-0.5 rounded font-black">多單</span>
+                        <h3 class="text-[13px] font-black">止盈止损确认</h3>
+                        <span id="pos-tpsl-confirm-side" class="text-[9px] bg-green-500 text-white px-1.5 py-0.5 rounded font-black">多单</span>
                     </div>
                     <button type="button" onclick="closeModal('position-tpsl-confirm-modal')" class="text-gray-400 text-lg">✕</button>
                 </div>
                 <div class="p-5 space-y-4">
                     <div class="grid grid-cols-2 gap-4 pb-3 border-b border-gray-50 text-[11px]">
                         <div class="space-y-1">
-                            <p class="text-[9px] text-gray-400 font-bold">合約</p>
+                            <p class="text-[9px] text-gray-400 font-bold">合约</p>
                             <p id="pos-tpsl-confirm-pair" class="font-black text-gray-900">BNBUSDT</p>
                         </div>
                         <div class="space-y-1 text-right">
-                            <p class="text-[9px] text-gray-400 font-bold">開倉價格</p>
+                            <p class="text-[9px] text-gray-400 font-bold">开仓价格</p>
                             <p id="pos-tpsl-confirm-open" class="font-black text-gray-900 font-mono">579.61 <span class="text-gray-400 font-medium">USDT</span></p>
                         </div>
                     </div>
                     <div class="space-y-2 bg-green-50/40 p-3 rounded-lg border border-green-100">
                         <p class="text-[10px] font-black text-green-600 flex items-center"><span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>止盈</p>
                         <div class="space-y-1.5 text-[11px]">
-                            <div class="flex justify-between"><span class="text-gray-400 font-bold">觸發價格</span><span class="font-black font-mono">620.00 <span class="text-gray-400">(標記)</span></span></div>
-                            <div class="flex justify-between"><span class="text-gray-400 font-bold">委託價格</span><span class="font-black">市價</span></div>
-                            <div class="flex justify-between pt-1 border-t border-green-100"><span class="text-gray-400 font-bold">預估收益</span><span class="text-green-600 font-black font-mono">+39.23 USDT</span></div>
+                            <div class="flex justify-between"><span class="text-gray-400 font-bold">触发价格</span><span class="font-black font-mono">620.00 <span class="text-gray-400">(标记)</span></span></div>
+                            <div class="flex justify-between"><span class="text-gray-400 font-bold">委托价格</span><span class="font-black">市价</span></div>
+                            <div class="flex justify-between pt-1 border-t border-green-100"><span class="text-gray-400 font-bold">预估收益</span><span class="text-green-600 font-black font-mono">+39.23 USDT</span></div>
                         </div>
                     </div>
                     <div class="space-y-2 bg-red-50/40 p-3 rounded-lg border border-red-100">
-                        <p class="text-[10px] font-black text-red-600 flex items-center"><span class="w-1.5 h-1.5 bg-red-500 rounded-full mr-1.5"></span>止損</p>
+                        <p class="text-[10px] font-black text-red-600 flex items-center"><span class="w-1.5 h-1.5 bg-red-500 rounded-full mr-1.5"></span>止损</p>
                         <div class="space-y-1.5 text-[11px]">
-                            <div class="flex justify-between"><span class="text-gray-400 font-bold">觸發價格</span><span class="font-black font-mono">560.00 <span class="text-gray-400">(標記)</span></span></div>
-                            <div class="flex justify-between"><span class="text-gray-400 font-bold">委託價格</span><span class="font-black font-mono">555.00</span></div>
-                            <div class="flex justify-between pt-1 border-t border-red-100"><span class="text-gray-400 font-bold">預估收益</span><span class="text-red-600 font-black font-mono">-19.23 USDT</span></div>
+                            <div class="flex justify-between"><span class="text-gray-400 font-bold">触发价格</span><span class="font-black font-mono">560.00 <span class="text-gray-400">(标记)</span></span></div>
+                            <div class="flex justify-between"><span class="text-gray-400 font-bold">委托价格</span><span class="font-black font-mono">555.00</span></div>
+                            <div class="flex justify-between pt-1 border-t border-red-100"><span class="text-gray-400 font-bold">预估收益</span><span class="text-red-600 font-black font-mono">-19.23 USDT</span></div>
                         </div>
                     </div>
                     <div class="flex justify-between items-center py-1 text-[11px]">
-                        <span class="text-gray-400 font-bold">下單數量</span>
+                        <span class="text-gray-400 font-bold">下单数量</span>
                         <span id="pos-tpsl-confirm-qty" class="font-black font-mono">1245.80 <span class="text-gray-400">USDT</span></span>
                     </div>
                     <label class="flex items-start gap-2">
                         <input type="checkbox" class="w-3.5 h-3.5 mt-0.5 accent-black">
-                        <span class="text-[10px] text-gray-400 leading-relaxed">不再為止盈止損訂單提示二次確認</span>
+                        <span class="text-[10px] text-gray-400 leading-relaxed">不再为止盈止损订单提示二次确认</span>
                     </label>
                     <div class="flex gap-3 pt-1">
                         <button type="button" onclick="closeModal('position-tpsl-confirm-modal')" class="flex-1 border border-gray-200 py-3 rounded-xl text-[12px] font-bold text-gray-400">取消</button>
-                        <button type="button" onclick="executePositionTPSL()" class="flex-[1.4] bg-black text-white py-3 rounded-xl text-[12px] font-black">確認提交</button>
+                        <button type="button" onclick="executePositionTPSL()" class="flex-[1.4] bg-black text-white py-3 rounded-xl text-[12px] font-black">确认提交</button>
                     </div>
                 </div>
             </div>
@@ -586,10 +586,10 @@
             <div class="absolute inset-0 bg-black/40" onclick="closeRealizedPnlSheet()"></div>
             <div class="relative w-full bg-white rounded-t-2xl shadow-2xl">
                 <div class="py-4 px-5 border-b border-gray-50">
-                    <h3 class="text-[13px] font-black text-gray-900">已實現盈虧明細</h3>
+                    <h3 class="text-[13px] font-black text-gray-900">已实现盈亏明细</h3>
                 </div>
                 <div id="realized-pnl-sheet-body" class="px-5 py-4 space-y-3 text-[12px]"></div>
-                <div class="p-4"><button onclick="closeRealizedPnlSheet()" class="w-full py-3 text-[13px] font-bold text-gray-400 bg-gray-50 rounded-xl">關閉</button></div>
+                <div class="p-4"><button onclick="closeRealizedPnlSheet()" class="w-full py-3 text-[13px] font-bold text-gray-400 bg-gray-50 rounded-xl">关闭</button></div>
             </div>
         </div>
 
@@ -699,14 +699,14 @@
 
     function renderRealizedPnlSheetRows(data) {
         const detailRows = [
-            ['平倉盈虧', data.closePnl],
-            ['資金費用', data.funding],
-            ['交易手續費', data.fee]
+            ['平仓盈亏', data.closePnl],
+            ['资金费用', data.funding],
+            ['交易手续费', data.fee]
         ];
         const detailsHtml = detailRows.map(function (row) {
             return '<div class="flex justify-between items-center"><span class="text-gray-500 font-bold">' + row[0] + '</span><span class="font-black ' + pnlColorClass(row[1]) + '">' + formatSignedUsdt(row[1]) + '</span></div>';
         }).join('');
-        return '<div class="pb-3 mb-3 border-b border-gray-100"><div class="flex justify-between items-center"><span class="text-gray-900 font-black text-[13px]">已實現盈虧</span><span class="font-black text-[13px] ' + pnlColorClass(data.total) + '">' + formatSignedUsdt(data.total) + '</span></div></div><div class="space-y-3">' + detailsHtml + '</div>';
+        return '<div class="pb-3 mb-3 border-b border-gray-100"><div class="flex justify-between items-center"><span class="text-gray-900 font-black text-[13px]">已实现盈亏</span><span class="font-black text-[13px] ' + pnlColorClass(data.total) + '">' + formatSignedUsdt(data.total) + '</span></div></div><div class="space-y-3">' + detailsHtml + '</div>';
     }
 
     function openRealizedPnlSheet(data) {
@@ -739,7 +739,7 @@
             tpslSl: '',
         },
         OR_882915: {
-            titleHtml: 'SOLUSDT <span class="text-green-500">開多 逐仓 10x</span>',
+            titleHtml: 'SOLUSDT <span class="text-green-500">开多 逐仓 10x</span>',
             lastPrice: '198.20',
             price: '198.50',
             qty: '120',
@@ -784,7 +784,7 @@
         const body = document.getElementById('picker-sheet-body');
         if (!body || type !== 'trigger-type') return;
         const current = triggerTypeMap[key] || 'latest';
-        let html = renderPickerHeader('觸發價格类型');
+        let html = renderPickerHeader('触发价格类型');
         html += renderRichPickerOption('latest', '最新成交价', '', current === 'latest');
         html += renderRichPickerOption('mark', '标记价格', '', current === 'mark');
         body.innerHTML = html + '<div class="p-4"><button onclick="closeSheet(\'picker-sheet\')" class="w-full py-3 text-[13px] font-bold text-gray-400 bg-gray-50 rounded-xl">取消</button></div>';
@@ -823,7 +823,7 @@
         const s = orderTpslState;
         const sideEl = document.getElementById('pos-tpsl-confirm-side');
         if (sideEl) {
-            sideEl.textContent = s.side === 'long' ? '多單' : '空單';
+            sideEl.textContent = s.side === 'long' ? '多单' : '空单';
             sideEl.className = s.side === 'long'
                 ? 'text-[9px] bg-green-500 text-white px-1.5 py-0.5 rounded font-black'
                 : 'text-[9px] bg-red-500 text-white px-1.5 py-0.5 rounded font-black';
@@ -838,7 +838,7 @@
     function executePositionTPSL() {
         if (window.AppPositionTpsl) AppPositionTpsl.persistFromForm();
         closeModal('position-tpsl-confirm-modal');
-        showProtoToast('止盈止損已提交');
+        showProtoToast('止盈止损已提交');
     }
 
     function showProtoToast(msg) {
@@ -895,8 +895,8 @@
     }
 
     function confirmOrderAttachTPSL() {
-        const tpInput = document.querySelector('#order-attach-tpsl-sheet input[placeholder="止盈觸發價格"]');
-        const slInput = document.querySelector('#order-attach-tpsl-sheet input[placeholder="止損觸發價格"]');
+        const tpInput = document.querySelector('#order-attach-tpsl-sheet input[placeholder="止盈触发价格"]');
+        const slInput = document.querySelector('#order-attach-tpsl-sheet input[placeholder="止损触发价格"]');
         const tp = tpInput?.value || '500';
         const sl = slInput?.value || '600';
         const display = document.getElementById('order-basic-tpsl-display');
@@ -904,7 +904,7 @@
         const advDisplay = document.getElementById('order-adv-tpsl-display');
         if (advDisplay) advDisplay.textContent = tp + '/' + sl;
         closeSheet('order-attach-tpsl-sheet');
-        showProtoToast('止盈止損已更新');
+        showProtoToast('止盈止损已更新');
     }
 
     function openOrderTPSLSheet() {
@@ -1335,7 +1335,7 @@
 
     const CHEVRON_SVG = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" d="M9 5l7 7-7 7"/></svg>';
 
-    // 數據模擬
+    // 数据模拟
     const mockData = {
         current: {
             basic: `
@@ -1348,7 +1348,7 @@
                         <button type="button" onclick="openModifyBaseOrderSheet('OR_882910')" class="text-blue-500 p-1 active:opacity-60" aria-label="修改参数">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
-                        <button onclick="showProtoToast('已撤銷該委託')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤單</button>
+                        <button onclick="showProtoToast('已撤销该委托')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤单</button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-4">
@@ -1360,11 +1360,11 @@
                     <span class="text-gray-300 font-medium text-[10px] shrink-0">06/11 18:59:34</span>
                 </div>
                 <div class="grid grid-cols-2 gap-y-2 text-[11px]">
-                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交數量 / 數量 (USDC)</span><span class="font-black font-mono">0.00 / 620</span></div>
-                    <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">價格</span><span class="font-black font-mono">620.00</span></div>
+                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交数量 / 数量 (USDC)</span><span class="font-black font-mono">0.00 / 620</span></div>
+                    <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">价格</span><span class="font-black font-mono">620.00</span></div>
                 </div>
                 <div class="flex justify-between items-center text-[11px] mt-3">
-                    <span class="text-gray-400 font-bold uppercase text-[9px]">止盈/止損</span>
+                    <span class="text-gray-400 font-bold uppercase text-[9px]">止盈/止损</span>
                     <div class="flex items-center gap-1.5 font-black font-mono">
                         <span id="order-basic-tpsl-display">500/600</span>
                         <button type="button" onclick="openOrderAttachTPSLSheet()" class="text-blue-500 p-0.5 active:opacity-60" aria-label="设置止盈止损">
@@ -1382,7 +1382,7 @@
                         <button type="button" onclick="openModifyBaseOrderSheet('OR_882912')" class="text-blue-500 p-1 active:opacity-60" aria-label="修改参数">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
-                        <button onclick="showProtoToast('已撤銷該委託')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤單</button>
+                        <button onclick="showProtoToast('已撤销该委托')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤单</button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-4">
@@ -1394,8 +1394,8 @@
                     <span class="text-gray-300 font-medium text-[10px] shrink-0">06/11 19:05:12</span>
                 </div>
                 <div class="grid grid-cols-2 gap-y-2 text-[11px]">
-                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交數量 / 數量 (USDT)</span><span class="font-black font-mono">0.00 / 850</span></div>
-                    <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">價格</span><span class="font-black font-mono">2,380.00</span></div>
+                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交数量 / 数量 (USDT)</span><span class="font-black font-mono">0.00 / 850</span></div>
+                    <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">价格</span><span class="font-black font-mono">2,380.00</span></div>
                 </div>
             </div>
         `,
@@ -1409,7 +1409,7 @@
                         <button type="button" onclick="openOrderTPSLSheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="设置止盈止损">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
-                        <button onclick="showProtoToast('已撤銷該委託')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤單</button>
+                        <button onclick="showProtoToast('已撤销该委托')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤单</button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-3">
@@ -1444,7 +1444,7 @@
                         <button type="button" onclick="openOrderTPSLSheet()" class="text-blue-500 p-1 active:opacity-60" aria-label="设置止盈止损">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
-                        <button onclick="showProtoToast('已撤銷該委託')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤單</button>
+                        <button onclick="showProtoToast('已撤销该委托')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤单</button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-3">
@@ -1482,7 +1482,7 @@
                         <button type="button" onclick="openModifyBaseOrderSheet('OR_882910')" class="text-blue-500 p-1 active:opacity-60" aria-label="修改参数">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         </button>
-                        <button onclick="showProtoToast('已撤銷該委託')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤單</button>
+                        <button onclick="showProtoToast('已撤销该委托')" class="bg-gray-100 text-gray-900 text-[10px] font-black px-3 py-1 rounded-sm">撤单</button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-4">
@@ -1494,11 +1494,11 @@
                     <span class="text-gray-300 font-medium text-[10px] shrink-0">06/11 18:59:34</span>
                 </div>
                 <div class="grid grid-cols-2 gap-y-2 text-[11px]">
-                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交數量 / 數量 (USDC)</span><span class="font-black font-mono">0.00 / 620</span></div>
-                    <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">價格</span><span class="font-black font-mono">620.00</span></div>
+                    <div class="flex flex-col"><span class="text-gray-400 font-bold uppercase text-[9px]">成交数量 / 数量 (USDC)</span><span class="font-black font-mono">0.00 / 620</span></div>
+                    <div class="flex flex-col text-right"><span class="text-gray-400 font-bold uppercase text-[9px]">价格</span><span class="font-black font-mono">620.00</span></div>
                 </div>
                 <div class="flex justify-between items-center text-[11px] mt-3">
-                    <span class="text-gray-400 font-bold uppercase text-[9px]">止盈/止損</span>
+                    <span class="text-gray-400 font-bold uppercase text-[9px]">止盈/止损</span>
                     <div class="flex items-center gap-1.5 font-black font-mono">
                         <span id="order-adv-tpsl-display">500/600</span>
                         <button type="button" onclick="openOrderAttachTPSLSheet()" class="text-blue-500 p-0.5 active:opacity-60" aria-label="设置止盈止损">
@@ -1539,7 +1539,7 @@
             <div class="flex justify-between items-center mb-2">
                 <div class="flex items-center space-x-2">
                     <span class="font-black text-[13px]">PEPEUSDT</span>
-                    <span class="bg-red-600 text-white text-[8px] px-1 font-black rounded-sm uppercase tracking-tighter shadow-sm">強平委託</span>
+                    <span class="bg-red-600 text-white text-[8px] px-1 font-black rounded-sm uppercase tracking-tighter shadow-sm">强平委托</span>
                 </div>
                 <span class="text-[10px] font-black text-green-500">全部成交</span>
             </div>
@@ -1723,23 +1723,23 @@
                         <span class="bg-gray-100 text-gray-600 text-[10px] px-1 font-bold rounded-sm">15x</span>
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
-                        <span class="text-[10px] font-black text-gray-900">完全平倉</span>
+                        <span class="text-[10px] font-black text-gray-900">完全平仓</span>
                         <button type="button" onclick="openSharePnl()" class="p-1 hover:bg-gray-100 rounded-full transition-colors">
                             <svg class="w-3.5 h-3.5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.5" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                         </button>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-4 mb-4 text-center">
-                    <div class="flex flex-col text-left"><span class="text-[8px] text-gray-400 font-bold uppercase dashed-underline inline-block cursor-pointer active:opacity-70 w-fit" onclick="openRealizedPnlSheet(REALIZED_PNL_BREAKDOWN.hist)">已實現盈虧 (USDT)</span><span class="text-[11px] font-black text-red-500">-579.30</span></div>
-                    <div class="flex flex-col"><span class="text-[8px] text-gray-400 font-bold uppercase">投資回報率</span><span class="text-[11px] font-black text-green-500">+8.42%</span></div>
-                    <div class="flex flex-col text-right"><span class="text-[8px] text-gray-400 font-bold uppercase">已平倉量</span><span class="text-[11px] font-black text-gray-900">1.02 BNB</span></div>
-                    <div class="flex flex-col text-left"><span class="text-[8px] text-gray-400 font-bold uppercase">開倉價格</span><span class="text-[11px] font-black text-gray-900 font-mono">592.15</span></div>
-                    <div class="flex flex-col"><span class="text-[8px] text-gray-400 font-bold uppercase">平倉均價</span><span class="text-[11px] font-black text-gray-900 font-mono">604.22</span></div>
+                    <div class="flex flex-col text-left"><span class="text-[8px] text-gray-400 font-bold uppercase dashed-underline inline-block cursor-pointer active:opacity-70 w-fit" onclick="openRealizedPnlSheet(REALIZED_PNL_BREAKDOWN.hist)">已实现盈亏 (USDT)</span><span class="text-[11px] font-black text-red-500">-579.30</span></div>
+                    <div class="flex flex-col"><span class="text-[8px] text-gray-400 font-bold uppercase">投资回报率</span><span class="text-[11px] font-black text-green-500">+8.42%</span></div>
+                    <div class="flex flex-col text-right"><span class="text-[8px] text-gray-400 font-bold uppercase">已平仓量</span><span class="text-[11px] font-black text-gray-900">1.02 BNB</span></div>
+                    <div class="flex flex-col text-left"><span class="text-[8px] text-gray-400 font-bold uppercase">开仓价格</span><span class="text-[11px] font-black text-gray-900 font-mono">592.15</span></div>
+                    <div class="flex flex-col"><span class="text-[8px] text-gray-400 font-bold uppercase">平仓均价</span><span class="text-[11px] font-black text-gray-900 font-mono">604.22</span></div>
                     <div class="flex flex-col text-right"><span class="text-[8px] text-gray-400 font-bold uppercase">最高 OI</span><span class="text-[11px] font-black text-gray-900">1.02 BNB</span></div>
                 </div>
                 <div class="pt-3 border-t border-gray-50 space-y-1 mb-3">
-                    <div class="flex justify-between text-[9px] font-medium"><span class="text-gray-400">開倉時間</span><span class="text-gray-900">2026-06-11 18:59:05</span></div>
-                    <div class="flex justify-between text-[9px] font-medium"><span class="text-gray-400">全部平倉時間</span><span class="text-gray-900">2026-06-11 18:59:20</span></div>
+                    <div class="flex justify-between text-[9px] font-medium"><span class="text-gray-400">开仓时间</span><span class="text-gray-900">2026-06-11 18:59:05</span></div>
+                    <div class="flex justify-between text-[9px] font-medium"><span class="text-gray-400">全部平仓时间</span><span class="text-gray-900">2026-06-11 18:59:20</span></div>
                     <div class="flex justify-between text-[9px] font-medium"><span class="text-gray-400">仓位ID</span><span class="text-gray-900 font-mono">POS_882911020015</span></div>
                 </div>
                 <a href="持仓关联订单.html" class="block w-full py-2.5 bg-gray-100 rounded-lg text-center text-[11px] font-black text-gray-900 active:opacity-70">关联订单</a>
@@ -1752,7 +1752,7 @@
                     <span class="text-[10px] text-gray-300 font-medium">2026-06-10 15:00:00</span>
                 </div>
                 <div class="space-y-2">
-                    <div class="flex justify-between text-[11px]"><span class="text-gray-400 font-bold uppercase text-[9px]">合約</span><span class="font-black text-gray-900 uppercase tracking-tighter">BNBUSDT</span></div>
+                    <div class="flex justify-between text-[11px]"><span class="text-gray-400 font-bold uppercase text-[9px]">合约</span><span class="font-black text-gray-900 uppercase tracking-tighter">BNBUSDT</span></div>
                     <div class="flex justify-between text-[11px]"><span class="text-gray-400 font-bold uppercase text-[9px]">资金费用</span><span class="font-black text-red-500 font-mono">-0.45202481</span></div>
                 </div>
             </div>
@@ -1772,7 +1772,7 @@
         const filterGroup = document.getElementById('filter-group');
         filterGroup.innerHTML = `
         <div class="flex items-center flex-1 overflow-x-auto no-scrollbar space-x-2">
-            <button onclick="openFilterModal('contract')" class="filter-btn">合約 ${triangle}</button>
+            <button onclick="openFilterModal('contract')" class="filter-btn">合约 ${triangle}</button>
         </div>`;
     }
 
@@ -1933,11 +1933,11 @@
         </div>`;
     }
 
-    // 2. 修改切換邏輯
+    // 2. 修改切换逻辑
     function switchPrimary(tab) {
         currentPrimary = tab;
 
-        // 1. 更新主 Tab 樣式
+        // 1. 更新主 Tab 样式
         const tabs = ['current', 'strategy', 'history', 'historyStrategy', 'position', 'tradeBill', 'trialFundBill', 'fundBill', 'funding'];
         tabs.forEach(t => {
             const el = document.getElementById('p-' + t);
@@ -1951,26 +1951,26 @@
         const filterGroup = document.getElementById('filter-group');
         const btnCancel = document.getElementById('btn-all-cancel');
 
-        // 2. 定義元件模板
+        // 2. 定义元件模板
         const triangle = `<svg class="w-2 h-2 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M5 7l5 5 5-5z"/></svg>`;
         const funnelBtn = getFunnelBtnHtml();
 
-        // 3. 根據標籤切換佈局
+        // 3. 根据标签切换布局
         if (tab === 'current' || tab === 'history') {
-            secondaryBar.style.display = 'flex'; // 顯示二級標籤
+            secondaryBar.style.display = 'flex'; // 显示二级标签
             btnCancel.style.display = (tab === 'current') ? 'block' : 'none';
 
             if (tab === 'current') {
-                sBasic.innerText = "限價｜市價 (2)";
-                sTpsl.innerText = "止盈止損單 (2)";
+                sBasic.innerText = "限价｜市价 (2)";
+                sTpsl.innerText = "止盈止损单 (2)";
                 if (sAdv) sAdv.innerText = "高级限价 (1)";
             } else {
-                sBasic.innerText = "限價｜市價";
-                sTpsl.innerText = "止盈止損單";
+                sBasic.innerText = "限价｜市价";
+                sTpsl.innerText = "止盈止损单";
                 if (sAdv) sAdv.innerText = "高级限价";
             }
 
-            // 渲染篩選器
+            // 渲染筛选器
             if (tab === 'history') {
                 updateHistoryFilters(funnelBtn);
             } else {
@@ -1985,7 +1985,7 @@
             btnCancel.style.display = 'none';
             updateHistoryStrategyFilters(funnelBtn);
         } else {
-            secondaryBar.style.display = 'none'; // 隱藏二級標籤
+            secondaryBar.style.display = 'none'; // 隐藏二级标签
             btnCancel.style.display = 'none';
 
             if (tab === 'tradeBill') {
@@ -1997,7 +1997,7 @@
             } else {
                 let filters = '';
                 if (tab === 'position') {
-                    filters = `<button onclick="openFilterModal('contract')" class="filter-btn">合約 ${triangle}</button><button onclick="openFilterModal('posMode')" class="filter-btn">倉位模式 ${triangle}</button><button onclick="openFilterModal('posStatus')" class="filter-btn">狀態 ${triangle}</button>`;
+                    filters = `<button onclick="openFilterModal('contract')" class="filter-btn">合约 ${triangle}</button><button onclick="openFilterModal('posMode')" class="filter-btn">仓位模式 ${triangle}</button><button onclick="openFilterModal('posStatus')" class="filter-btn">状态 ${triangle}</button>`;
                 }
 
                 filterGroup.innerHTML = `
@@ -2009,7 +2009,7 @@
         renderList();
     }
 
-    // 修正後的歷史篩選器函數
+    // 修正后的历史筛选器函数
     function updateHistoryFilters(funnelBtn) {
         const triangle = `<svg class="w-2 h-2 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M5 7l5 5 5-5z"/></svg>`;
         const filterGroup = document.getElementById('filter-group');
@@ -2017,9 +2017,9 @@
 
         let filters = '';
         if (currentSecondary === 'basic' || currentSecondary === 'adv') {
-            filters = `<button onclick="openFilterModal('contract')" class="filter-btn">合約 ${triangle}</button><button onclick="openFilterModal('direction')" class="filter-btn">方向 ${triangle}</button><button onclick="openFilterModal('status')" class="filter-btn">狀態 ${triangle}</button>`;
+            filters = `<button onclick="openFilterModal('contract')" class="filter-btn">合约 ${triangle}</button><button onclick="openFilterModal('direction')" class="filter-btn">方向 ${triangle}</button><button onclick="openFilterModal('status')" class="filter-btn">状态 ${triangle}</button>`;
         } else {
-            filters = `<button onclick="openFilterModal('contract')" class="filter-btn">合約 ${triangle}</button><button onclick="openFilterModal('status')" class="filter-btn">狀態 ${triangle}</button>`;
+            filters = `<button onclick="openFilterModal('contract')" class="filter-btn">合约 ${triangle}</button><button onclick="openFilterModal('status')" class="filter-btn">状态 ${triangle}</button>`;
         }
 
         filterGroup.innerHTML = `
@@ -2052,13 +2052,13 @@
         } else if (currentPrimary === 'historyStrategy') {
             container.innerHTML = renderHistoryStrategyList();
         } else if (currentPrimary === 'current' || currentPrimary === 'history') {
-            container.innerHTML = mockData[currentPrimary][currentSecondary] || '<div class="py-20 text-center text-gray-300 font-bold text-[10px]">暫無數據</div>';
+            container.innerHTML = mockData[currentPrimary][currentSecondary] || '<div class="py-20 text-center text-gray-300 font-bold text-[10px]">暂无数据</div>';
         } else {
             container.innerHTML = mockData[currentPrimary] || '<div class="py-20 text-center text-gray-300 font-bold uppercase tracking-widest text-[10px]">No Data</div>';
         }
     }
 
-    // 打開彈窗的總控函數
+    // 打开弹窗的总控函数
     function openFilterModal(type) {
         currentFilterModalType = type;
         const overlay = document.getElementById('filter-modal-overlay');
@@ -2068,7 +2068,7 @@
         overlay.classList.remove('hidden');
         setTimeout(() => { overlay.classList.add('opacity-100'); sheet.classList.add('active'); }, 10);
 
-        // 根據類型注入 HTML
+        // 根据类型注入 HTML
         content.innerHTML = getModalTemplate(type);
     }
 
@@ -2081,12 +2081,12 @@
         setTimeout(() => overlay.classList.add('hidden'), 300);
     }
 
-    // 模板工廠：根據需求返回不同的 HTML
+    // 模板工厂：根据需求返回不同的 HTML
     function getModalTemplate(type) {
         switch(type) {
-            case 'date': // 1. 日期篩選
+            case 'date': // 1. 日期筛选
                 return `
-                <h3 class="text-sm font-black mb-6">篩選</h3>
+                <h3 class="text-sm font-black mb-6">筛选</h3>
                 <p class="text-[10px] font-black text-gray-400 uppercase mb-3">日期</p>
                 <div class="grid grid-cols-4 gap-2 mb-6">
                     <div class="filter-option-btn">最近1天</div>
@@ -2094,13 +2094,13 @@
                     <div class="filter-option-btn">最近1月</div>
                     <div class="filter-option-btn">最近3月</div>
                 </div>
-                <p class="text-[10px] font-black text-gray-400 uppercase mb-3">自定義區間</p>
+                <p class="text-[10px] font-black text-gray-400 uppercase mb-3">自定义区间</p>
                 <div class="flex items-center space-x-3 mb-6">
                     <div class="flex-1 p-3 border border-black rounded-lg text-xs font-black">2026-06-04</div>
                     <span class="text-gray-400 text-[10px] font-bold">到</span>
                     <div class="flex-1 p-3 border border-gray-100 rounded-lg text-xs font-bold text-gray-400">2026-06-11</div>
                 </div>
-                <!-- 模擬滾輪 -->
+                <!-- 模拟滚轮 -->
                 <div class="grid grid-cols-3 gap-0 border-y border-gray-50 py-4 mb-4">
                     <div class="picker-wheel text-center text-xs font-black">
                         <div class="opacity-20 py-2">2024年</div><div class="opacity-20 py-2">2025年</div><div class="py-2 text-black scale-110">2026年</div>
@@ -2112,19 +2112,19 @@
                         <div class="opacity-20 py-2">2日</div><div class="opacity-20 py-2">3日</div><div class="py-2 text-black scale-110">4日</div>
                     </div>
                 </div>
-                <p class="text-[9px] text-gray-400 mb-6 italic">*僅支持查詢近3個月記錄</p>
+                <p class="text-[9px] text-gray-400 mb-6 italic">*仅支持查询近3个月记录</p>
                 <div class="flex space-x-3 pb-6">
                     <button class="flex-1 py-3 bg-gray-100 text-gray-500 rounded-xl font-black text-xs uppercase">重置</button>
-                    <button onclick="closeFilterModal()" class="flex-1 py-3 bg-black text-white rounded-xl font-black text-xs uppercase shadow-lg">確認</button>
+                    <button onclick="closeFilterModal()" class="flex-1 py-3 bg-black text-white rounded-xl font-black text-xs uppercase shadow-lg">确认</button>
                 </div>
             `;
-            case 'contract': // 2. 合約篩選
+            case 'contract': // 2. 合约筛选
                 return `
                 <div class="relative mb-6">
-                    <input type="text" placeholder="搜索幣對" class="w-full bg-gray-100 rounded-xl py-3 pl-10 pr-4 text-xs outline-none focus:ring-1 focus:ring-black">
+                    <input type="text" placeholder="搜索币对" class="w-full bg-gray-100 rounded-xl py-3 pl-10 pr-4 text-xs outline-none focus:ring-1 focus:ring-black">
                     <svg class="w-4 h-4 absolute left-3 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2.5"/></svg>
                 </div>
-                <p class="text-[10px] font-black text-gray-400 uppercase mb-3">${currentPrimary === 'historyStrategy' ? '合约筛选' : '當前合約'}</p>
+                <p class="text-[10px] font-black text-gray-400 uppercase mb-3">${currentPrimary === 'historyStrategy' ? '合约筛选' : '当前合约'}</p>
                 <div class="inline-block bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-black text-xs mb-6 uppercase">${currentPrimary === 'historyStrategy' ? '全部永续' : 'BNBUSDT'}</div>
                 <div class="space-y-1">
                     <div class="flex justify-between items-center py-3 border-b border-gray-50 font-black text-xs">
@@ -2135,10 +2135,10 @@
                     `).join('')}
                 </div>
             `;
-            case 'orderType': // 3. 訂單類型
+            case 'orderType': // 3. 订单类型
                 if (currentPrimary === 'current' && currentSecondary === 'basic') {
                     return `
-                <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">訂單類型</h3>
+                <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">订单类型</h3>
                 <div class="grid grid-cols-2 gap-3 pb-10">
                     <div class="filter-option-btn active" onclick="closeFilterModal()">全部</div>
                     <div class="filter-option-btn" onclick="closeFilterModal()">限价单</div>
@@ -2147,16 +2147,16 @@
             `;
                 }
                 return `
-                <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">訂單類型</h3>
+                <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">订单类型</h3>
                 <div class="grid grid-cols-2 gap-3 pb-10">
-                    <div class="filter-option-btn active">全部</div><div class="filter-option-btn">限價單</div>
-                    <div class="filter-option-btn">市價單</div><div class="filter-option-btn">強平委託</div>
-                    <div class="filter-option-btn">自動減倉</div>
+                    <div class="filter-option-btn active">全部</div><div class="filter-option-btn">限价单</div>
+                    <div class="filter-option-btn">市价单</div><div class="filter-option-btn">强平委托</div>
+                    <div class="filter-option-btn">自动减仓</div>
                 </div>
             `;
-            case 'status': // 5. 訂單狀態 (帶勾選角標)
+            case 'status': // 5. 订单状态 (带勾选角标)
                 return `
-                <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">狀態</h3>
+                <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">状态</h3>
                 <div class="grid grid-cols-2 gap-3 pb-10">
                     <div class="filter-option-btn active">全部成交 <div class="check-badge">✓</div></div>
                     <div class="filter-option-btn active">部分成交 <div class="check-badge">✓</div></div>
@@ -2173,7 +2173,7 @@
                 return `
         <div class="space-y-4 pb-8">
             <div class="py-3 border-b border-gray-50 font-black text-sm" onclick="selectCancelType('all')">全部</div>
-            <div class="py-3 border-b border-gray-50 font-bold text-gray-500 text-sm" onclick="selectCancelType('limit')">限價｜市價</div>
+            <div class="py-3 border-b border-gray-50 font-bold text-gray-500 text-sm" onclick="selectCancelType('limit')">限价｜市价</div>
             <div class="py-3 border-b border-gray-50 font-bold text-gray-500 text-sm" onclick="selectCancelType('adv')">高级限价</div>
             <div class="py-3 border-b border-gray-50 font-bold text-gray-500 text-sm" onclick="selectCancelType('tpsl')">止盈止损</div>
         </div>`;
@@ -2193,12 +2193,12 @@
                 <button onclick="executeCancelAll()" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-black text-xs uppercase shadow-lg">确认</button>
             </div>
         </div>`;
-            default: // 通用 2 列網格 (方向、倉位模式、倉位狀態)
-                const titles = { 'direction': '方向', 'posMode': '倉位模式', 'posStatus': '狀態' };
+            default: // 通用 2 列网格 (方向、仓位模式、仓位状态)
+                const titles = { 'direction': '方向', 'posMode': '仓位模式', 'posStatus': '状态' };
                 const options = {
-                    'direction': ['全部', '買入', '賣出'],
-                    'posMode': ['全部', '全倉', '逐倉'],
-                    'posStatus': ['全部', '部分平倉', '已平倉']
+                    'direction': ['全部', '买入', '卖出'],
+                    'posMode': ['全部', '全仓', '逐仓'],
+                    'posStatus': ['全部', '部分平仓', '已平仓']
                 };
                 return `
                 <h3 class="text-center font-black text-sm mb-8 uppercase tracking-widest">${titles[type]}</h3>
@@ -2240,7 +2240,7 @@
         closeFilterModal();
     }
 
-    // 初始加載
+    // 初始加载
     if (window.AppPositionTpsl) {
         AppPositionTpsl.setTotalQtyUsdt(orderTpslState.qtyUsdt);
         AppPositionTpsl.refreshModalView();

@@ -44,13 +44,13 @@
     const CANCEL_ALL_TH = '<th class="px-4 py-2 cursor-pointer" onclick="openCancelAllConfirm(\'base\')"><span class="flex items-center space-x-1 text-red-500"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>全部撤单</span></th>';
     const CANCEL_ALL_ADV_TH = '<th class="px-4 py-2 cursor-pointer" onclick="openCancelAllConfirm(\'adv\')"><span class="flex items-center space-x-1 text-red-500"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>全部撤单</span></th>';
 
-    const CURRENT_ORDER_BASE_HEADER = '<th class="px-4 py-2">合約</th><th class="px-4 py-2">委託時間</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委託價</th><th class="px-4 py-2">委託數量</th><th class="px-4 py-2">成交均價</th><th class="px-4 py-2">成交數量</th><th class="px-4 py-2 text-blue-600">止盈止损</th><th class="px-4 py-2">訂單狀態</th><th class="px-4 py-2">訂單編號</th>';
+    const CURRENT_ORDER_BASE_HEADER = '<th class="px-4 py-2">合约</th><th class="px-4 py-2">委托时间</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委托价</th><th class="px-4 py-2">委托数量</th><th class="px-4 py-2">成交均价</th><th class="px-4 py-2">成交数量</th><th class="px-4 py-2 text-blue-600">止盈止损</th><th class="px-4 py-2">订单状态</th><th class="px-4 py-2">订单编号</th>';
 
-    const CURRENT_ORDER_ADVANCED_HEADER = '<th class="px-4 py-2">合約</th><th class="px-4 py-2">委託時間</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委託價</th><th class="px-4 py-2">委託數量</th><th class="px-4 py-2">成交均價</th><th class="px-4 py-2">成交數量</th><th class="px-4 py-2">生效类型</th><th class="px-4 py-2 text-blue-600">止盈止损</th><th class="px-4 py-2">訂單狀態</th><th class="px-4 py-2">訂單編號</th>';
+    const CURRENT_ORDER_ADVANCED_HEADER = '<th class="px-4 py-2">合约</th><th class="px-4 py-2">委托时间</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委托价</th><th class="px-4 py-2">委托数量</th><th class="px-4 py-2">成交均价</th><th class="px-4 py-2">成交数量</th><th class="px-4 py-2">生效类型</th><th class="px-4 py-2 text-blue-600">止盈止损</th><th class="px-4 py-2">订单状态</th><th class="px-4 py-2">订单编号</th>';
 
-    const HIST_ORDER_BASE_HEADER = '<th class="px-4 py-2">合約</th><th class="px-4 py-2">委託時間</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委託價</th><th class="px-4 py-2">委託數量</th><th class="px-4 py-2">成交均價</th><th class="px-4 py-2">成交數量</th><th class="px-4 py-2">手續費</th><th class="px-4 py-2">盈亏 (ROE%)</th><th class="px-4 py-2">訂單狀態</th><th class="px-4 py-2">訂單編號</th><th class="px-4 py-2">流水详情</th>';
+    const HIST_ORDER_BASE_HEADER = '<th class="px-4 py-2">合约</th><th class="px-4 py-2">委托时间</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委托价</th><th class="px-4 py-2">委托数量</th><th class="px-4 py-2">成交均价</th><th class="px-4 py-2">成交数量</th><th class="px-4 py-2">手续费</th><th class="px-4 py-2">盈亏 (ROE%)</th><th class="px-4 py-2">订单状态</th><th class="px-4 py-2">订单编号</th><th class="px-4 py-2">流水详情</th>';
 
-    const HIST_ORDER_ADVANCED_HEADER = '<th class="px-4 py-2">合約</th><th class="px-4 py-2">委託時間</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委託價</th><th class="px-4 py-2">委託數量</th><th class="px-4 py-2">成交均價</th><th class="px-4 py-2">成交數量</th><th class="px-4 py-2">生效类型</th><th class="px-4 py-2">手續費</th><th class="px-4 py-2">盈亏 (ROE%)</th><th class="px-4 py-2">訂單狀態</th><th class="px-4 py-2">訂單編號</th><th class="px-4 py-2">流水详情</th>';
+    const HIST_ORDER_ADVANCED_HEADER = '<th class="px-4 py-2">合约</th><th class="px-4 py-2">委托时间</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">委托价</th><th class="px-4 py-2">委托数量</th><th class="px-4 py-2">成交均价</th><th class="px-4 py-2">成交数量</th><th class="px-4 py-2">生效类型</th><th class="px-4 py-2">手续费</th><th class="px-4 py-2">盈亏 (ROE%)</th><th class="px-4 py-2">订单状态</th><th class="px-4 py-2">订单编号</th><th class="px-4 py-2">流水详情</th>';
 
     const CURRENT_ORDER_BASE = [
         {
@@ -635,7 +635,7 @@
             if (subTab === 'adv') {
                 return HIST_ORDER_ADVANCED_HEADER;
             }
-            return '<th class="px-4 py-2">合約</th><th class="px-4 py-2">委託時間</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">數量</th><th class="px-4 py-2">觸發價格</th><th class="px-4 py-2">委託價格</th><th class="px-4 py-2">訂單狀態</th><th class="px-4 py-2">訂單編號</th>';
+            return '<th class="px-4 py-2">合约</th><th class="px-4 py-2">委托时间</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">数量</th><th class="px-4 py-2">触发价格</th><th class="px-4 py-2">委托价格</th><th class="px-4 py-2">订单状态</th><th class="px-4 py-2">订单编号</th>';
         },
 
         renderCurrentOrderBaseHeader: function () {
@@ -655,7 +655,7 @@
         },
 
         renderCurrentOrderTpslHeader: function () {
-            return '<th class="px-4 py-2">合約</th><th class="px-4 py-2">委託時間</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">數量</th><th class="px-4 py-2">觸發價格</th><th class="px-4 py-2">委託價格</th><th class="px-4 py-2">訂單狀態</th><th class="px-4 py-2">訂單編號</th>' +
+            return '<th class="px-4 py-2">合约</th><th class="px-4 py-2">委托时间</th><th class="px-4 py-2">交易方向</th><th class="px-4 py-2">数量</th><th class="px-4 py-2">触发价格</th><th class="px-4 py-2">委托价格</th><th class="px-4 py-2">订单状态</th><th class="px-4 py-2">订单编号</th>' +
                 '<th class="px-4 py-2 cursor-pointer" onclick="openCancelAllConfirm(\'tpsl\')"><span class="flex items-center space-x-1 text-red-500"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>全部撤销</span></th>';
         },
 
@@ -783,7 +783,7 @@
         },
 
         renderHistPosHeader: function () {
-            return '<th class="px-4 py-2">合約</th><th class="px-4 py-2">仓位类型</th><th class="px-4 py-2">開倉均價</th><th class="px-4 py-2">平倉均價</th><th class="px-4 py-2"><span class="market-hint-wrap dashed-hint">最大持仓量<div class="market-hint-tip th-col-tip">您的持仓曾达到的最大规模 (非累积计算)</div></span></th><th class="px-4 py-2">已平仓量</th><th class="px-4 py-2">已实现盈亏 (ROE%)</th><th class="px-4 py-2">狀態</th><th class="px-4 py-2">開倉時間</th><th class="px-4 py-2">平倉時間</th><th class="px-4 py-2">仓位ID</th><th class="px-4 py-2">关联订单</th>';
+            return '<th class="px-4 py-2">合约</th><th class="px-4 py-2">仓位类型</th><th class="px-4 py-2">开仓均价</th><th class="px-4 py-2">平仓均价</th><th class="px-4 py-2"><span class="market-hint-wrap dashed-hint">最大持仓量<div class="market-hint-tip th-col-tip">您的持仓曾达到的最大规模 (非累积计算)</div></span></th><th class="px-4 py-2">已平仓量</th><th class="px-4 py-2">已实现盈亏 (ROE%)</th><th class="px-4 py-2">状态</th><th class="px-4 py-2">开仓时间</th><th class="px-4 py-2">平仓时间</th><th class="px-4 py-2">仓位ID</th><th class="px-4 py-2">关联订单</th>';
         },
 
         renderHistPosBody: function (helpers) {
@@ -817,7 +817,7 @@
         },
 
         renderFundingFeeHeader: function () {
-            return '<th class="px-4 py-2">時間</th><th class="px-4 py-2">合約</th><th class="px-4 py-2">資金費用</th>';
+            return '<th class="px-4 py-2">时间</th><th class="px-4 py-2">合约</th><th class="px-4 py-2">资金费用</th>';
         },
 
         renderFundingFeeBody: function () {

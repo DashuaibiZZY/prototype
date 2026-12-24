@@ -15,10 +15,10 @@
 
     var TAG_OPTIONS = [
         { id: 'TradFi', zh_cn: 'TradFi', zh_tw: 'TradFi', en: 'TradFi', ja: 'TradFi', priority: 10 },
-        { id: 'jack', zh_cn: '主流币', zh_tw: '主流幣', en: 'Major', ja: 'メジャー', priority: 20 },
-        { id: 'tory', zh_cn: 'Tory 精选', zh_tw: 'Tory 精選', en: 'Tory Picks', ja: 'Tory 厳選', priority: 30 },
+        { id: 'jack', zh_cn: '主流币', zh_tw: '主流币', en: 'Major', ja: 'メジャー', priority: 20 },
+        { id: 'tory', zh_cn: 'Tory 精选', zh_tw: 'Tory 精选', en: 'Tory Picks', ja: 'Tory 厳选', priority: 30 },
         { id: 'AI', zh_cn: 'AI', zh_tw: 'AI', en: 'AI', ja: 'AI', priority: 40 },
-        { id: 'shawn', zh_cn: 'Shawn 关注', zh_tw: 'Shawn 關注', en: 'Shawn Watch', ja: 'Shawn 注目', priority: 50 }
+        { id: 'shawn', zh_cn: 'Shawn 关注', zh_tw: 'Shawn 关注', en: 'Shawn Watch', ja: 'Shawn 注目', priority: 50 }
     ];
 
     /** 原型版本号：列表角标可核对是否加载到最新脚本 */
