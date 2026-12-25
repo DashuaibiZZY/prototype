@@ -184,6 +184,9 @@
         .strategy-status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: #22c55e; }
         .strategy-runtime--failed { color: #d97706; }
         .strategy-runtime--failed::before { background: #f59e0b; }
+        .strategy-detail-meta { font-size: 10px; font-weight: 700; color: #9ca3af; line-height: 1.45; }
+        .strategy-detail-meta .strategy-runtime { display: block; }
+        .strategy-detail-created { display: block; color: #9ca3af; }
         .strategy-detail-tag-pill { display: inline-flex; align-items: center; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; line-height: 1.2; }
         .strategy-detail-tag-pill--muted { background: #f3f4f6; color: #6b7280; }
         .strategy-detail-tag-pill--long { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
@@ -2082,14 +2085,12 @@
 
         <!-- ===== 全屏：策略详情 ===== -->
         <div id="strategy-detail-sheet" class="hidden absolute inset-0 z-[56] flex flex-col bg-white rounded-[38px] overflow-hidden">
-            <header class="pt-12 pb-3 px-4 flex items-center justify-between border-b border-gray-50 shrink-0">
+            <header class="pt-12 pb-3 px-4 grid grid-cols-[2.25rem_1fr_2.25rem] items-center border-b border-gray-50 shrink-0">
                 <button type="button" onclick="closeStrategyDetailSheet()" class="w-9 h-9 -ml-1 flex items-center justify-center text-gray-900 active:opacity-60" aria-label="返回">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
-                <h3 class="text-[15px] font-black text-gray-900">策略详情</h3>
-                <button type="button" onclick="showProtoToast('联系客服')" class="w-9 h-9 -mr-1 flex items-center justify-center text-gray-700 active:opacity-60" aria-label="客服">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-6a9 9 0 0118 0v6M3 18a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H5a2 2 0 00-2 2v3a2 2 0 002 2zm12 0a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2h-1a2 2 0 00-2 2v3a2 2 0 002 2z"/></svg>
-                </button>
+                <h3 class="text-[15px] font-black text-gray-900 text-center truncate px-1">策略详情</h3>
+                <span class="w-9 h-9 justify-self-end" aria-hidden="true"></span>
             </header>
 
             <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar">
@@ -2110,11 +2111,10 @@
                         <span class="strategy-detail-tag-pill strategy-detail-tag-pill--long">开多</span>
                         <span id="strategy-detail-lev" class="strategy-detail-tag-pill strategy-detail-tag-pill--lev">20x</span>
                     </div>
-                    <p class="text-[10px] font-bold text-gray-400 leading-relaxed">
-                        <span id="strategy-detail-runtime" class="strategy-runtime">已运行 0日0时5分</span>
-                        <span class="text-gray-300 mx-1.5">·</span>
-                        <span id="strategy-detail-created">创建于 2026/12/16 13:20:58</span>
-                    </p>
+                    <div class="strategy-detail-meta space-y-0.5">
+                        <p id="strategy-detail-runtime" class="strategy-runtime">已运行 0日0时5分</p>
+                        <p id="strategy-detail-created" class="strategy-detail-created">创建于 2026/12/16 13:20:58</p>
+                    </div>
                 </div>
 
                 <div class="flex items-center gap-6 px-4 border-b border-gray-100 overflow-x-auto no-scrollbar">
