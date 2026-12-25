@@ -230,6 +230,14 @@
         #twap-strategy-page .twap-action-pill--long { background: #22c55e; }
         #twap-strategy-page .twap-action-pill--short { background: #f472b6; }
         #twap-strategy-page .input-box { background: #f9fafb; border: 1px solid transparent; border-radius: 8px; }
+        #twap-strategy-page .twap-page-symbol-price {
+            display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px;
+            min-width: 0; white-space: nowrap;
+        }
+        #twap-strategy-page .twap-page-symbol-price #twap-page-pair,
+        #twap-strategy-page .twap-page-symbol-price #twap-page-last-price {
+            white-space: nowrap;
+        }
 
         #twap-strategy-help-sheet { z-index: 59; }
         #twap-strategy-help-sheet .twap-help-panel { display: flex; flex-direction: column; max-height: min(88vh, 720px); }
@@ -1855,10 +1863,10 @@
             </header>
 
             <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4">
-                <div class="py-3 flex items-start justify-between gap-2">
-                    <div class="min-w-0 flex flex-col">
-                        <span id="twap-page-pair" class="text-[13px] font-black text-gray-900 leading-tight">BTCUSDT</span>
-                        <p id="twap-page-last-price" class="text-[15px] font-black text-green-500 mt-0.5 font-mono leading-tight">72,305.9</p>
+                <div class="py-3 flex items-center justify-between gap-2">
+                    <div class="twap-page-symbol-price min-w-0 flex-1">
+                        <span id="twap-page-pair" class="text-[13px] font-black text-gray-900 leading-none shrink-0">BTCUSDC</span>
+                        <span id="twap-page-last-price" class="text-[13px] font-black text-green-500 font-mono leading-none tabular-nums">72305.9</span>
                     </div>
                     <button type="button" id="twap-chart-toggle" onclick="toggleTwapPageChart()" class="text-[10px] font-bold text-gray-400 flex items-center gap-0.5 shrink-0 pt-1">
                         <span id="twap-chart-toggle-label">收起</span>
@@ -2495,7 +2503,7 @@
     function syncTwapPageChrome() {
         const pairRaw = document.getElementById('header-pair-name')?.textContent?.trim();
         const pairEl = document.getElementById('twap-page-pair');
-        if (pairEl) pairEl.textContent = formatTwapConfirmPairLabel(pairRaw || 'BTCUSDT');
+        if (pairEl) pairEl.textContent = formatTwapConfirmPairLabel(pairRaw || 'BTCUSDC');
         const last = document.getElementById('ob-last-price')?.textContent?.trim();
         const priceEl = document.getElementById('twap-page-last-price');
         if (priceEl && last) priceEl.textContent = last;
