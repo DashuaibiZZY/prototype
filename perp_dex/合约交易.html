@@ -6051,6 +6051,14 @@
         }
     }
 
+    /** Strategy tab · 策略名称列 mock（保证金模式 / 方向 / 杠杆） */
+    var STRATEGY_TAB_NAME_META = {
+        running_btcusdc: { margin: '全仓', sideClass: 'long', sideLabel: '开多', leverage: '20x' },
+        stopped_order_failed: { margin: '全仓', sideClass: 'long', sideLabel: '开多', leverage: '1x' },
+        stopped_manual: { margin: '逐仓', sideClass: 'short', sideLabel: '开空', leverage: '10x' },
+        stopped_finished: { margin: '全仓', sideClass: 'long', sideLabel: '开多', leverage: '20x' }
+    };
+
     function renderStrategyTabTable(h, b) {
         const mode = getStrategyStatusFilterMode();
         syncStrategyStoppedFiltersVisibility();
@@ -6070,15 +6078,23 @@
             <th class="px-3 py-2 font-medium whitespace-nowrap">策略状态</th>
             ${runtimeTh}
             <th class="px-3 py-2 font-medium whitespace-nowrap strategy-sticky-col-right min-w-[88px]">操作</th>`;
-        const nameCell = function (symbol, sideClass, sideLabel, leverage) {
+        const nameCell = function (symbol, metaKey) {
+            const meta = STRATEGY_TAB_NAME_META[metaKey] || STRATEGY_TAB_NAME_META.running_btcusdc;
+            const marginLabel = meta.margin;
+            const sideClass = meta.sideClass;
+            const sideLabel = meta.sideLabel;
+            const leverage = meta.leverage;
             return `<td class="px-3 py-2.5 whitespace-nowrap strategy-sticky-col">
                     <div class="min-w-0 max-w-[140px]">
                         <div class="font-bold text-black text-[10px] flex items-center flex-wrap gap-1">
                             <span>${symbol}</span>
                         </div>
-                        <div class="text-[9px] text-gray-500 font-medium mt-0.5">时间加权策略</div>
-                        <div class="flex items-center gap-1 mt-1 flex-wrap">
+                        <div class="flex items-center flex-wrap gap-1 mt-0.5">
+                            <span class="text-[9px] text-gray-500 font-medium">时间加权策略</span>
+                            <span class="twap-confirm-pill twap-confirm-pill--muted">${marginLabel}</span>
                             <span class="pos-side-pill ${sideClass}">${sideLabel}</span>
+                        </div>
+                        <div class="flex items-center gap-1 mt-1 flex-wrap">
                             <span class="inline-flex items-center text-[9px] font-bold text-green-600 bg-green-50 px-1 py-0.5 rounded-[2px] border border-green-100">${leverage}</span>
                         </div>
                     </div>
@@ -6114,7 +6130,7 @@
         if (mode === 'stopped') {
             b.innerHTML = `
             <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-contract="BTCUSDT" data-strategy-stop-reason="order_failed" data-strategy-stop-time="2026/12/24 13:13:51" data-strategy-runtime="运行时长 49秒">
-                ${nameCell('BTCUSDT', 'long', '开多', '1x')}
+                ${nameCell('BTCUSDT', 'stopped_order_failed')}
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">0.15 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.02 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">—</td>
@@ -6127,7 +6143,7 @@
                 ${opsCell(false)}
             </tr>
             <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-contract="BTCUSDC" data-strategy-stop-reason="manual" data-strategy-stop-time="2026/12/16 13:22:20">
-                ${nameCell('BTCUSDC', 'short', '开空', '10x')}
+                ${nameCell('BTCUSDC', 'stopped_manual')}
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">0.50 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.05 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">94,120 USDC</td>
@@ -6140,7 +6156,7 @@
                 ${opsCell(false)}
             </tr>
             <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="stopped" data-contract="BTCUSDC" data-strategy-stop-reason="finished" data-strategy-stop-time="2026/12/15 09:10:05">
-                ${nameCell('BTCUSDC', 'long', '开多', '20x')}
+                ${nameCell('BTCUSDC', 'stopped_finished')}
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">2.00 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.10 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">80.12 USDC</td>
@@ -6155,7 +6171,7 @@
         } else {
             b.innerHTML = `
             <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50" data-strategy-status="running" data-contract="BTCUSDC">
-                ${nameCell('BTCUSDC', 'long', '开多', '20x')}
+                ${nameCell('BTCUSDC', 'running_btcusdc')}
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900 font-medium">2.00 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-900">0.10 BTC</td>
                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-600">0 USDC</td>
