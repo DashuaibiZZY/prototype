@@ -5681,11 +5681,17 @@
     let currentDataTab = 'pos';
     let currentOrderSubTab = 'base';
 
+    function shouldShowHideOtherContracts(tabId) {
+        if (tabId === 'pos' || tabId === 'order') return true;
+        if (tabId === 'strategy') return getStrategyStatusFilterMode() !== 'stopped';
+        return false;
+    }
+
     function updateDataTabActions(tabId) {
         const hideWrap = document.getElementById('hide-other-wrap');
         const closeAllBtn = document.getElementById('close-all-btn');
         const strategyStatusWrap = document.getElementById('strategy-status-wrap');
-        const showHideOther = tabId === 'pos' || tabId === 'order' || tabId === 'strategy';
+        const showHideOther = shouldShowHideOtherContracts(tabId);
         if (hideWrap) {
             hideWrap.classList.toggle('hidden', !showHideOther);
             hideWrap.classList.toggle('flex', showHideOther);
@@ -5753,6 +5759,7 @@
     function onStrategyStatusFilterChange() {
         syncStrategyStoppedFiltersVisibility();
         if (currentDataTab === 'strategy') {
+            updateDataTabActions('strategy');
             const h = document.getElementById('data-header');
             const b = document.getElementById('data-body');
             if (h && b) renderStrategyTabTable(h, b);
