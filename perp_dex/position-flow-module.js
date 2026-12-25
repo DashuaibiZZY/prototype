@@ -418,7 +418,7 @@
             '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>撤销</button>' +
             '</div></td>'
         ) : '';
-        return '<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors text-[11px]">' +
+        return '<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors text-[11px]" data-contract="' + currentOrderRowContract(row) + '">' +
             '<td class="px-4 py-3 font-black text-gray-900 whitespace-nowrap">' + row.symbol + '</td>' +
             '<td class="px-4 py-3 text-gray-400 whitespace-nowrap">' + row.time + '</td>' +
             '<td class="px-4 py-3 font-bold uppercase tracking-tighter text-[12px] whitespace-nowrap ' + row.dirClass + '">' + row.dir + '</td>' +
@@ -491,9 +491,15 @@
             '<td class="px-4 py-3 whitespace-nowrap">' + renderOrderIdCopyCell(row.orderId) + '</td>';
     }
 
+    function currentOrderRowContract(row) {
+        if (row.titleSymbol) return row.titleSymbol;
+        const m = String(row.symbol || '').match(/^([A-Z0-9]+)/);
+        return m ? m[1] : '';
+    }
+
     function renderCurrentOrderBaseRows() {
         return CURRENT_ORDER_BASE.map(function (r) {
-            return '<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors text-[11px]">' +
+            return '<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors text-[11px]" data-contract="' + currentOrderRowContract(r) + '">' +
                 renderBaseOrderCoreCells(r, { includeTpsl: true, withTpslSetup: true }) + renderBaseOrderActionCell(r.orderId) +
                 '</tr>';
         }).join('');
@@ -501,7 +507,7 @@
 
     function renderCurrentOrderAdvancedRows() {
         return CURRENT_ORDER_ADVANCED.map(function (r) {
-            return '<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors text-[11px]">' +
+            return '<tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors text-[11px]" data-contract="' + currentOrderRowContract(r) + '">' +
                 renderBaseOrderCoreCells(r, { includeTpsl: true, withTpslSetup: true, includeTimeInForce: true, tifValue: 'Post Only' }) + renderBaseOrderActionCell(r.orderId) +
                 '</tr>';
         }).join('');
