@@ -77,25 +77,39 @@
     }
 
     function histDateRangeField() {
-        return histDateRangeFieldInner('utc8', '开始日期 (UTC+8) → 结束日期 (UTC+8)');
+        return histDateRangeFieldInner('utc8', '开始日期 (UTC+8)', '结束日期 (UTC+8)');
     }
 
     function histDateRangeFieldUtc() {
-        return histDateRangeFieldInner('utc', '开始日期 (UTC) → 结束日期 (UTC)');
+        return histDateRangeFieldInner('utc', '开始日期 (UTC)', '结束日期 (UTC)');
     }
 
-    function histDateRangeFieldInner(tz, placeholder) {
+    function histDatePickerField(tz, role, labelText) {
         return (
-            '<div class="uc-date-range-wrap relative"><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">日期</label>' +
-            '<button type="button" class="uc-hist-date-range flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[280px] hover:border-slate-300 cursor-pointer" data-date-tz="' +
+            '<div class="uc-date-field relative">' +
+            '<label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">' +
+            labelText +
+            '</label>' +
+            '<button type="button" class="uc-hist-date-picker flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[168px] hover:border-slate-300 cursor-pointer" data-date-tz="' +
             tz +
+            '" data-date-role="' +
+            role +
             '">' +
-            '<span class="uc-date-range-label truncate text-left text-slate-400">' +
-            placeholder +
+            '<span class="uc-date-picker-label truncate text-left text-slate-400">' +
+            labelText +
             '</span>' +
             HIST_CALENDAR_SVG +
             '</button>' +
-            '<input type="text" class="uc-date-range-input absolute opacity-0 w-0 h-0 pointer-events-none" tabindex="-1" aria-hidden="true" /></div>'
+            '<input type="text" class="uc-date-picker-input absolute opacity-0 w-0 h-0 pointer-events-none" tabindex="-1" aria-hidden="true" /></div>'
+        );
+    }
+
+    function histDateRangeFieldInner(tz, startLabel, endLabel) {
+        return (
+            '<div class="uc-date-range-wrap flex flex-wrap items-end gap-3">' +
+            histDatePickerField(tz, 'start', startLabel) +
+            histDatePickerField(tz, 'end', endLabel) +
+            '</div>'
         );
     }
 
