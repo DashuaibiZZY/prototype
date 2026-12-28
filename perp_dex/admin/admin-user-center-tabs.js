@@ -259,13 +259,57 @@
         );
     }
 
-    function dwPeriodBtns() {
+    function dwQuickRangePills() {
         return (
-            '<div class="flex items-center gap-1">' +
-            '<span class="text-[10px] font-bold text-slate-500 uppercase mr-1">时间</span>' +
-            '<button type="button" class="px-2 py-1 rounded text-xs font-bold bg-slate-900 text-white">近7日</button>' +
-            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近30日</button>' +
+            '<div class="flex items-center gap-1 flex-wrap">' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold bg-slate-900 text-white">近 7 日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近 30 日</button>' +
             '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">全部</button>' +
+            '</div>'
+        );
+    }
+
+    function networkPlaceholderSel() {
+        return sel('网络', ['网络', '全部'], 'min-w-[100px]');
+    }
+
+    function dwStatusSel() {
+        return sel('状态', ['状态', '全部'], 'min-w-[100px]');
+    }
+
+    function dwDepositWithdrawFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            dwQuickRangePills() +
+            '</div>' +
+            histDateRangeFieldUtc() +
+            currencyPlaceholderSel() +
+            networkPlaceholderSel() +
+            dwStatusSel() +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
+    function dwTransferFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            dwQuickRangePills() +
+            '</div>' +
+            histDateRangeFieldUtc() +
+            currencyPlaceholderSel() +
+            dwStatusSel() +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
             '</div>'
         );
     }
@@ -517,6 +561,33 @@
 
     const FUNDING_FEE_HEADERS = ['账单 ID', '时间', '合约', '资金费用'];
 
+    const DW_DEPOSIT_HEADERS = [
+        '账单 ID',
+        '币种',
+        '网络',
+        '金额',
+        '状态',
+        '时间',
+        '更新时间',
+        '交易哈希',
+        '交易 ID'
+    ];
+
+    const DW_WITHDRAW_HEADERS = [
+        '账单 ID',
+        '币种',
+        '网络',
+        '金额',
+        '手续费',
+        '状态',
+        '时间',
+        '更新时间',
+        '交易哈希',
+        '交易 ID'
+    ];
+
+    const DW_TRANSFER_HEADERS = ['账单 ID', '划转方向', '币种', '金额', '状态', '时间', '委托 ID'];
+
     const TRADE_BILL_MAIN_TYPES = ['划转', '交易', '保证金划转', '阶梯减仓', '资金费'];
     const FUND_BILL_MAIN_TYPES = ['充值', '提币', '转入', '转出', '空投奖励', '返佣'];
 
@@ -561,16 +632,13 @@
             return fundingFeeFilterBar() + tableHead(FUNDING_FEE_HEADERS, EMPTY_RECORD);
         },
         dw: function (sub) {
-            const dwFilter =
-                sel('资产', ['全部']) +
-                sel('网络', ['全部']) +
-                sel('状态', ['全部']) +
-                dwPeriodBtns();
-
-            if (sub === 'auth') {
-                return filterBar(dwFilter) + tableHead(['账单ID', '创建时间', '资产', '数量', '类型', '网络', '授权状态', '授权时间']);
+            if (sub === 'withdraw') {
+                return dwDepositWithdrawFilterBar() + tableHead(DW_WITHDRAW_HEADERS, EMPTY_RECORD);
             }
-            return filterBar(dwFilter) + tableHead(['账单ID', '类型与说明', '资产与网络', '金额', '状态', '时间']);
+            if (sub === 'transfer') {
+                return dwTransferFilterBar() + tableHead(DW_TRANSFER_HEADERS, EMPTY_RECORD);
+            }
+            return dwDepositWithdrawFilterBar() + tableHead(DW_DEPOSIT_HEADERS, EMPTY_RECORD);
         }
     };
 
@@ -601,8 +669,7 @@
         dwSubTabs: [
             { id: 'deposit', label: '充值' },
             { id: 'withdraw', label: '提现' },
-            { id: 'transfer', label: '划转' },
-            { id: 'auth', label: '授权记录' }
+            { id: 'transfer', label: '划转' }
         ],
         orderSubTabs: [
             { id: 'base', label: '限价 / 市价' },
