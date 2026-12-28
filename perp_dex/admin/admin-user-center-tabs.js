@@ -13,7 +13,7 @@
             '<div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-end gap-3 bg-slate-50/80">' +
             fieldsHtml +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">重置</button>' +
             '</div>'
         );
     }
@@ -77,22 +77,25 @@
     }
 
     function histDateRangeField() {
-        return (
-            '<div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">日期</label>' +
-            '<button type="button" class="flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[280px] text-slate-400 hover:border-slate-300">' +
-            '<span class="truncate text-left">开始日期 (UTC+8) → 结束日期 (UTC+8)</span>' +
-            HIST_CALENDAR_SVG +
-            '</button></div>'
-        );
+        return histDateRangeFieldInner('utc8', '开始日期 (UTC+8) → 结束日期 (UTC+8)');
     }
 
     function histDateRangeFieldUtc() {
+        return histDateRangeFieldInner('utc', '开始日期 (UTC) → 结束日期 (UTC)');
+    }
+
+    function histDateRangeFieldInner(tz, placeholder) {
         return (
-            '<div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">日期</label>' +
-            '<button type="button" class="flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[280px] text-slate-400 hover:border-slate-300">' +
-            '<span class="truncate text-left">开始日期 (UTC) → 结束日期 (UTC)</span>' +
+            '<div class="uc-date-range-wrap relative"><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">日期</label>' +
+            '<button type="button" class="uc-hist-date-range flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[280px] hover:border-slate-300 cursor-pointer" data-date-tz="' +
+            tz +
+            '">' +
+            '<span class="uc-date-range-label truncate text-left text-slate-400">' +
+            placeholder +
+            '</span>' +
             HIST_CALENDAR_SVG +
-            '</button></div>'
+            '</button>' +
+            '<input type="text" class="uc-date-range-input absolute opacity-0 w-0 h-0 pointer-events-none" tabindex="-1" aria-hidden="true" /></div>'
         );
     }
 
@@ -110,7 +113,7 @@
             '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
             '<div class="flex flex-col gap-2 shrink-0">' +
             histQuickRangePills() +
-            '<button type="button" class="self-start px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="self-start px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">重置</button>' +
             '</div>' +
             histDateRangeField() +
             contractPlaceholderSel() +
@@ -145,7 +148,7 @@
             textInput('持仓 ID', '持仓 ID') +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -168,7 +171,7 @@
             textInput('持仓 ID', '持仓 ID') +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -186,7 +189,7 @@
             textInput('卡券 ID', '卡券 ID') +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -214,7 +217,7 @@
             contractPlaceholderSel() +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -253,7 +256,7 @@
             histPosStatusSel() +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -290,7 +293,7 @@
             dwStatusSel() +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -308,7 +311,7 @@
             dwStatusSel() +
             '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
             '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
-            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '<button type="button" data-uc-filter-reset class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
             '</div>' +
             '</div>'
         );
@@ -612,6 +615,21 @@
         order: function (sub) {
             return filterBar(curOrderFilterBar()) + tableHead(curOrderHeaders(sub), EMPTY_RECORD);
         },
+        strategy: function () {
+            var bar =
+                window.AdminUserCenterStrategy &&
+                AdminUserCenterStrategy.filterBarHtml({
+                    contractPlaceholderSel: contractPlaceholderSel,
+                    histDateRangeField: histDateRangeField,
+                    histQuickRangePills: histQuickRangePills
+                });
+            if (!bar) bar = contractPlaceholderSel();
+            var headers =
+                window.AdminUserCenterStrategy && AdminUserCenterStrategy.HEADERS
+                    ? AdminUserCenterStrategy.HEADERS
+                    : ['策略 ID', '策略名称'];
+            return filterBar(bar) + tableHead(headers, EMPTY_RECORD);
+        },
         'hist-order': function (sub) {
             var key = sub || 'base';
             return histOrderFilterBar(key) + tableHead(histOrderHeaders(key), EMPTY_RECORD);
@@ -646,6 +664,7 @@
         renderPanel: function (tabId, subTab, dwSub) {
             if (tabId === 'pos') return panels.pos();
             if (tabId === 'order') return panels.order(subTab || 'base');
+            if (tabId === 'strategy') return panels.strategy();
             if (tabId === 'hist-order') return panels['hist-order'](subTab || 'base');
             if (tabId === 'hist-trade') return panels['hist-trade']();
             if (tabId === 'hist-trial-fund') return panels['hist-trial-fund']();
@@ -658,6 +677,7 @@
         mainTabs: [
             { id: 'pos', label: '当前持仓' },
             { id: 'order', label: '当前委托' },
+            { id: 'strategy', label: '策略' },
             { id: 'hist-order', label: '历史委托' },
             { id: 'hist-trade', label: '交易账单' },
             { id: 'hist-trial-fund', label: '体验金账单' },
