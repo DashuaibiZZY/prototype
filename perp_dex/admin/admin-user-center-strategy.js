@@ -19,7 +19,7 @@
     function strategyStatusSel() {
         return (
             '<div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">策略状态</label>' +
-            '<select class="border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[120px]">' +
+            '<select data-uc-strategy-status-filter class="border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[120px]">' +
             '<option value="running" selected>正在运行</option>' +
             '<option value="stopped">已停止</option>' +
             '</select></div>'
@@ -40,6 +40,46 @@
         );
     }
 
+    function setStoppedOnlyVisible(scope, running) {
+        var stoppedBlocks = scope.querySelectorAll('[data-uc-strategy-stopped-only]');
+        stoppedBlocks.forEach(function (el) {
+            el.classList.toggle('hidden', running);
+            el.querySelectorAll('select, button, input').forEach(function (ctrl) {
+                if (running) {
+                    ctrl.setAttribute('disabled', 'disabled');
+                } else {
+                    ctrl.removeAttribute('disabled');
+                }
+            });
+        });
+    }
+
+    function applyStrategyFilterMode(scope, mode) {
+        var running = mode === 'running';
+        setStoppedOnlyVisible(scope, running);
+        if (running && window.AdminUserCenterDateRange) {
+            scope.querySelectorAll('[data-uc-strategy-stopped-only]').forEach(function (block) {
+                AdminUserCenterDateRange.destroyIn(block);
+            });
+        } else if (!running && window.AdminUserCenterDateRange) {
+            AdminUserCenterDateRange.mount(scope);
+        }
+    }
+
+    function bindFilters(root) {
+        var scope = root || document.getElementById('tabPanel');
+        if (!scope) return;
+        var sel = scope.querySelector('[data-uc-strategy-status-filter]');
+        if (!sel) return;
+        if (sel.getAttribute('data-uc-strategy-bound') === '1') return;
+        sel.setAttribute('data-uc-strategy-bound', '1');
+        function sync() {
+            applyStrategyFilterMode(scope, sel.value || 'running');
+        }
+        sel.addEventListener('change', sync);
+        sync();
+    }
+
     window.AdminUserCenterStrategy = {
         HEADERS: STRATEGY_HEADERS,
         filterBarHtml: function (helpers) {
@@ -49,10 +89,14 @@
             return (
                 contractSel() +
                 strategyStatusSel() +
+                '<div class="flex flex-wrap items-end gap-3 hidden" data-uc-strategy-stopped-only>' +
                 strategyDirectionSel() +
                 dateUtc8() +
-                quickPills()
+                quickPills() +
+                '</div>'
             );
-        }
+        },
+        bindFilters: bindFilters,
+        applyStrategyFilterMode: applyStrategyFilterMode
     };
 })();
