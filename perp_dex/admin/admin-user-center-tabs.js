@@ -113,6 +113,34 @@
         );
     }
 
+    function currencyPlaceholderSel() {
+        return sel('币种', ['币种', 'USDC', 'USDT'], 'min-w-[100px]');
+    }
+
+    function histTradeFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            histQuickRangePills() +
+            '</div>' +
+            histDateRangeField() +
+            contractPlaceholderSel() +
+            currencyPlaceholderSel() +
+            sel('账单主类型', ['账单主类型'].concat(TRADE_BILL_MAIN_TYPES)) +
+            sel('账单子类型', ['账单子类型'], 'opacity-50 cursor-not-allowed', true) +
+            '</div>' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3 mt-3">' +
+            textInput('委托 ID', '委托 ID') +
+            textInput('持仓 ID', '持仓 ID') +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
     function dwPeriodBtns() {
         return (
             '<div class="flex items-center gap-1">' +
@@ -303,14 +331,15 @@
     ];
 
     const HIST_TRADE_HEADERS = [
-        '账单ID',
-        '发生时间',
+        '账单 ID',
+        '时间',
         '账单主类型',
         '账单子类型',
-        '挂单/吃单',
+        '挂单 / 吃单',
         '币种',
-        '交易合约',
-        '仓位类型',
+        '合约',
+        '持仓方向',
+        '保证金模式',
         '数量',
         '手续费',
         '成交价',
@@ -318,7 +347,9 @@
         '仓位余额变动',
         '仓位余额',
         '账户余额变动',
-        '账户余额'
+        '账户余额',
+        '持仓 ID',
+        '委托 ID'
     ];
 
     const TRIAL_FUND_HEADERS = ['账单ID', '时间', '卡券ID', '类型', '金额变动', '关联仓位ID'];
@@ -371,14 +402,7 @@
             return histOrderFilterBar(key) + tableHead(histOrderHeaders(key), EMPTY_RECORD);
         },
         'hist-trade': function () {
-            return (
-                filterBar(
-                    periodBtns() +
-                        contractSel() +
-                        sel('账单主类型', ['账单主类型'].concat(TRADE_BILL_MAIN_TYPES)) +
-                        sel('账单子类型', ['账单子类型'], 'opacity-50 cursor-not-allowed', true)
-                ) + tableHead(HIST_TRADE_HEADERS)
-            );
+            return histTradeFilterBar() + tableHead(HIST_TRADE_HEADERS, EMPTY_RECORD);
         },
         'hist-trial-fund': function () {
             return (
