@@ -27,6 +27,16 @@
         @media (min-width: 1280px) { .detail-grid--trade { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
         .profile-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.75rem; margin-bottom: 0.5rem; }
         .profile-block-head .detail-section-title { margin-bottom: 0; }
+        .profile-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; font-size: 11px; font-weight: 700; color: #475569; }
+        .profile-head-actions button { color: inherit; }
+        .profile-head-actions button:hover { color: #2563eb; }
+        .profile-head-actions .pipe { color: #cbd5e1; font-weight: 400; user-select: none; }
+        .chain-wallet-rows { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px dashed #e2e8f0; display: flex; flex-direction: column; gap: 0.35rem; }
+        .chain-wallet-row { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr minmax(7.5rem, auto) 1fr; gap: 0.35rem 0.75rem; align-items: start; }
+        .chain-wallet-row-label { font-size: 9px; font-weight: 700; color: #94a3b8; text-transform: uppercase; line-height: 1.35; padding-top: 2px; }
+        .chain-wallet-row-value { font-size: 12px; font-weight: 600; color: #0f172a; line-height: 1.35; min-width: 0; }
+        .asset-info-table thead { background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 10px; }
+        .asset-info-footnote { margin-top: 0.5rem; font-size: 10px; line-height: 1.45; color: #94a3b8; }
     </style>
     <script src="admin-unified-entry.js"></script>
     <link rel="stylesheet" href="admin-embed.css" />
@@ -48,14 +58,25 @@
             <div class="profile-block">
                 <div class="profile-block-head">
                     <h2 class="detail-section-title">基础信息</h2>
-                    <button type="button" onclick="openTypeModal(qsUid())" class="text-[11px] font-bold text-slate-700 hover:text-blue-600 shrink-0">设置类型</button>
+                    <div class="profile-head-actions shrink-0">
+                        <button type="button" onclick="refreshProfileData()">刷新数据</button>
+                        <span class="pipe" aria-hidden="true">|</span>
+                        <button type="button" onclick="openTypeModal(qsUid())">配置用户类型</button>
+                    </div>
                 </div>
                 <div id="basicInfoGrid" class="detail-grid"></div>
+                <div id="walletChainRows" class="chain-wallet-rows" aria-label="链上钱包"></div>
             </div>
             <div class="profile-block-divider" aria-hidden="true"></div>
             <div class="profile-block">
                 <h2 class="detail-section-title">资产信息</h2>
-                <div id="assetInfoGrid" class="detail-grid"></div>
+                <div class="overflow-x-auto -mx-1">
+                    <table class="asset-info-table w-full text-left min-w-[1280px]">
+                        <thead id="assetInfoTableHead"></thead>
+                        <tbody id="assetInfoTableBody" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+                <p class="asset-info-footnote">按币种统计，自有资产不含体验金。风险指标按当前持仓快照和实时标记价估算。</p>
             </div>
             <div class="profile-block-divider" aria-hidden="true"></div>
             <div class="profile-block">
@@ -157,50 +178,123 @@
 
 <script src="admin-mm-team-store.js?v=20261110-mm-dashboard"></script>
 <script src="admin-user-center-actions.js?v=20261112-uc-polish"></script>
+<script src="admin-user-center-profile.js?v=20261228-uc-summary"></script>
 <script src="admin-user-center-tabs.js?v=20261228-pos-cols"></script>
 <script src="admin-pagination.js"></script>
 <script>
     const DEMO_USERS = {
         '10028471': {
-            uid: '10028471', email: 'trader@example.com', wallet: '',
+            uid: '10028471',
+            email: 'trader@example.com',
+            wallet: '0xAb5801a7D398351b8bD733a65b202cf075A72829',
             privyWalletId: 'z1hvhnxoqav1pnpsliepg59x',
-            userType: 'retail', inviteRole: 'L2 代理', inviterUid: '10010001',
-            lastLogin: '2026-10-26 18:22:10', loginIp: '103.21.44.88',
-            totalAsset: '125,430.50 USDC', fundingBal: '42,100.00 USDC', tradingBal: '83,330.50 USDC',
-            marginRatio: '18.6%', upnl: '+1,240.30 USDC', maintMargin: '4,520.00 USDC',
-            cumDeposit: '980,000.00 USDC', cumRealizedPnl: '+45,320.80 USDC',
-            cumWithdraw: '120,500.00 USDC', cumAirdrop: '2,500.00 USDC',
-            cumVolume: '156,800,000 USDC', vol14d: '12,450,800 USDC',
-            vip: 'VIP 2', vipTaker: '0.034%', vipMaker: '0.010%',
-            customTaker: '0.028%', customMaker: '0.008%', feeDays: '12',
+            wallets: {
+                ethereum: {
+                    address: '0xAb5801a7D398351b8bD733a65b202cf075A72829',
+                    privyWalletId: 'z1hvhnxoqav1pnpsliepg59x'
+                },
+                solana: {
+                    address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+                    privyWalletId: 'c8k2m9pqx1vn4w7s3yt6hj5rz8df'
+                }
+            },
+            userType: 'retail',
+            inviteRole: 'L2 代理',
+            inviterUid: '10010001',
+            lastLogin: '2026-10-26 18:22:10',
+            loginIp: '103.21.44.88',
+            assetRows: [{
+                coin: 'USDC',
+                ownTotalAsset: '125,430.50',
+                ownTradingEquity: '83,330.50',
+                upnl: '+1,240.30',
+                maintMargin: '4,520.00',
+                marginRatio: '18.6%',
+                fundingBal: '42,100.00',
+                tradingBal: '83,330.50',
+                trialBal: '500.00',
+                cumDeposit: '980,000.00',
+                cumWithdraw: '120,500.00',
+                cumAirdrop: '2,500.00'
+            }],
+            cumVolume: '156,800,000 USDC',
+            vol14d: '12,450,800 USDC',
+            vip: 'VIP 1',
+            vipTaker: '0.045%',
+            vipMaker: '0.015%',
+            customTaker: '0.028%',
+            customMaker: '0.008%',
+            customFeeExpiry: '2026-11-30 23:59:59',
             devices: [
-                { time: '2026-10-26 18:22:10', ip: '103.21.44.88', device: 'Chrome 141 / macOS 15', client: 'Web' },
-                { time: '2026-10-25 09:11:02', ip: '103.21.44.90', device: 'ForX App / iOS 18.1', client: 'iOS' }
+                { time: '2026-10-26 18:22:10', ip: '103.21.44.88', device: 'Chrome 141 / macOS 15', client: 'Web' }
             ]
         },
         '10031592': {
-            uid: '10031592', email: '', wallet: '0x2b91c4d8e0f1234567890abcdef1234567890abcd',
-            userType: 'mm_external', teamTag: 'Alpha MM', inviteRole: '直客', inviterUid: '',
-            lastLogin: '2026-10-26 09:05:33', loginIp: '47.88.12.4',
-            totalAsset: '2,410,000.00 USDC', fundingBal: '410,000.00 USDC', tradingBal: '2,000,000.00 USDC',
-            marginRatio: '42.1%', upnl: '-12,400.00 USDC', maintMargin: '180,200.00 USDC',
-            cumDeposit: '5,200,000.00 USDC', cumRealizedPnl: '+892,100.00 USDC',
-            cumWithdraw: '800,000.00 USDC', cumAirdrop: '0.00 USDC',
-            cumVolume: '2,890,000,000 USDC', vol14d: '89,102,400 USDC',
-            vip: 'VIP 4', vipTaker: '0.026%', vipMaker: '0.012%',
-            customTaker: '0.020%', customMaker: '0.004%', feeDays: '—',
+            uid: '10031592',
+            email: '',
+            wallet: '0x2b91c4d8e0f1234567890abcdef1234567890abcd',
+            privyWalletId: 'mm-ext-privy-wallet-01',
+            wallets: {
+                ethereum: {
+                    address: '0x2b91c4d8e0f1234567890abcdef1234567890abcd',
+                    privyWalletId: 'mm-ext-privy-wallet-01'
+                },
+                solana: { address: '', privyWalletId: '' }
+            },
+            userType: 'mm_external',
+            teamTag: 'Alpha MM',
+            inviteRole: '直客',
+            inviterUid: '',
+            lastLogin: '2026-10-26 09:05:33',
+            loginIp: '47.88.12.4',
+            assetRows: [{
+                coin: 'USDC',
+                ownTotalAsset: '2,410,000.00',
+                ownTradingEquity: '2,000,000.00',
+                upnl: '-12,400.00',
+                maintMargin: '180,200.00',
+                marginRatio: '42.1%',
+                fundingBal: '410,000.00',
+                tradingBal: '2,000,000.00',
+                trialBal: '0.00',
+                cumDeposit: '5,200,000.00',
+                cumWithdraw: '800,000.00',
+                cumAirdrop: '0.00'
+            }],
+            cumVolume: '2,890,000,000 USDC',
+            vol14d: '89,102,400 USDC',
+            vip: 'VIP 4',
+            vipTaker: '0.026%',
+            vipMaker: '0.012%',
+            customTaker: '0.020%',
+            customMaker: '0.004%',
+            customFeeExpiry: '—',
             devices: [{ time: '2026-10-26 09:05:33', ip: '47.88.12.4', device: 'API Client', client: 'API' }]
         },
         '10019833': {
-            uid: '10019833', email: 'ops@forx.test', wallet: '',
-            userType: 'mm_internal', teamTag: 'Desk-Quant', inviteRole: 'L1 代理', inviterUid: '',
-            lastLogin: '2026-10-25 22:18:00', loginIp: '198.18.0.12',
-            totalAsset: '8,240.00 USDC', fundingBal: '1,200.00 USDC', tradingBal: '7,040.00 USDC',
-            marginRatio: '—', upnl: '0.00 USDC', maintMargin: '—',
-            cumDeposit: '50,000.00 USDC', cumRealizedPnl: '-2,400.00 USDC',
-            cumWithdraw: '12,000.00 USDC', cumAirdrop: '500.00 USDC',
-            cumVolume: '890,000 USDC', vol14d: '320,500 USDC',
-            vip: 'VIP 0', vipTaker: '0.050%', vipMaker: '0.020%', feeDays: '—',
+            uid: '10019833',
+            email: 'ops@forx.test',
+            wallet: '',
+            privyWalletId: '',
+            wallets: {
+                ethereum: { address: '', privyWalletId: '' },
+                solana: { address: '', privyWalletId: '' }
+            },
+            userType: 'mm_internal',
+            teamTag: 'Desk-Quant',
+            inviteRole: 'L1 代理',
+            inviterUid: '',
+            lastLogin: '2026-10-25 22:18:00',
+            loginIp: '198.18.0.12',
+            assetRows: [],
+            cumVolume: '890,000 USDC',
+            vol14d: '320,500 USDC',
+            vip: 'VIP 0',
+            vipTaker: '0.050%',
+            vipMaker: '0.020%',
+            customTaker: '—',
+            customMaker: '—',
+            customFeeExpiry: '—',
             devices: [{ time: '2026-10-20 14:02:00', ip: '198.18.0.12', device: 'Safari / iOS 17', client: 'iOS' }]
         }
     };
@@ -226,131 +320,25 @@
         return new URLSearchParams(location.search).get('uid') || '10028471';
     }
 
-    const USER_TYPE_LABELS = {
-        retail: '普通用户',
-        mm_internal: '内部做市商',
-        mm_external: '外部做市商',
-        mm: '外部做市商'
-    };
-
-    function userTypeText(t) {
-        return USER_TYPE_LABELS[t] || USER_TYPE_LABELS.retail;
-    }
-
-    function userTypeDisplay(p) {
-        let text = userTypeText(p.userType);
-        if ((p.userType === 'mm_internal' || p.userType === 'mm_external') && p.teamTag) {
-            text += ' · ' + p.teamTag;
-        }
-        return text;
-    }
-
-    function contactDisplayValue(profile) {
-        if (profile.email) return profile.email;
-        if (profile.wallet) {
-            return window.AdminCopyChip ? AdminCopyChip.wallet(profile.wallet) : profile.wallet;
-        }
-        return '—';
-    }
-
-    function uidDisplayValue(uid) {
-        return window.AdminCopyChip ? AdminCopyChip.uid(uid) : uid;
-    }
-
-    function privyWalletIdDisplay(p) {
-        const id = p && p.privyWalletId ? String(p.privyWalletId).trim() : '';
-        if (!id) return '—';
-        return window.AdminCopyChip
-            ? AdminCopyChip.render(id, { type: 'uid', display: id })
-            : '<span class="font-mono text-[11px]">' + id + '</span>';
-    }
-
-    function inviteRoleDisplay(p) {
-        if (p.inviteRole) return p.inviteRole;
-        const lvl = Number(p.inviteLevel);
-        if (Number.isInteger(lvl) && lvl >= 1 && lvl <= 10) {
-            return 'L' + lvl + ' 代理';
-        }
-        return '直客';
-    }
-
-    function inviterUidDisplay(p) {
-        if (!p.inviterUid) return '-';
-        return uidDisplayValue(p.inviterUid);
-    }
-
-    function deviceListField(profile) {
-        const n = (profile.devices || []).length;
-        if (!n) {
-            return '<span class="text-slate-400">暂无记录</span>';
-        }
-        return '<span class="text-slate-600">共 ' + n + ' 台</span>' +
-            ' <button type="button" class="text-blue-600 font-bold hover:underline" onclick="openDeviceModal()">查看列表</button>';
-    }
-
-    function renderDetailGrid(containerId, fields) {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        el.innerHTML = fields.map(function (f) {
-            return '<div><p class="detail-label">' + f.label + '</p><div class="detail-value">' + f.value + '</div></div>';
-        }).join('');
-    }
-
-    function metricOrDash(profile, key) {
-        return profile[key] != null && profile[key] !== '' ? profile[key] : '—';
-    }
-
-    function feePairDisplay(taker, maker) {
-        if (!taker && !maker) return '—';
-        return 'Taker ' + (taker || '—') + ' / Maker ' + (maker || '—');
-    }
-
-    function vipFeeDisplay(p) {
-        return feePairDisplay(p.vipTaker, p.vipMaker);
-    }
-
-    function customFeeDisplay(p) {
-        return feePairDisplay(p.customTaker, p.customMaker);
-    }
-
     function renderProfile() {
         const uid = qsUid();
-        profile = DEMO_USERS[uid] || Object.assign({}, DEMO_USERS['10028471'], { uid, email: '', wallet: '', privyWalletId: '', devices: [] });
+        profile = DEMO_USERS[uid] || Object.assign({}, DEMO_USERS['10028471'], {
+            uid: uid,
+            email: '',
+            wallet: '',
+            privyWalletId: '',
+            wallets: { ethereum: { address: '', privyWalletId: '' }, solana: { address: '', privyWalletId: '' } },
+            assetRows: [],
+            devices: []
+        });
+        if (window.AdminUserCenterProfile) {
+            AdminUserCenterProfile.render(profile);
+        }
+    }
 
-        renderDetailGrid('basicInfoGrid', [
-            { label: 'UID', value: uidDisplayValue(profile.uid) },
-            { label: '钱包地址 / 邮箱', value: contactDisplayValue(profile) },
-            { label: 'Privy Wallet id', value: privyWalletIdDisplay(profile) },
-            { label: '用户类型', value: userTypeDisplay(profile) },
-            { label: '邀请关系身份', value: inviteRoleDisplay(profile) },
-            { label: '邀请上级', value: inviterUidDisplay(profile) },
-            { label: '最新登录时间', value: profile.lastLogin || '—' },
-            { label: '登录 IP', value: profile.loginIp || '—' },
-            { label: '登录设备列表', value: deviceListField(profile) }
-        ]);
-
-        renderDetailGrid('assetInfoGrid', [
-            { label: '总资产价值', value: metricOrDash(profile, 'totalAsset') },
-            { label: '资金账户余额', value: metricOrDash(profile, 'fundingBal') },
-            { label: '交易账户权益', value: metricOrDash(profile, 'tradingBal') },
-            { label: '账户保证金比例', value: metricOrDash(profile, 'marginRatio') },
-            { label: '维持保证金', value: metricOrDash(profile, 'maintMargin') },
-            { label: '未实现盈亏', value: metricOrDash(profile, 'upnl') },
-            { label: '累计平仓已实现盈亏', value: metricOrDash(profile, 'cumRealizedPnl') },
-            { label: '累计充值金额', value: metricOrDash(profile, 'cumDeposit') },
-            { label: '累计提现金额', value: metricOrDash(profile, 'cumWithdraw') },
-            { label: '累计空投金额', value: metricOrDash(profile, 'cumAirdrop') }
-        ]);
-
-        renderDetailGrid('tradeInfoGrid', [
-            { label: '累计交易量', value: metricOrDash(profile, 'cumVolume') },
-            { label: '过去 14 天交易量', value: metricOrDash(profile, 'vol14d') },
-            { label: 'VIP 等级', value: metricOrDash(profile, 'vip') },
-            { label: 'VIP 费率', value: vipFeeDisplay(profile) },
-            { label: '自定义费率', value: customFeeDisplay(profile) },
-            { label: '自定义费率有效期天数', value: metricOrDash(profile, 'feeDays') }
-        ]);
-
+    function refreshProfileData() {
+        renderProfile();
+        if (typeof showToast === 'function') showToast('数据已刷新');
     }
 
     function renderMainTabs() {
@@ -448,7 +436,15 @@
 <script>
     function ensureDemoUser(uid) {
         if (!DEMO_USERS[uid]) {
-            DEMO_USERS[uid] = Object.assign({}, DEMO_USERS['10028471'], { uid: uid, email: '', wallet: '', devices: [] });
+            DEMO_USERS[uid] = Object.assign({}, DEMO_USERS['10028471'], {
+                uid: uid,
+                email: '',
+                wallet: '',
+                privyWalletId: '',
+                wallets: { ethereum: { address: '', privyWalletId: '' }, solana: { address: '', privyWalletId: '' } },
+                assetRows: [],
+                devices: []
+            });
         }
         return DEMO_USERS[uid];
     }
@@ -460,6 +456,7 @@
     });
 
     initAdminSidebar('user-data', '登录身份: 运营管理员');
+    if (window.AdminUserCenterProfile) AdminUserCenterProfile.mountAssetTableHead();
     renderProfile();
     renderMainTabs();
     renderSubTabs();
