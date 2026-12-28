@@ -57,6 +57,62 @@
         );
     }
 
+    var HIST_CALENDAR_SVG =
+        '<svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-width="2"/>' +
+        '<line x1="16" y1="2" x2="16" y2="6" stroke-width="2"/>' +
+        '<line x1="8" y1="2" x2="8" y2="6" stroke-width="2"/>' +
+        '<line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/>' +
+        '</svg>';
+
+    function histQuickRangePills() {
+        return (
+            '<div class="flex items-center gap-1 flex-wrap">' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold bg-slate-900 text-white">近 1 日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近 7 日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近 30 日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近 90 日</button>' +
+            '</div>'
+        );
+    }
+
+    function histDateRangeField() {
+        return (
+            '<div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">日期</label>' +
+            '<button type="button" class="flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[280px] text-slate-400 hover:border-slate-300">' +
+            '<span class="truncate text-left">开始日期 (UTC+8) → 结束日期 (UTC+8)</span>' +
+            HIST_CALENDAR_SVG +
+            '</button></div>'
+        );
+    }
+
+    function histOrderStatusSel(sub) {
+        var opts =
+            sub === 'tpsl'
+                ? ['状态', '全部', '已完成', '已取消']
+                : ['状态', '全部', '全部成交', '部分成交', '已取消'];
+        return sel('状态', opts);
+    }
+
+    function histOrderFilterBar(sub) {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            histQuickRangePills() +
+            '<button type="button" class="self-start px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">重置</button>' +
+            '</div>' +
+            histDateRangeField() +
+            contractPlaceholderSel() +
+            histOrderStatusSel(sub) +
+            textInput('委托 ID', '委托 ID') +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
     function dwPeriodBtns() {
         return (
             '<div class="flex items-center gap-1">' +
@@ -195,39 +251,56 @@
     ];
 
     const HIST_ORDER_BASE = [
-        '委托ID',
+        '委托 ID',
         '合约',
         '委托时间',
-        '交易方向',
-        '委托价',
+        '方向',
         '委托数量',
+        '委托类型',
+        '委托价',
         '成交均价',
         '成交数量',
-        '手续费',
-        '盈亏 (ROE%)',
+        '止盈 / 止损',
         '订单状态',
-        '订单编号',
+        '持仓 ID',
+        '手续费',
+        '已实现盈亏',
+        '结束时间',
         '流水详情'
     ];
 
     const HIST_ORDER_ADV = [
-        '委托ID',
+        '委托 ID',
         '合约',
         '委托时间',
-        '交易方向',
-        '委托价',
+        '方向',
         '委托数量',
+        '生效类型',
+        '委托价',
         '成交均价',
         '成交数量',
-        '生效类型',
-        '手续费',
-        '盈亏 (ROE%)',
+        '止盈 / 止损',
         '订单状态',
-        '订单编号',
+        '持仓 ID',
+        '手续费',
+        '已实现盈亏',
+        '结束时间',
         '流水详情'
     ];
 
-    const HIST_ORDER_TPSL = ['委托ID', '合约', '委托时间', '交易方向', '数量', '触发价格', '委托价格', '订单状态', '订单编号'];
+    const HIST_ORDER_TPSL = [
+        '委托 ID',
+        '合约',
+        '委托时间',
+        '方向',
+        '委托数量',
+        '触发价格',
+        '委托价',
+        '订单状态',
+        '来源订单',
+        '触发订单',
+        '持仓 ID'
+    ];
 
     const HIST_TRADE_HEADERS = [
         '账单ID',
@@ -294,7 +367,8 @@
             return filterBar(curOrderFilterBar()) + tableHead(curOrderHeaders(sub), EMPTY_RECORD);
         },
         'hist-order': function (sub) {
-            return filterBar(periodBtns()) + tableHead(histOrderHeaders(sub || 'base'));
+            var key = sub || 'base';
+            return histOrderFilterBar(key) + tableHead(histOrderHeaders(key), EMPTY_RECORD);
         },
         'hist-trade': function () {
             return (
