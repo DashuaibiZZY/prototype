@@ -159,6 +159,45 @@
         );
     }
 
+    function marginModePlaceholderSel() {
+        return sel('保证金模式', ['保证金模式', '全部', '逐仓', '全仓'], 'min-w-[100px]');
+    }
+
+    function posModePlaceholderSel() {
+        return sel('仓位模式', ['仓位模式', '全部', '全仓', '逐仓'], 'min-w-[100px]');
+    }
+
+    function posSidePlaceholderSel() {
+        return sel('持仓方向', ['持仓方向', '全部', '多', '空'], 'min-w-[100px]');
+    }
+
+    function histPosStatusSel() {
+        return sel('状态', ['状态', '全部', '全部平仓', '部分平仓'], 'min-w-[100px]');
+    }
+
+    function histHistPosFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            histQuickRangePills() +
+            '</div>' +
+            histDateRangeField() +
+            contractPlaceholderSel() +
+            marginModePlaceholderSel() +
+            posModePlaceholderSel() +
+            posSidePlaceholderSel() +
+            '</div>' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3 mt-3">' +
+            histPosStatusSel() +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
     function dwPeriodBtns() {
         return (
             '<div class="flex items-center gap-1">' +
@@ -382,19 +421,25 @@
     ];
 
     const HIST_POS_HEADERS = [
-        '持仓ID',
+        '持仓 ID',
         '合约',
-        '仓位类型',
+        '持仓方向',
+        '保证金模式',
+        '仓位模式',
+        '杠杆',
         '开仓均价',
         '平仓均价',
         '最大持仓量',
         '已平仓量',
-        '已实现盈亏 (ROE%)',
+        '已实现盈亏 (ROE)',
+        '平仓盈亏',
+        '手续费',
+        '资金费用',
         '状态',
         '开仓时间',
         '平仓时间',
-        '仓位ID',
-        '关联订单'
+        '关联订单',
+        '流水详情'
     ];
 
     const ASSET_LOG_HEADERS = ['账单ID', '时间', '币种', '账单主类型', '数量', '账户余额'];
@@ -435,14 +480,7 @@
             return trialFundFilterBar() + tableHead(TRIAL_FUND_HEADERS, EMPTY_RECORD);
         },
         'hist-pos': function () {
-            return (
-                filterBar(
-                    periodBtns() +
-                        contractSel() +
-                        sel('仓位模式', ['仓位模式', '全部', '逐仓', '全仓']) +
-                        sel('状态', ['状态', '全部平仓', '部分平仓'], 'min-w-[100px]')
-                ) + tableHead(HIST_POS_HEADERS)
-            );
+            return histHistPosFilterBar() + tableHead(HIST_POS_HEADERS, EMPTY_RECORD);
         },
         'asset-log': function () {
             return (
