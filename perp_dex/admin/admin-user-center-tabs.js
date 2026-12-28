@@ -192,6 +192,34 @@
         );
     }
 
+    function fundingFeeQuickRangePills() {
+        return (
+            '<div class="flex items-center gap-1 flex-wrap">' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold bg-slate-900 text-white">近1日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近7日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近30日</button>' +
+            '<button type="button" class="px-2 py-1 rounded text-xs font-bold text-slate-500 hover:bg-slate-100">近90日</button>' +
+            '</div>'
+        );
+    }
+
+    function fundingFeeFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            fundingFeeQuickRangePills() +
+            '</div>' +
+            histDateRangeFieldUtc() +
+            contractPlaceholderSel() +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
     function marginModePlaceholderSel() {
         return sel('保证金模式', ['保证金模式', '全部', '逐仓', '全仓'], 'min-w-[100px]');
     }
@@ -487,7 +515,7 @@
         '委托 ID'
     ];
 
-    const FUNDING_FEE_HEADERS = ['账单ID', '时间', '合约', '资金费用'];
+    const FUNDING_FEE_HEADERS = ['账单 ID', '时间', '合约', '资金费用'];
 
     const TRADE_BILL_MAIN_TYPES = ['划转', '交易', '保证金划转', '阶梯减仓', '资金费'];
     const FUND_BILL_MAIN_TYPES = ['充值', '提币', '转入', '转出', '空投奖励', '返佣'];
@@ -530,7 +558,7 @@
             return histFundFilterBar() + tableHead(ASSET_LOG_HEADERS, EMPTY_RECORD);
         },
         'funding-fee': function () {
-            return filterBar(periodBtns()) + tableHead(FUNDING_FEE_HEADERS);
+            return fundingFeeFilterBar() + tableHead(FUNDING_FEE_HEADERS, EMPTY_RECORD);
         },
         dw: function (sub) {
             const dwFilter =
