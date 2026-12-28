@@ -141,6 +141,24 @@
         );
     }
 
+    function trialFundFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            histQuickRangePills() +
+            '</div>' +
+            histDateRangeField() +
+            sel('类型', ['类型', '激活', '费用抵扣', '亏损抵扣', '回收'], 'min-w-[100px]') +
+            textInput('卡券 ID', '卡券 ID') +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
     function dwPeriodBtns() {
         return (
             '<div class="flex items-center gap-1">' +
@@ -352,7 +370,16 @@
         '委托 ID'
     ];
 
-    const TRIAL_FUND_HEADERS = ['账单ID', '时间', '卡券ID', '类型', '金额变动', '关联仓位ID'];
+    const TRIAL_FUND_HEADERS = [
+        '账单 ID',
+        '时间',
+        '卡券 ID',
+        '类型',
+        '金额变动',
+        '变动后余额',
+        '持仓 ID',
+        '委托 ID'
+    ];
 
     const HIST_POS_HEADERS = [
         '持仓ID',
@@ -405,12 +432,7 @@
             return histTradeFilterBar() + tableHead(HIST_TRADE_HEADERS, EMPTY_RECORD);
         },
         'hist-trial-fund': function () {
-            return (
-                filterBar(
-                    periodBtns() +
-                        sel('类型', ['类型', '激活', '费用抵扣', '亏损抵扣', '回收'], 'min-w-[100px]')
-                ) + tableHead(TRIAL_FUND_HEADERS)
-            );
+            return trialFundFilterBar() + tableHead(TRIAL_FUND_HEADERS, EMPTY_RECORD);
         },
         'hist-pos': function () {
             return (
