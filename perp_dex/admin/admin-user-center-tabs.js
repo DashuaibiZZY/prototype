@@ -2,8 +2,9 @@
  * 用户中心详情 · 交易数据区（筛选 + 表头与 Web 合约交易页对齐，无 mock 行、无代客操作列）
  */
 (function () {
-    function emptyBody(colspan) {
-        return '<tr><td colspan="' + colspan + '" class="px-6 py-16 text-center text-slate-400 text-sm">暂无数据（后台只读查询，接口接入后展示）</td></tr>';
+    function emptyBody(colspan, message) {
+        const text = message || '暂无数据（后台只读查询，接口接入后展示）';
+        return '<tr><td colspan="' + colspan + '" class="px-6 py-16 text-center text-slate-400 text-sm">' + text + '</td></tr>';
     }
 
     function filterBar(fieldsHtml) {
@@ -11,8 +12,8 @@
         return (
             '<div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-end gap-3 bg-slate-50/80">' +
             fieldsHtml +
-            '<button type="button" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold">查询</button>' +
-            '<button type="button" class="px-4 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-500">重置</button>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">重置</button>' +
             '</div>'
         );
     }
@@ -67,22 +68,49 @@
         );
     }
 
+    const CONTRACT_OPTIONS = [
+        'BTCUSDC',
+        'BNBUSDC',
+        'ETHUSDC',
+        'SOLUSDC',
+        'PEPEUSDC',
+        'BTCUSDT',
+        'BNBUSDT',
+        'ETHUSDT',
+        'SOLUSDT'
+    ];
+
     function contractSel() {
-        return sel('合约', [
-            '全部',
-            'BTCUSDC',
-            'BNBUSDC',
-            'ETHUSDC',
-            'SOLUSDC',
-            'PEPEUSDC',
-            'BTCUSDT',
-            'BNBUSDT',
-            'ETHUSDT',
-            'SOLUSDT'
-        ]);
+        return sel('合约', ['全部'].concat(CONTRACT_OPTIONS));
     }
 
-    function tableHead(cells) {
+    function contractPlaceholderSel() {
+        return sel('合约', ['合约'].concat(CONTRACT_OPTIONS));
+    }
+
+    function textInput(label, placeholder) {
+        return (
+            '<div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">' +
+            label +
+            '</label><input type="text" placeholder="' +
+            placeholder +
+            '" class="border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[140px] outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400" /></div>'
+        );
+    }
+
+    function curOrderFilterBar() {
+        return (
+            contractPlaceholderSel() +
+            sel('状态', ['状态', '全部', '待成交', '部分成交', '已成交', '已撤销', '已过期']) +
+            textInput('委托 ID', '委托 ID')
+        );
+    }
+
+    function posFilterBar() {
+        return contractPlaceholderSel();
+    }
+
+    function tableHead(cells, emptyMessage) {
         const ths = cells
             .map(function (c) {
                 return '<th class="px-4 py-3 whitespace-nowrap">' + c + '</th>';
@@ -93,7 +121,7 @@
             '<tr>' +
             ths +
             '</tr></thead><tbody>' +
-            emptyBody(cells.length) +
+            emptyBody(cells.length, emptyMessage) +
             '</tbody></table></div>'
         );
     }
@@ -123,35 +151,48 @@
     ];
 
     const CUR_ORDER_BASE = [
-        '委托ID',
+        '委托 ID',
         '合约',
         '委托时间',
-        '交易方向',
-        '委托价',
+        '方向',
         '委托数量',
+        '委托类型',
+        '委托价',
         '成交均价',
         '成交数量',
-        '止盈止损',
+        '止盈 / 止损',
         '订单状态',
-        '订单编号'
+        '持仓 ID'
     ];
 
     const CUR_ORDER_ADV = [
-        '委托ID',
+        '委托 ID',
         '合约',
         '委托时间',
-        '交易方向',
-        '委托价',
+        '方向',
         '委托数量',
+        '生效类型',
+        '委托价',
         '成交均价',
         '成交数量',
-        '生效类型',
-        '止盈止损',
+        '止盈 / 止损',
         '订单状态',
-        '订单编号'
+        '持仓 ID'
     ];
 
-    const CUR_ORDER_TPSL = ['委托ID', '合约', '委托时间', '交易方向', '数量', '触发价格', '委托价格', '订单状态', '订单编号'];
+    const CUR_ORDER_TPSL = [
+        '委托 ID',
+        '合约',
+        '委托时间',
+        '方向',
+        '委托数量',
+        '触发价格',
+        '委托价',
+        '订单状态',
+        '来源订单',
+        '触发订单',
+        '持仓 ID'
+    ];
 
     const HIST_ORDER_BASE = [
         '委托ID',
@@ -243,12 +284,14 @@
         return CUR_ORDER_BASE;
     }
 
+    const EMPTY_RECORD = '暂无记录';
+
     const panels = {
         pos: function () {
-            return tableHead(POS_HEADERS);
+            return filterBar(posFilterBar()) + tableHead(POS_HEADERS, EMPTY_RECORD);
         },
         order: function (sub) {
-            return tableHead(curOrderHeaders(sub));
+            return filterBar(curOrderFilterBar()) + tableHead(curOrderHeaders(sub), EMPTY_RECORD);
         },
         'hist-order': function (sub) {
             return filterBar(periodBtns()) + tableHead(histOrderHeaders(sub || 'base'));
@@ -337,8 +380,8 @@
             { id: 'auth', label: '授权记录' }
         ],
         orderSubTabs: [
-            { id: 'base', label: '限价｜市价' },
-            { id: 'tpsl', label: '止盈止损单' },
+            { id: 'base', label: '限价 / 市价' },
+            { id: 'tpsl', label: '止盈止损' },
             { id: 'adv', label: '高级限价' }
         ]
     };
