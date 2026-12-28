@@ -37,7 +37,9 @@
         .chain-wallet-row-value { font-size: 12px; font-weight: 600; color: #0f172a; line-height: 1.35; min-width: 0; }
         .asset-info-table thead { background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 10px; }
         .asset-info-footnote { margin-top: 0.5rem; font-size: 10px; line-height: 1.45; color: #94a3b8; }
+        .flatpickr-calendar { z-index: 80; }
     </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="admin-unified-entry.js"></script>
     <link rel="stylesheet" href="admin-embed.css" />
 </head>
@@ -179,7 +181,11 @@
 <script src="admin-mm-team-store.js?v=20261110-mm-dashboard"></script>
 <script src="admin-user-center-actions.js?v=20261112-uc-polish"></script>
 <script src="admin-user-center-profile.js?v=20261228-uc-summary"></script>
-<script src="admin-user-center-tabs.js?v=20261228-deposit-withdraw"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+<script src="admin-user-center-strategy.js?v=20261228-uc-strategy"></script>
+<script src="admin-user-center-date-range.js?v=20261228-uc-date-range"></script>
+<script src="admin-user-center-tabs.js?v=20261228-uc-strategy-date"></script>
 <script src="admin-pagination.js"></script>
 <script>
     const DEMO_USERS = {
@@ -394,7 +400,11 @@
     function renderPanel() {
         const sub = (currentTab === 'order' || currentTab === 'hist-order') ? orderSub : 'base';
         const html = AdminUserCenterTabs.renderPanel(currentTab, sub, dwSub);
-        document.getElementById('tabPanel').innerHTML = html;
+        const panel = document.getElementById('tabPanel');
+        panel.innerHTML = html;
+        if (window.AdminUserCenterDateRange) {
+            AdminUserCenterDateRange.mount(panel);
+        }
     }
 
     function renderDeviceTable() {
