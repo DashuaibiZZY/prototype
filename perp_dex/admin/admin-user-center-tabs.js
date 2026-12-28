@@ -86,6 +86,16 @@
         );
     }
 
+    function histDateRangeFieldUtc() {
+        return (
+            '<div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">日期</label>' +
+            '<button type="button" class="flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white min-w-[280px] text-slate-400 hover:border-slate-300">' +
+            '<span class="truncate text-left">开始日期 (UTC) → 结束日期 (UTC)</span>' +
+            HIST_CALENDAR_SVG +
+            '</button></div>'
+        );
+    }
+
     function histOrderStatusSel(sub) {
         var opts =
             sub === 'tpsl'
@@ -128,6 +138,29 @@
             contractPlaceholderSel() +
             currencyPlaceholderSel() +
             sel('账单主类型', ['账单主类型'].concat(TRADE_BILL_MAIN_TYPES)) +
+            sel('账单子类型', ['账单子类型'], 'opacity-50 cursor-not-allowed', true) +
+            '</div>' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3 mt-3">' +
+            textInput('委托 ID', '委托 ID') +
+            textInput('持仓 ID', '持仓 ID') +
+            '<p class="hidden lg:block flex-1 min-w-[8px]" aria-hidden="true"></p>' +
+            '<button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shrink-0">查询</button>' +
+            '<button type="button" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50 shrink-0">重置</button>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
+    function histFundFilterBar() {
+        return (
+            '<div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">' +
+            '<div class="flex flex-wrap items-end gap-x-3 gap-y-3">' +
+            '<div class="flex flex-col gap-2 shrink-0">' +
+            histQuickRangePills() +
+            '</div>' +
+            histDateRangeFieldUtc() +
+            currencyPlaceholderSel() +
+            sel('账单主类型', ['账单主类型'].concat(FUND_BILL_MAIN_TYPES)) +
             sel('账单子类型', ['账单子类型'], 'opacity-50 cursor-not-allowed', true) +
             '</div>' +
             '<div class="flex flex-wrap items-end gap-x-3 gap-y-3 mt-3">' +
@@ -442,11 +475,22 @@
         '流水详情'
     ];
 
-    const ASSET_LOG_HEADERS = ['账单ID', '时间', '币种', '账单主类型', '数量', '账户余额'];
+    const ASSET_LOG_HEADERS = [
+        '账单 ID',
+        '时间',
+        '币种',
+        '账单主类型',
+        '账单子类型',
+        '数量',
+        '账户余额变动',
+        '账户余额',
+        '委托 ID'
+    ];
 
     const FUNDING_FEE_HEADERS = ['账单ID', '时间', '合约', '资金费用'];
 
     const TRADE_BILL_MAIN_TYPES = ['划转', '交易', '保证金划转', '阶梯减仓', '资金费'];
+    const FUND_BILL_MAIN_TYPES = ['充值', '提币', '转入', '转出', '空投奖励', '返佣'];
 
     function histOrderHeaders(sub) {
         if (sub === 'adv') return HIST_ORDER_ADV;
@@ -483,12 +527,7 @@
             return histHistPosFilterBar() + tableHead(HIST_POS_HEADERS, EMPTY_RECORD);
         },
         'asset-log': function () {
-            return (
-                filterBar(
-                    periodBtns() +
-                        sel('账单主类型', ['账单主类型', '充值', '提币', '转入', '转出', '空投奖励', '返佣'])
-                ) + tableHead(ASSET_LOG_HEADERS)
-            );
+            return histFundFilterBar() + tableHead(ASSET_LOG_HEADERS, EMPTY_RECORD);
         },
         'funding-fee': function () {
             return filterBar(periodBtns()) + tableHead(FUNDING_FEE_HEADERS);
