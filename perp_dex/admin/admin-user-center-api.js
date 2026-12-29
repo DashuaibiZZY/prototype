@@ -17,20 +17,27 @@
         modalBtn: 'width:100%;min-width:0;box-sizing:border-box'
     };
 
+    const DEFAULT_AUTHORIZED_IPS = {
+        k1: ['203.0.113.45', '198.51.100.12', '192.0.2.88'],
+        k2: ['47.52.118.33', '8.8.8.8']
+    };
+
     const DEFAULT_KEYS = [
         {
             id: 'k1',
             label: '量化策略 A',
             apiKey: 'ds232ds2dsadwq2',
             secret: 'kdaswecgw29323d',
-            createdAt: '2026-10-27 11:34:34'
+            createdAt: '2026-10-27 11:34:34',
+            authorizedIps: DEFAULT_AUTHORIZED_IPS.k1.slice()
         },
         {
             id: 'k2',
             label: '行情同步',
             apiKey: 'fx_market_8f2a91bc',
             secret: 'sk_live_x9m2p4q7n1w8',
-            createdAt: '2026-10-26 09:00:00'
+            createdAt: '2026-10-26 09:00:00',
+            authorizedIps: DEFAULT_AUTHORIZED_IPS.k2.slice()
         }
     ];
 
@@ -39,6 +46,7 @@
     let detailId = null;
     let pendingDeleteId = null;
     let pendingCreate = null;
+    let pendingIpEditKeyId = null;
 
     function loadKeys() {
         try {
@@ -99,6 +107,61 @@
         const d = new Date();
         const p = function (n) { return String(n).padStart(2, '0'); };
         return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+
+    function defaultIpsForKeyId(id) {
+        const d = DEFAULT_AUTHORIZED_IPS[id];
+        return d ? d.slice() : [];
+    }
+
+    function ensureAuthorizedIps(key) {
+        if (!key) return [];
+        if (!Array.isArray(key.authorizedIps)) {
+            key.authorizedIps = defaultIpsForKeyId(key.id);
+        }
+        return key.authorizedIps;
+    }
+
+    function normalizeKeysIps(list) {
+        list.forEach(ensureAuthorizedIps);
+        return list;
+    }
+
+    function parseAuthorizedIpInput(text) {
+        return String(text || '')
+            .split(/\r?\n/)
+            .flatMap(function (line) { return line.split(','); })
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+    }
+
+    function isPlausibleIp(ip) {
+        if (/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+            return ip.split('.').every(function (oct) {
+                const n = parseInt(oct, 10);
+                return n >= 0 && n <= 255;
+            });
+        }
+        return /^[0-9a-fA-F:.]+$/.test(ip) && ip.includes(':');
+    }
+
+    function buildAccessIpBlockHtml(key) {
+        const ips = ensureAuthorizedIps(key);
+        const listHtml = ips.length
+            ? '<ul class="space-y-1.5 mt-2">' + ips.map(function (ip) {
+                return '<li class="font-mono text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">' + ip + '</li>';
+            }).join('') + '</ul>'
+            : '<p class="text-[11px] text-slate-400 mt-2">未配置访问 IP（原型示意）。</p>';
+        return (
+            '<div class="border border-slate-100 rounded-sm p-3 bg-white">' +
+            '<div class="flex items-center justify-between gap-3">' +
+            '<span class="text-[10px] font-black text-slate-500 uppercase">访问 IP 信息</span>' +
+            '<button type="button" class="text-[11px] font-bold text-blue-600 hover:underline shrink-0" data-edit-ips>编辑</button>' +
+            '</div>' +
+            '<p class="text-[10px] text-slate-400 mt-1 leading-relaxed">代管只读展示；保存需 GA 验证码。</p>' +
+            listHtml +
+            '</div>'
+        );
     }
 
     function validatePassphrase(pw) {
@@ -209,7 +272,8 @@
                 label: pendingCreate.label,
                 apiKey: pendingCreate.apiKey,
                 secret: pendingCreate.secret,
-                createdAt: pendingCreate.createdAt
+                createdAt: pendingCreate.createdAt,
+                authorizedIps: []
             };
             keys.unshift(item);
             saveKeys();
@@ -277,6 +341,7 @@
             revealLink +
             '</div>' +
             formatCreatedRowHtml(key.createdAt) +
+            (opts.showDelete ? buildAccessIpBlockHtml(key) : '') +
             footer +
             '</div>'
         );
@@ -333,6 +398,55 @@
             closeModal('api-modal-detail');
             openDeleteConfirm(key.id);
         });
+        body.querySelector('[data-edit-ips]')?.addEventListener('click', function () {
+            openIpEditModal(key.id);
+        });
+    }
+
+    function openIpEditModal(keyId) {
+        const key = keys.find(function (k) { return k.id === keyId; });
+        if (!key) return;
+        pendingIpEditKeyId = keyId;
+        const textarea = document.getElementById('api-ip-edit-textarea');
+        if (textarea) {
+            textarea.value = ensureAuthorizedIps(key).join('\n');
+        }
+        const modal = document.getElementById('api-modal-ip-edit');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeIpEditModal() {
+        pendingIpEditKeyId = null;
+        closeModal('api-modal-ip-edit');
+    }
+
+    function submitIpEdit() {
+        if (!pendingIpEditKeyId) return;
+        const key = keys.find(function (k) { return k.id === pendingIpEditKeyId; });
+        if (!key) return;
+        const textarea = document.getElementById('api-ip-edit-textarea');
+        const parsed = parseAuthorizedIpInput(textarea ? textarea.value : '');
+        const bad = parsed.filter(function (ip) { return !isPlausibleIp(ip); });
+        if (bad.length) {
+            alert('以下 IP 格式无效，请修正后重试：\n' + bad.join('\n'));
+            return;
+        }
+        const deduped = [];
+        const seen = new Set();
+        parsed.forEach(function (ip) {
+            if (seen.has(ip)) return;
+            seen.add(ip);
+            deduped.push(ip);
+        });
+        window.AdminTotpGate.require('修改访问 IP 白名单', function () {
+            key.authorizedIps = deduped;
+            saveKeys();
+            const reopenId = pendingIpEditKeyId;
+            closeIpEditModal();
+            if (reopenId) openDetail(reopenId);
+        });
     }
 
     function openDeleteConfirm(id) {
@@ -374,9 +488,12 @@
             btn.addEventListener('click', function () {
                 const target = btn.getAttribute('data-modal-close');
                 if (target === 'api-modal-delete') pendingDeleteId = null;
+                if (target === 'api-modal-ip-edit') pendingIpEditKeyId = null;
                 closeModal(target);
             });
         });
+        document.getElementById('api-ip-edit-save')?.addEventListener('click', submitIpEdit);
+        document.getElementById('api-ip-edit-cancel')?.addEventListener('click', closeIpEditModal);
         document.getElementById('api-delete-confirm')?.addEventListener('click', confirmDelete);
         document.getElementById('api-delete-cancel')?.addEventListener('click', function () {
             pendingDeleteId = null;
@@ -395,8 +512,11 @@
         if (stored) {
             keys = stored;
         } else {
-            keys = DEFAULT_KEYS.map(function (k) { return Object.assign({}, k); });
+            keys = DEFAULT_KEYS.map(function (k) {
+                return Object.assign({}, k, { authorizedIps: (k.authorizedIps || []).slice() });
+            });
         }
+        normalizeKeysIps(keys);
         saveKeys();
     }
 
