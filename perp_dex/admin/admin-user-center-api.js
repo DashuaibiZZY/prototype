@@ -29,7 +29,8 @@
             apiKey: 'ds232ds2dsadwq2',
             secret: 'kdaswecgw29323d',
             createdAt: '2026-10-27 11:34:34',
-            authorizedIps: DEFAULT_AUTHORIZED_IPS.k1.slice()
+            authorizedIps: DEFAULT_AUTHORIZED_IPS.k1.slice(),
+            ipWhitelistEnabled: true
         },
         {
             id: 'k2',
@@ -37,7 +38,8 @@
             apiKey: 'fx_market_8f2a91bc',
             secret: 'sk_live_x9m2p4q7n1w8',
             createdAt: '2026-10-26 09:00:00',
-            authorizedIps: DEFAULT_AUTHORIZED_IPS.k2.slice()
+            authorizedIps: DEFAULT_AUTHORIZED_IPS.k2.slice(),
+            ipWhitelistEnabled: true
         }
     ];
 
@@ -46,8 +48,6 @@
     let detailId = null;
     let pendingDeleteId = null;
     let pendingCreate = null;
-    let pendingIpEditKeyId = null;
-
     function loadKeys() {
         try {
             const raw = localStorage.getItem(storageKey());
@@ -122,44 +122,61 @@
         return key.authorizedIps;
     }
 
+    function ensureIpWhitelistEnabled(key) {
+        if (!key) return false;
+        ensureAuthorizedIps(key);
+        if (typeof key.ipWhitelistEnabled !== 'boolean') {
+            key.ipWhitelistEnabled = key.authorizedIps.length > 0;
+        }
+        return key.ipWhitelistEnabled;
+    }
+
     function normalizeKeysIps(list) {
-        list.forEach(ensureAuthorizedIps);
+        list.forEach(function (k) {
+            ensureAuthorizedIps(k);
+            ensureIpWhitelistEnabled(k);
+        });
         return list;
     }
 
-    function parseAuthorizedIpInput(text) {
-        return String(text || '')
-            .split(/\r?\n/)
-            .flatMap(function (line) { return line.split(','); })
-            .map(function (s) { return s.trim(); })
-            .filter(Boolean);
-    }
+    const IP_TOGGLE_TRACK =
+        'w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600';
 
-    function isPlausibleIp(ip) {
-        if (/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
-            return ip.split('.').every(function (oct) {
-                const n = parseInt(oct, 10);
-                return n >= 0 && n <= 255;
-            });
-        }
-        return /^[0-9a-fA-F:.]+$/.test(ip) && ip.includes(':');
+    function ipWhitelistToggleHtml(checked) {
+        return (
+            '<label class="relative inline-flex items-center shrink-0 pointer-events-none">' +
+            '<input type="checkbox" class="sr-only peer"' + (checked ? ' checked' : '') + ' disabled />' +
+            '<div class="' + IP_TOGGLE_TRACK + '"></div>' +
+            '</label>'
+        );
     }
 
     function buildAccessIpBlockHtml(key) {
+        const enabled = ensureIpWhitelistEnabled(key);
         const ips = ensureAuthorizedIps(key);
         const listHtml = ips.length
             ? '<ul class="space-y-1.5 mt-2">' + ips.map(function (ip) {
                 return '<li class="font-mono text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">' + ip + '</li>';
             }).join('') + '</ul>'
-            : '<p class="text-[11px] text-slate-400 mt-2">未配置访问 IP（原型示意）。</p>';
+            : '<p class="text-[11px] text-slate-400 mt-2">未添加 IP 地址。</p>';
+        const bodyHidden = enabled ? '' : ' hidden';
         return (
-            '<div class="border border-slate-100 rounded-sm p-3 bg-white">' +
-            '<div class="flex items-center justify-between gap-3">' +
-            '<span class="text-[10px] font-black text-slate-500 uppercase">访问 IP 信息</span>' +
-            '<button type="button" class="text-[11px] font-bold text-blue-600 hover:underline shrink-0" data-edit-ips>编辑</button>' +
+            '<div class="border border-slate-100 rounded-sm p-3 bg-white space-y-3">' +
+            '<span class="text-[11px] font-black text-slate-900 block">安全设置</span>' +
+            '<div class="flex items-start justify-between gap-3">' +
+            '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="text-[12px] font-bold text-slate-900">IP 白名单</span>' +
+            '<span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded px-1.5 py-0.5 leading-none">推荐</span>' +
             '</div>' +
-            '<p class="text-[10px] text-slate-400 mt-1 leading-relaxed">代管只读展示；保存需 GA 验证码。</p>' +
+            '<p class="text-[10px] text-slate-500 mt-1 leading-relaxed">仅允许可信 IP 地址访问</p>' +
+            '</div>' +
+            ipWhitelistToggleHtml(enabled) +
+            '</div>' +
+            '<div data-ip-whitelist-detail-body class="space-y-2' + bodyHidden + '">' +
+            '<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-sm px-3 py-2 font-bold leading-relaxed">未知 IP 访问将被拦截，API Key 安全有保障</p>' +
             listHtml +
+            '</div>' +
             '</div>'
         );
     }
@@ -273,7 +290,8 @@
                 apiKey: pendingCreate.apiKey,
                 secret: pendingCreate.secret,
                 createdAt: pendingCreate.createdAt,
-                authorizedIps: []
+                authorizedIps: [],
+                ipWhitelistEnabled: false
             };
             keys.unshift(item);
             saveKeys();
@@ -398,55 +416,6 @@
             closeModal('api-modal-detail');
             openDeleteConfirm(key.id);
         });
-        body.querySelector('[data-edit-ips]')?.addEventListener('click', function () {
-            openIpEditModal(key.id);
-        });
-    }
-
-    function openIpEditModal(keyId) {
-        const key = keys.find(function (k) { return k.id === keyId; });
-        if (!key) return;
-        pendingIpEditKeyId = keyId;
-        const textarea = document.getElementById('api-ip-edit-textarea');
-        if (textarea) {
-            textarea.value = ensureAuthorizedIps(key).join('\n');
-        }
-        const modal = document.getElementById('api-modal-ip-edit');
-        if (!modal) return;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
-    function closeIpEditModal() {
-        pendingIpEditKeyId = null;
-        closeModal('api-modal-ip-edit');
-    }
-
-    function submitIpEdit() {
-        if (!pendingIpEditKeyId) return;
-        const key = keys.find(function (k) { return k.id === pendingIpEditKeyId; });
-        if (!key) return;
-        const textarea = document.getElementById('api-ip-edit-textarea');
-        const parsed = parseAuthorizedIpInput(textarea ? textarea.value : '');
-        const bad = parsed.filter(function (ip) { return !isPlausibleIp(ip); });
-        if (bad.length) {
-            alert('以下 IP 格式无效，请修正后重试：\n' + bad.join('\n'));
-            return;
-        }
-        const deduped = [];
-        const seen = new Set();
-        parsed.forEach(function (ip) {
-            if (seen.has(ip)) return;
-            seen.add(ip);
-            deduped.push(ip);
-        });
-        window.AdminTotpGate.require('修改访问 IP 白名单', function () {
-            key.authorizedIps = deduped;
-            saveKeys();
-            const reopenId = pendingIpEditKeyId;
-            closeIpEditModal();
-            if (reopenId) openDetail(reopenId);
-        });
     }
 
     function openDeleteConfirm(id) {
@@ -488,12 +457,9 @@
             btn.addEventListener('click', function () {
                 const target = btn.getAttribute('data-modal-close');
                 if (target === 'api-modal-delete') pendingDeleteId = null;
-                if (target === 'api-modal-ip-edit') pendingIpEditKeyId = null;
                 closeModal(target);
             });
         });
-        document.getElementById('api-ip-edit-save')?.addEventListener('click', submitIpEdit);
-        document.getElementById('api-ip-edit-cancel')?.addEventListener('click', closeIpEditModal);
         document.getElementById('api-delete-confirm')?.addEventListener('click', confirmDelete);
         document.getElementById('api-delete-cancel')?.addEventListener('click', function () {
             pendingDeleteId = null;
@@ -513,7 +479,10 @@
             keys = stored;
         } else {
             keys = DEFAULT_KEYS.map(function (k) {
-                return Object.assign({}, k, { authorizedIps: (k.authorizedIps || []).slice() });
+                return Object.assign({}, k, {
+                    authorizedIps: (k.authorizedIps || []).slice(),
+                    ipWhitelistEnabled: !!k.ipWhitelistEnabled
+                });
             });
         }
         normalizeKeysIps(keys);
