@@ -366,29 +366,16 @@
         );
     }
 
-    function buildCredentialModalHtml(key, opts) {
+    function buildApiInfoBlockHtml(key, opts) {
         opts = opts || {};
         const revealed = !!opts.revealed;
         const cred = credentialBlock(key, revealed);
-        let footer = '';
-        if (opts.mode === 'success') {
-            footer =
-                '<div class="pt-1">' +
-                modalBtn('api-modal-btn api-modal-btn-primary', '一键复制', 'data-copy-all') +
-                '</div>';
-        } else if (opts.showDelete) {
-            footer =
-                '<div class="api-modal-actions" style="' + LAYOUT.modalActions + '">' +
-                modalBtn('api-modal-btn api-modal-btn-danger', '删除', 'data-detail-delete') +
-                modalBtn('api-modal-btn api-modal-btn-copy', '一键复制', 'data-copy-all', !revealed) +
-                '</div>';
-        }
-        const revealLink = opts.showDelete && !revealed
+        const revealLink = opts.showReveal
             ? '<div class="text-right pt-1"><button type="button" class="text-[11px] font-bold text-blue-600 hover:underline" data-reveal-cred>查看凭证</button></div>'
             : '';
         return (
-            '<div class="space-y-4">' +
-            '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-sm px-3 py-2 font-bold">切勿向任何人透露您的 API 凭证。</p>' +
+            '<div class="border border-gray-100 rounded-sm p-3 bg-white space-y-3">' +
+            '<span class="text-[11px] font-black text-gray-900 block">API 信息</span>' +
             '<div class="space-y-2 text-[11px]">' +
             '<div class="flex items-center justify-between gap-2">' +
             '<span class="text-gray-400 shrink-0">API Key</span>' +
@@ -403,8 +390,31 @@
             (revealed ? copyIconBtn(key.secret) : '') +
             '</div></div>' +
             revealLink +
-            '</div>' +
             formatCreatedRowHtml(key.createdAt) +
+            '</div></div>'
+        );
+    }
+
+    function buildCredentialModalHtml(key, opts) {
+        opts = opts || {};
+        const revealed = !!opts.revealed;
+        let footer = '';
+        if (opts.mode === 'success') {
+            footer =
+                '<div class="pt-1">' +
+                modalBtn('api-modal-btn api-modal-btn-primary', '一键复制', 'data-copy-all') +
+                '</div>';
+        } else if (opts.showDelete) {
+            footer =
+                '<div class="api-modal-actions" style="' + LAYOUT.modalActions + '">' +
+                modalBtn('api-modal-btn api-modal-btn-danger', '删除', 'data-detail-delete') +
+                modalBtn('api-modal-btn api-modal-btn-copy', '一键复制', 'data-copy-all', !revealed) +
+                '</div>';
+        }
+        return (
+            '<div class="space-y-4">' +
+            '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-sm px-3 py-2 font-bold">切勿向任何人透露您的 API 凭证。</p>' +
+            buildApiInfoBlockHtml(key, { revealed: revealed, showReveal: opts.showDelete && !revealed }) +
             (opts.showDelete ? buildAccessIpBlockHtml(key) : '') +
             footer +
             '</div>'

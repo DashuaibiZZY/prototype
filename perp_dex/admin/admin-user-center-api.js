@@ -320,10 +320,38 @@
         );
     }
 
-    function buildCredentialModalHtml(key, opts) {
+    function buildApiInfoBlockHtml(key, opts) {
         opts = opts || {};
         const revealed = !!opts.revealed;
         const cred = credentialBlock(key, revealed);
+        const revealLink = opts.showReveal
+            ? '<div class="text-right pt-1"><button type="button" class="text-[11px] font-bold text-blue-600 hover:underline" data-reveal-cred>查看凭证</button></div>'
+            : '';
+        return (
+            '<div class="border border-slate-100 rounded-sm p-3 bg-white space-y-3">' +
+            '<span class="text-[11px] font-black text-slate-900 block">API 信息</span>' +
+            '<div class="space-y-2 text-[11px]">' +
+            '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-slate-400 shrink-0">API Key</span>' +
+            '<div class="flex items-center gap-1 min-w-0 font-mono font-bold text-slate-900 truncate">' +
+            cred.apiKey +
+            (revealed ? copyIconBtn(key.apiKey) : '') +
+            '</div></div>' +
+            '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-slate-400 shrink-0">密钥</span>' +
+            '<div class="flex items-center gap-1 min-w-0 font-mono font-bold text-slate-900 truncate">' +
+            cred.secret +
+            (revealed ? copyIconBtn(key.secret) : '') +
+            '</div></div>' +
+            revealLink +
+            formatCreatedRowHtml(key.createdAt) +
+            '</div></div>'
+        );
+    }
+
+    function buildCredentialModalHtml(key, opts) {
+        opts = opts || {};
+        const revealed = !!opts.revealed;
         let footer = '';
         if (opts.mode === 'success') {
             footer =
@@ -337,28 +365,10 @@
                 modalBtn('api-modal-btn api-modal-btn-copy', '一键复制', 'data-copy-all', !revealed) +
                 '</div>';
         }
-        const revealLink = opts.showDelete && !revealed
-            ? '<div class="text-right pt-1"><button type="button" class="text-[11px] font-bold text-blue-600 hover:underline" data-reveal-cred>查看凭证</button></div>'
-            : '';
         return (
             '<div class="space-y-4">' +
             '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-sm px-3 py-2 font-bold">切勿向任何人透露您的 API 凭证。</p>' +
-            '<div class="space-y-2 text-[11px]">' +
-            '<div class="flex items-center justify-between gap-2">' +
-            '<span class="text-gray-400 shrink-0">API Key</span>' +
-            '<div class="flex items-center gap-1 min-w-0 font-mono font-bold text-gray-900 truncate">' +
-            cred.apiKey +
-            (revealed ? copyIconBtn(key.apiKey) : '') +
-            '</div></div>' +
-            '<div class="flex items-center justify-between gap-2">' +
-            '<span class="text-gray-400 shrink-0">密钥</span>' +
-            '<div class="flex items-center gap-1 min-w-0 font-mono font-bold text-gray-900 truncate">' +
-            cred.secret +
-            (revealed ? copyIconBtn(key.secret) : '') +
-            '</div></div>' +
-            revealLink +
-            '</div>' +
-            formatCreatedRowHtml(key.createdAt) +
+            buildApiInfoBlockHtml(key, { revealed: revealed, showReveal: opts.showDelete && !revealed }) +
             (opts.showDelete ? buildAccessIpBlockHtml(key) : '') +
             footer +
             '</div>'
