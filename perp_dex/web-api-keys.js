@@ -53,7 +53,6 @@
     let pendingCreate = null;
     /** @type {{ label: string, enabled: boolean, ips: string[] } | null} */
     let editSnapshot = null;
-    let ipEditMode = 'view';
 
     function loadKeys() {
         try {
@@ -270,30 +269,13 @@
         showApiToast._timer = setTimeout(function () { el.classList.add('opacity-0'); }, 1800);
     }
 
-    function renderEditIpList(ips) {
-        const el = document.getElementById('api-edit-ip-view-list');
-        if (!el) return;
-        el.innerHTML = buildAuthorizedIpListHtml(ips, '未添加 IP 地址（点击编辑添加）。');
-    }
-
     function syncEditIpPanels() {
         const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
-        const viewPanel = document.getElementById('api-edit-ip-whitelist-view-panel');
         const editPanel = document.getElementById('api-edit-ip-whitelist-edit-panel');
+        const textarea = document.getElementById('api-edit-ip-textarea');
         const enabled = !!(toggle && toggle.checked);
-        if (!enabled) {
-            viewPanel?.classList.add('hidden');
-            editPanel?.classList.add('hidden');
-            ipEditMode = 'view';
-            return;
-        }
-        if (ipEditMode === 'edit') {
-            viewPanel?.classList.add('hidden');
-            editPanel?.classList.remove('hidden');
-            return;
-        }
-        viewPanel?.classList.remove('hidden');
-        editPanel?.classList.add('hidden');
+        editPanel?.classList.toggle('hidden', !enabled);
+        if (textarea) textarea.disabled = !enabled;
     }
 
     function dedupeIps(parsed) {
@@ -307,30 +289,11 @@
         return deduped;
     }
 
-    function enterIpEditMode(ips) {
-        ipEditMode = 'edit';
-        const textarea = document.getElementById('api-edit-ip-textarea');
-        if (textarea) textarea.value = (ips || []).join('\n');
-        syncEditIpPanels();
-    }
-
-    function exitIpEditModeToView() {
-        if (!editSnapshot) return;
-        ipEditMode = 'view';
-        renderEditIpList(editSnapshot.ips);
-        const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
-        if (toggle) toggle.checked = editSnapshot.enabled;
-        const textarea = document.getElementById('api-edit-ip-textarea');
-        if (textarea) textarea.value = editSnapshot.ips.join('\n');
-        syncEditIpPanels();
-    }
-
     function syncEditFormFromKey(key) {
         if (!key) return;
         const enabled = ensureIpWhitelistEnabled(key);
         const ips = ensureAuthorizedIps(key).slice();
         editSnapshot = { label: key.label, enabled: enabled, ips: ips };
-        ipEditMode = enabled && ips.length > 0 ? 'view' : (enabled ? 'edit' : 'view');
         const labelInput = document.getElementById('api-edit-field-label');
         const subtitle = document.getElementById('api-edit-key-subtitle');
         const metaEl = document.getElementById('api-edit-readonly-meta');
@@ -348,8 +311,10 @@
         const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
         const textarea = document.getElementById('api-edit-ip-textarea');
         if (toggle) toggle.checked = enabled;
-        if (textarea) textarea.value = ips.join('\n');
-        renderEditIpList(ips);
+        if (textarea) {
+            textarea.value = ips.join('\n');
+            textarea.disabled = !enabled;
+        }
         syncEditIpPanels();
     }
 
@@ -392,7 +357,6 @@
         if (view !== 'edit') {
             editId = null;
             editSnapshot = null;
-            ipEditMode = 'view';
         }
     }
 
@@ -424,12 +388,16 @@
                     '<td class="px-4 py-3 text-gray-500 whitespace-nowrap">' + formatCreatedDisplay(k.createdAt) + '</td>' +
                     '<td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">' +
                     '<button type="button" class="text-blue-600 font-bold hover:underline" data-api-detail="' + k.id + '">详情</button>' +
+                    '<button type="button" class="text-blue-600 font-bold hover:underline" data-api-edit="' + k.id + '">编辑</button>' +
                     '<button type="button" class="text-red-500 font-bold hover:underline" data-api-delete="' + k.id + '">删除</button>' +
                     '</td></tr>';
             })
             .join('');
         tbody.querySelectorAll('[data-api-detail]').forEach(function (btn) {
             btn.addEventListener('click', function () { openDetail(btn.getAttribute('data-api-detail')); });
+        });
+        tbody.querySelectorAll('[data-api-edit]').forEach(function (btn) {
+            btn.addEventListener('click', function () { openEdit(btn.getAttribute('data-api-edit')); });
         });
         tbody.querySelectorAll('[data-api-delete]').forEach(function (btn) {
             btn.addEventListener('click', function () { openDeleteConfirm(btn.getAttribute('data-api-delete')); });
@@ -673,18 +641,10 @@
 
     function onEditIpToggleChange() {
         const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
+        const textarea = document.getElementById('api-edit-ip-textarea');
         const enabled = !!(toggle && toggle.checked);
-        if (!enabled) {
-            ipEditMode = 'view';
-            syncEditIpPanels();
-            return;
-        }
-        const ips = editSnapshot ? editSnapshot.ips : [];
-        if (ips.length > 0 && ipEditMode !== 'edit') {
-            ipEditMode = 'view';
-            renderEditIpList(ips);
-        } else if (!ips.length) {
-            enterIpEditMode([]);
+        if (enabled && textarea && editSnapshot && !textarea.value.trim()) {
+            textarea.value = editSnapshot.ips.join('\n');
         }
         syncEditIpPanels();
     }
@@ -764,19 +724,6 @@
                 if (target === 'api-modal-delete') pendingDeleteId = null;
                 closeModal(target);
             });
-        });
-        document.getElementById('api-edit-ip-start-edit')?.addEventListener('click', function () {
-            const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
-            const textarea = document.getElementById('api-edit-ip-textarea');
-            let ips = editSnapshot ? editSnapshot.ips.slice() : [];
-            if (textarea && textarea.value.trim()) {
-                ips = dedupeIps(parseAuthorizedIpInput(textarea.value));
-            }
-            if (!toggle?.checked) {
-                if (toggle) toggle.checked = true;
-                onEditIpToggleChange();
-            }
-            enterIpEditMode(ips);
         });
         document.getElementById('api-edit-ip-whitelist-toggle')?.addEventListener('change', onEditIpToggleChange);
         document.getElementById('api-delete-confirm')?.addEventListener('click', confirmDelete);
