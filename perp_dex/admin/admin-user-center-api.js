@@ -166,9 +166,11 @@
 
     function buildAuthorizedIpListHtml(ips, emptyMessage) {
         if (ips.length) {
-            return '<ul class="space-y-1.5">' + ips.map(function (ip) {
-                return '<li class="font-mono text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">' + ip + '</li>';
-            }).join('') + '</ul>';
+            return (
+                '<p class="font-mono text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5 whitespace-normal break-words">' +
+                ips.join(', ') +
+                '</p>'
+            );
         }
         return '<p class="text-[11px] text-slate-400">' + emptyMessage + '</p>';
     }

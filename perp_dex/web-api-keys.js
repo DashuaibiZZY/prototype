@@ -182,9 +182,11 @@
 
     function buildAuthorizedIpListHtml(ips, emptyMessage) {
         if (ips.length) {
-            return '<ul class="space-y-1.5">' + ips.map(function (ip) {
-                return '<li class="font-mono text-[11px] font-bold text-gray-800 bg-gray-50 border border-gray-100 rounded px-2.5 py-1.5">' + ip + '</li>';
-            }).join('') + '</ul>';
+            return (
+                '<p class="font-mono text-[11px] font-bold text-gray-800 bg-gray-50 border border-gray-100 rounded px-2.5 py-1.5 whitespace-normal break-words">' +
+                ips.join(', ') +
+                '</p>'
+            );
         }
         return '<p class="text-[11px] text-gray-400">' + emptyMessage + '</p>';
     }
