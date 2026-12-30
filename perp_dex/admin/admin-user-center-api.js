@@ -30,7 +30,9 @@
             secret: 'kdaswecgw29323d',
             createdAt: '2026-10-27 11:34:34',
             authorizedIps: DEFAULT_AUTHORIZED_IPS.k1.slice(),
-            ipWhitelistEnabled: true
+            ipWhitelistEnabled: true,
+            usage: 'API 交易',
+            permissionsText: '读取、交易'
         },
         {
             id: 'k2',
@@ -39,15 +41,20 @@
             secret: 'sk_live_x9m2p4q7n1w8',
             createdAt: '2026-10-26 09:00:00',
             authorizedIps: DEFAULT_AUTHORIZED_IPS.k2.slice(),
-            ipWhitelistEnabled: true
+            ipWhitelistEnabled: true,
+            usage: '行情与账户数据',
+            permissionsText: '读取'
         }
     ];
 
     let keys = [];
     let revealedIds = {};
     let detailId = null;
+    let editId = null;
     let pendingDeleteId = null;
     let pendingCreate = null;
+    /** @type {{ label: string, enabled: boolean, ips: string[] } | null} */
+    let editSnapshot = null;
     function loadKeys() {
         try {
             const raw = localStorage.getItem(storageKey());
@@ -139,26 +146,44 @@
         return list;
     }
 
-    const IP_TOGGLE_TRACK =
-        'w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600';
-
-    function ipWhitelistToggleHtml(checked) {
-        return (
-            '<label class="relative inline-flex items-center shrink-0 pointer-events-none">' +
-            '<input type="checkbox" class="sr-only peer"' + (checked ? ' checked' : '') + ' disabled />' +
-            '<div class="' + IP_TOGGLE_TRACK + '"></div>' +
-            '</label>'
-        );
+    function parseAuthorizedIpInput(text) {
+        return String(text || '')
+            .split(/\r?\n/)
+            .flatMap(function (line) { return line.split(/[,\s]+/); })
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
     }
 
-    function buildAccessIpBlockHtml(key) {
+    function isPlausibleIp(ip) {
+        if (/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+            return ip.split('.').every(function (oct) {
+                const n = parseInt(oct, 10);
+                return n >= 0 && n <= 255;
+            });
+        }
+        return /^[0-9a-fA-F:.]+$/.test(ip) && ip.includes(':');
+    }
+
+    function buildAuthorizedIpListHtml(ips, emptyMessage) {
+        if (ips.length) {
+            return '<ul class="space-y-1.5">' + ips.map(function (ip) {
+                return '<li class="font-mono text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">' + ip + '</li>';
+            }).join('') + '</ul>';
+        }
+        return '<p class="text-[11px] text-slate-400">' + emptyMessage + '</p>';
+    }
+
+    function ipWhitelistStatusBadgeHtml(enabled) {
+        if (enabled) {
+            return '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded px-2 py-0.5 leading-none">已开启</span>';
+        }
+        return '<span class="text-[10px] font-bold text-slate-500 bg-slate-100 border border-slate-200 rounded px-2 py-0.5 leading-none">未开启</span>';
+    }
+
+    function buildIpWhitelistStatusSummaryHtml(key) {
         const enabled = ensureIpWhitelistEnabled(key);
         const ips = ensureAuthorizedIps(key);
-        const listHtml = ips.length
-            ? '<ul class="space-y-1.5 mt-2">' + ips.map(function (ip) {
-                return '<li class="font-mono text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">' + ip + '</li>';
-            }).join('') + '</ul>'
-            : '<p class="text-[11px] text-slate-400 mt-2">未添加 IP 地址。</p>';
+        const listHtml = buildAuthorizedIpListHtml(ips, '未添加 IP 地址（启用白名单后需配置）。');
         const bodyHidden = enabled ? '' : ' hidden';
         return (
             '<div class="border border-slate-100 rounded-sm p-3 bg-white space-y-3">' +
@@ -171,7 +196,7 @@
             '</div>' +
             '<p class="text-[10px] text-slate-500 mt-1 leading-relaxed">仅允许可信 IP 地址访问</p>' +
             '</div>' +
-            ipWhitelistToggleHtml(enabled) +
+            ipWhitelistStatusBadgeHtml(enabled) +
             '</div>' +
             '<div data-ip-whitelist-detail-body class="space-y-2' + bodyHidden + '">' +
             '<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-sm px-3 py-2 font-bold leading-relaxed">未知 IP 访问将被拦截，API Key 安全有保障</p>' +
@@ -179,6 +204,102 @@
             '</div>' +
             '</div>'
         );
+    }
+
+    function buildReadonlyMetaFieldsHtml(key) {
+        const rows = [];
+        if (key.usage) {
+            rows.push(
+                '<div class="flex items-start justify-between gap-2 text-[11px]">' +
+                '<span class="text-slate-400 shrink-0">用途</span>' +
+                '<span class="font-bold text-slate-900 text-right">' + key.usage + '</span></div>'
+            );
+        }
+        if (key.permissionsText) {
+            rows.push(
+                '<div class="flex items-start justify-between gap-2 text-[11px]">' +
+                '<span class="text-slate-400 shrink-0">权限</span>' +
+                '<span class="font-bold text-slate-900 text-right">' + key.permissionsText + '</span></div>'
+            );
+        }
+        if (!rows.length) return '';
+        return (
+            '<div class="border border-slate-100 rounded-sm p-3 bg-slate-50/50 space-y-2">' +
+            rows.join('') +
+            '</div>'
+        );
+    }
+
+    function ipsEqual(a, b) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+            if (a[i] !== b[i]) return false;
+        }
+        return true;
+    }
+
+    function showApiToast(msg) {
+        let el = document.getElementById('api-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'api-toast';
+            el.className =
+                'fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full opacity-0 pointer-events-none transition-opacity z-[300]';
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(showApiToast._timer);
+        showApiToast._timer = setTimeout(function () { el.classList.add('opacity-0'); }, 1800);
+    }
+
+    function syncEditIpPanels() {
+        const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
+        const editPanel = document.getElementById('api-edit-ip-whitelist-edit-panel');
+        const textarea = document.getElementById('api-edit-ip-textarea');
+        const enabled = !!(toggle && toggle.checked);
+        editPanel?.classList.toggle('hidden', !enabled);
+        if (textarea) textarea.disabled = !enabled;
+    }
+
+    function dedupeIps(parsed) {
+        const deduped = [];
+        const seen = new Set();
+        parsed.forEach(function (ip) {
+            if (seen.has(ip)) return;
+            seen.add(ip);
+            deduped.push(ip);
+        });
+        return deduped;
+    }
+
+    function syncEditFormFromKey(key) {
+        if (!key) return;
+        const enabled = ensureIpWhitelistEnabled(key);
+        const ips = ensureAuthorizedIps(key).slice();
+        editSnapshot = { label: key.label, enabled: enabled, ips: ips };
+        const labelInput = document.getElementById('api-edit-field-label');
+        const subtitle = document.getElementById('api-edit-key-subtitle');
+        const metaEl = document.getElementById('api-edit-readonly-meta');
+        const infoEl = document.getElementById('api-edit-api-info-readonly');
+        if (labelInput) labelInput.value = key.label;
+        if (subtitle) subtitle.textContent = key.label;
+        if (metaEl) {
+            const metaHtml = buildReadonlyMetaFieldsHtml(key);
+            metaEl.innerHTML = metaHtml;
+            metaEl.classList.toggle('hidden', !metaHtml);
+        }
+        if (infoEl) {
+            infoEl.innerHTML = buildApiInfoBlockHtml(key, { revealed: false, showReveal: false });
+        }
+        const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
+        const textarea = document.getElementById('api-edit-ip-textarea');
+        if (toggle) toggle.checked = enabled;
+        if (textarea) {
+            textarea.value = ips.join('\n');
+            textarea.disabled = !enabled;
+        }
+        syncEditIpPanels();
     }
 
     function validatePassphrase(pw) {
@@ -206,12 +327,20 @@
     function setView(view) {
         const listShell = document.getElementById('api-shell-list');
         const createShell = document.getElementById('api-shell-create');
+        const editShell = document.getElementById('api-shell-edit');
         if (listShell) listShell.classList.toggle('hidden', view !== 'list');
         if (createShell) createShell.classList.toggle('hidden', view !== 'create');
+        if (editShell) editShell.classList.toggle('hidden', view !== 'edit');
         if (view === 'create') {
             try { history.replaceState(null, '', '#create'); } catch (e) { /* ignore */ }
-        } else if (location.hash === '#create') {
+        } else if (view === 'edit') {
+            try { history.replaceState(null, '', '#edit'); } catch (e) { /* ignore */ }
+        } else if (location.hash === '#create' || location.hash === '#edit') {
             try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+        }
+        if (view !== 'edit') {
+            editId = null;
+            editSnapshot = null;
         }
     }
 
@@ -243,12 +372,16 @@
                     '<td class="px-4 py-3 text-gray-500 whitespace-nowrap">' + formatCreatedDisplay(k.createdAt) + '</td>' +
                     '<td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">' +
                     '<button type="button" class="text-blue-600 font-bold hover:underline" data-api-detail="' + k.id + '">详情</button>' +
+                    '<button type="button" class="text-blue-600 font-bold hover:underline" data-api-edit="' + k.id + '">编辑</button>' +
                     '<button type="button" class="text-red-500 font-bold hover:underline" data-api-delete="' + k.id + '">删除</button>' +
                     '</td></tr>';
             })
             .join('');
         tbody.querySelectorAll('[data-api-detail]').forEach(function (btn) {
             btn.addEventListener('click', function () { openDetail(btn.getAttribute('data-api-detail')); });
+        });
+        tbody.querySelectorAll('[data-api-edit]').forEach(function (btn) {
+            btn.addEventListener('click', function () { openEdit(btn.getAttribute('data-api-edit')); });
         });
         tbody.querySelectorAll('[data-api-delete]').forEach(function (btn) {
             btn.addEventListener('click', function () { openDeleteConfirm(btn.getAttribute('data-api-delete')); });
@@ -358,18 +491,18 @@
                 '<div class="pt-1">' +
                 modalBtn('api-modal-btn api-modal-btn-primary', '一键复制', 'data-copy-all') +
                 '</div>';
-        } else if (opts.showDelete) {
+        } else if (opts.showDetailActions) {
             footer =
                 '<div class="api-modal-actions" style="' + LAYOUT.modalActions + '">' +
                 modalBtn('api-modal-btn api-modal-btn-danger', '删除', 'data-detail-delete') +
-                modalBtn('api-modal-btn api-modal-btn-copy', '一键复制', 'data-copy-all', !revealed) +
+                modalBtn('api-modal-btn api-modal-btn-edit', '编辑', 'data-detail-edit') +
                 '</div>';
         }
         return (
             '<div class="space-y-4">' +
             '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-sm px-3 py-2 font-bold">切勿向任何人透露您的 API 凭证。</p>' +
-            buildApiInfoBlockHtml(key, { revealed: revealed, showReveal: opts.showDelete && !revealed }) +
-            (opts.showDelete ? buildAccessIpBlockHtml(key) : '') +
+            buildApiInfoBlockHtml(key, { revealed: revealed, showReveal: opts.showDetailActions && !revealed }) +
+            (opts.showDetailActions ? buildIpWhitelistStatusSummaryHtml(key) : '') +
             footer +
             '</div>'
         );
@@ -406,7 +539,7 @@
         if (!key) return;
         detailId = id;
         const revealed = !!revealedIds[id];
-        openModal('api-modal-detail', key.label, buildCredentialModalHtml(key, { revealed: revealed, showDelete: true }));
+        openModal('api-modal-detail', key.label, buildCredentialModalHtml(key, { revealed: revealed, showDetailActions: true }));
         wireDetailModal(key);
     }
 
@@ -419,13 +552,85 @@
                 openDetail(key.id);
             });
         });
-        body.querySelector('[data-copy-all]')?.addEventListener('click', function () {
-            copyText('API Key: ' + key.apiKey + '\n密钥: ' + key.secret);
-        });
         body.querySelector('[data-detail-delete]')?.addEventListener('click', function () {
             closeModal('api-modal-detail');
             openDeleteConfirm(key.id);
         });
+        body.querySelector('[data-detail-edit]')?.addEventListener('click', function () {
+            closeModal('api-modal-detail');
+            openEdit(key.id);
+        });
+    }
+
+    function openEdit(id) {
+        const key = keys.find(function (k) { return k.id === id; });
+        if (!key) return;
+        editId = id;
+        syncEditFormFromKey(key);
+        setView('edit');
+    }
+
+    function collectEditIpNextState(key) {
+        const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
+        const enabled = !!(toggle && toggle.checked);
+        let nextIps = ensureAuthorizedIps(key).slice();
+        if (enabled) {
+            const textarea = document.getElementById('api-edit-ip-textarea');
+            const parsed = parseAuthorizedIpInput(textarea ? textarea.value : '');
+            const bad = parsed.filter(function (ip) { return !isPlausibleIp(ip); });
+            if (bad.length) {
+                return { error: '以下 IP 格式无效，请修正后重试：\n' + bad.join('\n') };
+            }
+            if (parsed.length > 20) {
+                return { error: '最多可输入 20 个 IP 地址，请删除多余项后重试。' };
+            }
+            nextIps = dedupeIps(parsed);
+        }
+        return { enabled: enabled, ips: nextIps };
+    }
+
+    function submitEditSave() {
+        if (!editId || !editSnapshot) return;
+        const key = keys.find(function (k) { return k.id === editId; });
+        if (!key) return;
+        const label = (document.getElementById('api-edit-field-label')?.value || '').trim();
+        if (!label) {
+            alert('请填写备注名');
+            return;
+        }
+        const collected = collectEditIpNextState(key);
+        if (collected.error) {
+            alert(collected.error);
+            return;
+        }
+        const labelChanged = label !== editSnapshot.label;
+        const ipChanged =
+            collected.enabled !== editSnapshot.enabled ||
+            (collected.enabled && !ipsEqual(collected.ips, editSnapshot.ips)) ||
+            (!collected.enabled && editSnapshot.enabled);
+        if (!labelChanged && !ipChanged) {
+            showApiToast('无修改');
+            return;
+        }
+        window.AdminTotpGate.require('修改 API Key', function () {
+            key.label = label;
+            key.ipWhitelistEnabled = collected.enabled;
+            if (collected.enabled) key.authorizedIps = collected.ips;
+            saveKeys();
+            setView('list');
+            renderList();
+            showApiToast('已保存');
+        });
+    }
+
+    function onEditIpToggleChange() {
+        const toggle = document.getElementById('api-edit-ip-whitelist-toggle');
+        const textarea = document.getElementById('api-edit-ip-textarea');
+        const enabled = !!(toggle && toggle.checked);
+        if (enabled && textarea && editSnapshot && !textarea.value.trim()) {
+            textarea.value = editSnapshot.ips.join('\n');
+        }
+        syncEditIpPanels();
     }
 
     function openDeleteConfirm(id) {
@@ -462,7 +667,10 @@
         document.getElementById('api-btn-create-empty')?.addEventListener('click', openCreate);
         document.getElementById('api-btn-create-top')?.addEventListener('click', openCreate);
         document.getElementById('api-btn-back')?.addEventListener('click', function () { setView('list'); });
+        document.getElementById('api-btn-back-edit')?.addEventListener('click', function () { setView('list'); });
         document.getElementById('api-btn-submit-create')?.addEventListener('click', submitCreate);
+        document.getElementById('api-btn-submit-edit')?.addEventListener('click', submitEditSave);
+        document.getElementById('api-edit-ip-whitelist-toggle')?.addEventListener('change', onEditIpToggleChange);
         document.querySelectorAll('[data-modal-close]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 const target = btn.getAttribute('data-modal-close');
@@ -506,6 +714,8 @@
             bindUi();
             if (location.hash === '#create') {
                 setView('create');
+            } else if (location.hash === '#edit') {
+                setView('list');
             } else {
                 setView('list');
             }
@@ -520,6 +730,7 @@
     window.addEventListener('hashchange', function () {
         if (!document.getElementById('admin-api-page-root')) return;
         if (location.hash === '#create') setView('create');
+        else if (location.hash === '#edit') setView('list');
         else setView('list');
     });
 })();

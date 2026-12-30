@@ -20,6 +20,8 @@
         .api-modal-btn-danger { border: 1px solid #fecaca; color: #dc2626; background: #fff; }
         .api-modal-btn-copy { border: 1px solid #e2e8f0; color: #1f2937; background: #fff; }
         .api-modal-btn-primary { border: none; color: #fff; background: #0f172a; width: 100%; }
+        .api-modal-btn-edit { border: none; color: #fff; background: #0f172a; }
+        .api-modal-btn-edit:hover { background: #020617; }
         .api-modal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     </style>
     <script src="admin-unified-entry.js"></script>
@@ -61,6 +63,55 @@
                     </thead>
                     <tbody id="api-key-tbody"></tbody>
                 </table>
+            </div>
+        </div>
+
+        <div id="api-shell-edit" class="hidden max-w-[640px] mx-auto space-y-4">
+            <nav class="text-[11px] text-slate-500 font-bold space-y-2">
+                <button type="button" id="api-btn-back-edit" class="text-slate-500 hover:text-black inline-flex items-center gap-1">
+                    <span aria-hidden="true">←</span> 返回 API 管理
+                </button>
+                <div class="text-slate-400">
+                    <span>API 与连接凭证</span>
+                    <span class="mx-1.5" aria-hidden="true">&gt;</span>
+                    <span class="text-slate-900">编辑 API Key</span>
+                </div>
+            </nav>
+            <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-sm px-3 py-2 font-bold">切勿向任何人透露您的 API 凭证。</p>
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100">
+                    <h2 class="text-base font-black text-slate-900">编辑 API Key</h2>
+                    <p id="api-edit-key-subtitle" class="text-[11px] text-slate-500 mt-1 truncate"></p>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-2">备注名</label>
+                        <input id="api-edit-field-label" type="text" class="api-field" placeholder="备注信息" maxlength="64" />
+                    </div>
+                    <div id="api-edit-readonly-meta" class="space-y-3 hidden"></div>
+                    <div id="api-edit-api-info-readonly" class="border border-slate-100 rounded-sm p-3 bg-slate-50/50"></div>
+                    <div id="api-edit-ip-block" class="space-y-4 border border-slate-100 rounded-sm p-3 bg-white">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[13px] font-bold text-slate-900">IP 白名单</span>
+                                    <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded px-1.5 py-0.5 leading-none">推荐</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">仅允许可信 IP 地址访问</p>
+                            </div>
+                            <label class="relative inline-flex items-center shrink-0 cursor-pointer">
+                                <input id="api-edit-ip-whitelist-toggle" type="checkbox" class="sr-only peer" />
+                                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                        <div id="api-edit-ip-whitelist-edit-panel" class="space-y-3 hidden">
+                            <p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-sm px-3 py-2 font-bold leading-relaxed">未知 IP 访问将被拦截，API Key 安全有保障</p>
+                            <textarea id="api-edit-ip-textarea" rows="10" class="api-field font-mono text-[11px] leading-relaxed resize-y min-h-[160px]" placeholder="请输入 IP 地址"></textarea>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">最多可输入 20 个 IPv4 或者 IPv6 地址。请使用逗号或者空格分隔每个地址。</p>
+                        </div>
+                    </div>
+                    <button type="button" id="api-btn-submit-edit" class="w-full py-3 bg-slate-900 text-white rounded-sm font-black text-[12px]">保存</button>
+                </div>
             </div>
         </div>
 
@@ -124,7 +175,7 @@
 
 <script src="admin-sidebar.js"></script>
 <script src="admin-totp-gate.js?v=20261105-admin-ga-verify"></script>
-<script src="admin-user-center-api.js?v=20261230-api-info-card"></script>
+<script src="admin-user-center-api.js?v=20261230-match-web-edit"></script>
 <script>
     initAdminSidebar('user-data', '登录身份: 运营管理员');
 </script>
